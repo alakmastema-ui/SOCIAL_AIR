@@ -1,1 +1,511 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Air Social Vaults</title>
+<style>
+:root{--bg:#f4f1fb;--fg:#17132a;--card:#fff;--ac:#5b3fd1;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0b18;--fg:#eeeaff;--card:#1e1933;--ac:#b4a2ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d0b18;--fg:#eeeaff;--card:#1e1933;--ac:#b4a2ff;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;padding:12px;box-sizing:border-box}
+[hidden]{display:none!important}
+header,form{display:flex;gap:8px;align-items:center}
+header{justify-content:space-between}
+.head-left{display:flex;gap:8px;align-items:center;min-width:0}
+h1{font-size:20px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,input{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:14px;padding:12px}
+button{cursor:pointer}
+#profileBtn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:14px;font-weight:600}
+#profileBtn img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+#river{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none}
+.post{position:absolute;left:50%;top:50%;width:150px;height:180px;padding:6px;font-size:14px;overflow:hidden;box-shadow:0 4px 14px #0003;user-select:none;-webkit-user-select:none}
+.modal{z-index:200;position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:20px}
+.dialog{background:var(--card);border-radius:22px;padding:22px;width:100%;max-width:420px;box-sizing:border-box;text-align:center;font-size:20px;overflow-wrap:anywhere;animation:dive .35s ease-out}
+.sheet{display:flex;flex-direction:column;gap:10px;text-align:left;font-size:15px;max-height:85vh;overflow:auto}
+.sheet h2{margin:0;font-size:18px}
+.row{display:flex;gap:8px;align-items:center}
+.chip-list{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 10px;font-size:13px;background:color-mix(in srgb,var(--ac) 16%,var(--card))}
+.primary{background:var(--ac);color:var(--bg);font-weight:600}
+.muted{font-size:13px;opacity:.75}
+input{flex:1;min-width:0}
+.pic{display:grid;place-items:center;height:110px;border-radius:10px;font-size:44px;margin-bottom:6px}
+.post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none}
+#full img{max-width:100%;max-height:55vh;border-radius:14px}
+#full .pic{height:220px;font-size:90px}
+label{background:var(--card);border-radius:14px;padding:12px;cursor:pointer}
+form button{background:var(--ac);color:var(--bg)}
+@keyframes dive{from{transform:scale(.15);opacity:0}}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:.45;pointer-events:none}
+#bg div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px;padding:30px;animation:pass 8s linear both}
+@keyframes pass{from{transform:translateY(100%)}to{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){#bg{display:none}}
+#splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5b3fd1;color:#fff;animation:gone .5s 2s forwards}
+#splash svg{width:120px;height:120px}
+#splash b{font-size:32px;margin-top:16px}
+@keyframes gone{to{opacity:0;visibility:hidden}}
+#grid{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
+#grid button{position:absolute;left:0;top:0;width:84px;height:84px;border-radius:50%;padding:4px;font-size:13px;background:color-mix(in srgb,var(--card) 85%,transparent);touch-action:manipulation}
+</style>
+
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="24" fill="#fff"/>
+    <g fill="none" stroke="#5b3fd1" stroke-width="7" stroke-linecap="round">
+      <path d="M22 38q14-12 28 0t28 0"/>
+      <path d="M22 56q14-12 28 0t28 0"/>
+    </g>
+    <circle cx="50" cy="76" r="7" fill="#5b3fd1"/>
+  </svg>
+  <b>Air Social</b>
+  <span id="splashSub">Easy social</span>
+</div>
+
+<div id="bg" aria-hidden="true"></div>
+
+<header>
+  <div class="head-left">
+    <button id="back" hidden>← Vaults</button>
+    <h1 id="title">Air Social</h1>
+  </div>
+  <button id="profileBtn" aria-label="Self Profile and Companions">👤 Me</button>
+</header>
+
+<form id="find">
+  <input id="who" placeholder="Fly to a companion: Meera, Kabir, Zoya" aria-label="Find a companion">
+  <button>Fly</button>
+</form>
+
+<div id="grid"></div>
+<div id="river" hidden></div>
+
+<form id="form" hidden>
+  <label>📷<input id="photo" type="file" accept="image/*" hidden></label>
+  <input id="text" maxlength="140" placeholder="Drop a post in this vault" aria-label="Your post">
+  <button>Drop</button>
+</form>
+
+<div id="open" class="modal" hidden>
+  <div id="card" class="dialog" role="dialog" aria-modal="true">
+    <p id="full"></p>
+    <button id="like"></button>
+    <button id="older" hidden>Further back</button>
+    <button id="close">Let it float</button>
+  </div>
+</div>
+
+<div id="profileModal" class="modal" hidden>
+  <div class="dialog sheet" role="dialog" aria-modal="true">
+    <div class="row" style="justify-content:space-between">
+      <h2>Self Profile</h2>
+      <button id="pClose" style="padding:6px 12px">✕</button>
+    </div>
+    <div class="row">
+      <label title="Upload avatar">🖼️<input id="pAvatar" type="file" accept="image/*" hidden></label>
+      <input id="pName" maxlength="40" placeholder="Your name or handle">
+    </div>
+    <input id="pBio" maxlength="120" placeholder="Your bio or current mood">
+    <div id="pStats" class="muted"></div>
+    <button id="pSave" class="primary">Save Profile</button>
+
+    <hr style="width:100%;border:0;border-top:1px solid #8884;margin:4px 0">
+
+    <h2>Companions</h2>
+    <div id="cList" class="chip-list"></div>
+    <input id="cName" maxlength="40" placeholder="Companion name (e.g. Aarav)">
+    <input id="cNote" maxlength="140" placeholder="Add a moment or post for them">
+    <button id="cAdd">+ Add Companion Moment</button>
+  </div>
+</div>
+
+<script>
+const data = {
+  "🎬 Entertainment": ["A scene with no dialogue", "Street play at the corner", "One-minute short film"],
+  "👗 Fashion": ["Pheran, styled new", "Thrift find of the week", "Colour of the day"],
+  "🤝 Social": ["Who made your day?", "Ask your neighbour", "A small kindness"],
+  "🧗 Adventure": ["Trek before sunrise", "A road with no plan", "First snow walk"],
+  "🐅 Wildlife": ["Tiger at the water", "Birds on the lake", "A very bold monkey"],
+  "🚀 Space": ["Junk circling overhead", "Night sky diary", "Draw your own rocket"],
+  "🤖 AI": ["The king is dumb today", "Show your AI short", "One honest prompt"],
+  "💡 Latest tech": ["Gadget that surprised you", "Built on a phone", "Gestures without touch"],
+  "📈 Economics": ["The price of chai", "Barter story", "A small shop’s trick"],
+  "🔬 Science": ["Why is the night dark?", "Kitchen experiment", "Ask a silly question"]
+};
+data["🎲 Random"] = [];
+
+const starterPeople = {
+  meera: { name: "Meera", posts: [["3 hours ago", "Meera: first snow on my window"], ["5 days ago", "Meera: tried a new kahwa"], ["2 years ago", "Meera: my first sketch"]] },
+  kabir: { name: "Kabir", posts: [["1 day ago", "Kabir: street play tonight"], ["3 months ago", "Kabir: rehearsal chaos"]] },
+  zoya: { name: "Zoya", posts: [["20 minutes ago", "Zoya: a monkey took my lunch"], ["1 year ago", "Zoya: trek photos"]] }
+};
+
+const $ = id => document.getElementById(id);
+let store = {
+  mine: {},
+  liked: {},
+  profile: { name: "", bio: "", avatar: "" },
+  companions: {}
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem("vaults") || "{}");
+  Object.assign(store, saved);
+  store.profile = Object.assign({ name: "", bio: "", avatar: "" }, saved.profile);
+  store.companions = saved.companions || {};
+} catch (e) {}
+
+const save = () => {
+  try {
+    localStorage.setItem("vaults", JSON.stringify(store));
+  } catch (e) {
+    alert("Storage full on this browser—try removing old photos.");
+  }
+};
+
+let vault, current;
+const posts = v => [...(store.mine[v] || []), ...data[v]];
+
+function renderProfileHeader() {
+  const btn = $("profileBtn");
+  const name = store.profile.name.trim();
+  if (store.profile.avatar) {
+    const img = new Image();
+    img.src = store.profile.avatar;
+    img.alt = "";
+    btn.replaceChildren(img, document.createTextNode(name || "Me"));
+  } else {
+    btn.textContent = "👤 " + (name || "Me");
+  }
+  if (name) $("splashSub").textContent = "Welcome back, " + name;
+}
+renderProfileHeader();
+
+function allCompanions() {
+  const merged = {};
+  for (const [k, v] of Object.entries(starterPeople)) {
+    merged[k] = { name: v.name, posts: [...v.posts] };
+  }
+  for (const [k, v] of Object.entries(store.companions)) {
+    if (!merged[k]) merged[k] = { name: v.name, posts: [] };
+    merged[k].posts = [...v.posts, ...merged[k].posts];
+  }
+  return merged;
+}
+
+function renderCompanionChips() {
+  const comp = allCompanions();
+  $("cList").replaceChildren(...Object.entries(comp).map(([key, item]) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = `${item.name} (${item.posts.length})`;
+    chip.onclick = () => {
+      $("profileModal").hidden = true;
+      who = item.posts;
+      n = 0;
+      arrive();
+    };
+    return chip;
+  }));
+}
+
+function openProfileModal() {
+  $("pName").value = store.profile.name || "";
+  $("pBio").value = store.profile.bio || "";
+  const droppedCount = Object.values(store.mine).flat().length;
+  const keptCount = Object.values(store.liked).filter(Boolean).length;
+  $("pStats").textContent = `Dropped: ${droppedCount} • Kept: ${keptCount}` + (store.profile.bio ? ` • "${store.profile.bio}"` : "");
+  renderCompanionChips();
+  $("profileModal").hidden = false;
+}
+
+$("profileBtn").onclick = openProfileModal;
+$("pClose").onclick = () => { $("profileModal").hidden = true; };
+
+$("pSave").onclick = () => {
+  store.profile.name = $("pName").value.trim();
+  store.profile.bio = $("pBio").value.trim();
+  save();
+  renderProfileHeader();
+  openProfileModal();
+};
+
+function compressImage(file, maxSize, cb) {
+  const m = new Image();
+  m.onload = () => {
+    const k = Math.min(1, maxSize / Math.max(m.width, m.height));
+    const c = document.createElement("canvas");
+    c.width = m.width * k;
+    c.height = m.height * k;
+    c.getContext("2d").drawImage(m, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", 0.8);
+    URL.revokeObjectURL(m.src);
+    cb(url);
+  };
+  m.src = URL.createObjectURL(file);
+}
+
+$("pAvatar").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  compressImage(f, 240, url => {
+    store.profile.avatar = url;
+    save();
+    renderProfileHeader();
+  });
+  e.target.value = "";
+};
+
+$("cAdd").onclick = () => {
+  const rawName = $("cName").value.trim();
+  const note = $("cNote").value.trim();
+  if (!rawName || !note) return;
+  const key = rawName.toLowerCase();
+  if (!store.companions[key]) store.companions[key] = { name: rawName, posts: [] };
+  store.companions[key].posts.unshift(["Just now", `${rawName}: ${note}`]);
+  $("cNote").value = "";
+  save();
+  renderCompanionChips();
+};
+
+function float(first) {
+  let all = vault === "🎲 Random" ? Object.keys(data).flatMap(posts) : posts(vault);
+  all = all.sort(() => Math.random() - 0.5).slice(0, 6);
+  if (first) all = [first, ...all.filter(t => t !== first).slice(0, 5)];
+  $("river").replaceChildren(...all.map((t, i) => {
+    const b = document.createElement("button");
+    b.className = "post";
+    b.val = t;
+    paint(b, t);
+    b.ox = [-0.7, 0.7, 0, -0.5, 0.5, 0][i % 6];
+    b.oy = [-0.6, -0.3, 0.1, 0.5, 0.7, -0.8][i % 6];
+    b.z = i / 6;
+    b.onclick = () => {
+      current = b.val;
+      paint($("full"), current);
+      $("older").hidden = true;
+      P = false;
+      heart();
+      $("open").hidden = false;
+      $("close").focus();
+    };
+    return b;
+  }));
+}
+
+function paint(el, t) {
+  if (t.startsWith("data:image/")) {
+    const m = new Image();
+    m.src = t;
+    m.alt = "Photo post";
+    el.replaceChildren(m);
+    return;
+  }
+  const p = document.createElement("span");
+  p.className = "pic";
+  const h = [...t].reduce((a, c) => a + c.charCodeAt(0), 0) * 7 % 360;
+  p.style.background = `linear-gradient(135deg,hsl(${h} 70% 70%),hsl(${h + 70} 70% 45%))`;
+  p.textContent = (vault || "✨").split(" ")[0];
+  el.replaceChildren(p, t);
+}
+
+$("photo").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  compressImage(f, 700, u => {
+    (store.mine[vault] = store.mine[vault] || []).unshift(u);
+    save();
+    float(u);
+  });
+  e.target.value = "";
+};
+
+const heart = () => $("like").textContent = store.liked[current] ? "❤️ Kept" : "🤍 Keep";
+
+function view(v) {
+  vault = v;
+  $("grid").hidden = !!v;
+  $("river").hidden = $("back").hidden = $("form").hidden = !v;
+  $("title").textContent = v || "Air Social";
+  if (v) float();
+}
+
+const river = $("river"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let last = null, dx = 0, dy = 0, moved = 0;
+river.onpointerdown = e => { last = [e.clientX, e.clientY]; dx = dy = 0; moved = 0; };
+addEventListener("pointermove", e => {
+  if (!last) return;
+  dx = e.clientX - last[0];
+  dy = last[1] - e.clientY;
+  moved += Math.abs(dx) + Math.abs(dy);
+  last = [e.clientX, e.clientY];
+});
+addEventListener("pointerup", () => last = null);
+addEventListener("pointercancel", () => last = null);
+river.addEventListener("click", e => {
+  if (moved > 10 && e.detail) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+
+(function tick() {
+  if ($("open").hidden && !river.hidden) {
+    const w = river.clientWidth, h = river.clientHeight;
+    for (const b of river.children) {
+      b.z = (b.z + (last || calm ? 0 : 0.0012)) % 1;
+      b.ox += dx / 200;
+      b.oy -= dy / 200;
+      if (Math.abs(b.ox) > 1 || Math.abs(b.oy) > 1) {
+        if (Math.abs(b.ox) > 1) b.ox -= 2 * Math.sign(b.ox);
+        if (Math.abs(b.oy) > 1) b.oy -= 2 * Math.sign(b.oy);
+        refill(b);
+      }
+      const k = 0.3 + b.z * 0.9;
+      b.style.transform = `translate(-50%,-50%) translate(${b.ox * w * 0.45 * k}px,${b.oy * h * 0.35 * k}px) scale(${k})`;
+      b.style.opacity = Math.min(1, b.z * 4, (1 - b.z) * 6);
+      b.style.zIndex = Math.round(b.z * 100);
+    }
+    dx = last ? 0 : dx * 0.93;
+    dy = last ? 0 : dy * 0.93;
+  }
+  requestAnimationFrame(tick);
+})();
+
+function refill(b) {
+  const all = vault === "🎲 Random" ? Object.keys(data).flatMap(posts) : posts(vault);
+  b.val = all[Math.random() * all.length | 0];
+  paint(b, b.val);
+}
+
+let who, n = 0, P = false, sx = null;
+const open = $("open");
+open.style.touchAction = "none";
+open.style.userSelect = "none";
+open.ondragstart = e => e.preventDefault();
+open.onpointerdown = e => sx = [e.clientX, e.clientY];
+open.onpointercancel = () => sx = null;
+open.onpointerup = e => {
+  if (!sx) return;
+  const d = Math.hypot(e.clientX - sx[0], e.clientY - sx[1]);
+  sx = null;
+  if (d < 50) return;
+  if (P) { n = (n + 1) % who.length; arrive(); return; }
+  const all = (vault === "🎲 Random" ? Object.keys(data).flatMap(posts) : posts(vault)).filter(t => t !== current);
+  if (!all.length) return;
+  current = all[Math.random() * all.length | 0];
+  paint($("full"), current);
+  heart();
+  const c = $("card");
+  c.style.animation = "none";
+  c.offsetWidth;
+  c.style.animation = "";
+};
+
+function arrive() {
+  P = true;
+  const [age, text] = who[n];
+  current = text;
+  paint($("full"), text);
+  $("full").append(document.createElement("br"), age);
+  $("full").style.opacity = 1 - n * 0.2;
+  heart();
+  $("older").hidden = n >= who.length - 1;
+  $("open").hidden = false;
+  const c = $("card");
+  c.style.animation = "none";
+  c.offsetWidth;
+  c.style.animation = "";
+}
+
+$("find").onsubmit = e => {
+  e.preventDefault();
+  const q = $("who").value.trim().toLowerCase();
+  const comp = allCompanions()[q];
+  if (!comp) {
+    $("who").value = "";
+    $("who").placeholder = "Not found. Try Meera or add in Me";
+    return;
+  }
+  who = comp.posts;
+  n = 0;
+  arrive();
+};
+
+$("older").onclick = () => { n++; arrive(); };
+
+function backdrop() {
+  if ($("grid").hidden) { $("bg").replaceChildren(); return; }
+  const all = Object.keys(data).flatMap(posts), t = all[Math.random() * all.length | 0], d = document.createElement("div"), h = Math.random() * 360 | 0;
+  if (t.startsWith("data:image/")) {
+    const m = new Image();
+    m.src = t;
+    m.style.cssText = "width:100%;height:100%;object-fit:cover";
+    d.style.padding = 0;
+    d.append(m);
+  } else {
+    d.textContent = t;
+    d.style.background = `linear-gradient(160deg,hsl(${h} 60% 55%),hsl(${h + 80} 60% 30%))`;
+    d.style.color = "#fff";
+  }
+  $("bg").append(d);
+  setTimeout(() => d.remove(), 8000);
+}
+backdrop();
+setInterval(() => { if (!document.hidden) backdrop(); }, 4000);
+
+$("grid").append(...Object.keys(data).map(v => {
+  const b = document.createElement("button");
+  b.textContent = v;
+  b.onclick = () => view(v);
+  return b;
+}));
+
+$("back").onclick = () => view();
+$("close").onclick = () => { $("open").hidden = true; $("full").style.opacity = 1; };
+$("like").onclick = () => { store.liked[current] = !store.liked[current]; save(); heart(); };
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const raw = $("text").value.trim();
+  if (!raw) return;
+  const author = store.profile.name.trim();
+  const t = author ? `${author}: ${raw}` : raw;
+  (store.mine[vault] = store.mine[vault] || []).unshift(t);
+  $("text").value = "";
+  save();
+  float(t);
+};
+
+const balls = [...$("grid").children].map((el, i) => ({
+  el, i, x: null, y: 0,
+  vx: (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.4),
+  vy: (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.4)
+}));
+
+(function bounce() {
+  const g = $("grid"), W = g.clientWidth - 84, H = g.clientHeight - 84, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (!g.hidden && W > 0 && H > 0) {
+    const cols = Math.max(1, Math.floor(g.clientWidth / 90)), rows = Math.ceil(balls.length / cols);
+    for (const b of balls) {
+      if (b.x === null) {
+        b.x = (b.i % cols) * W / Math.max(1, cols - 1);
+        b.y = Math.floor(b.i / cols) * H / Math.max(1, rows - 1);
+      }
+      if (!still) { b.x += b.vx; b.y += b.vy; }
+      if (b.x < 0 || b.x > W) { b.vx = b.x < 0 ? Math.abs(b.vx) : -Math.abs(b.vx); b.x = Math.max(0, Math.min(W, b.x)); }
+      if (b.y < 0 || b.y > H) { b.vy = b.y < 0 ? Math.abs(b.vy) : -Math.abs(b.vy); b.y = Math.max(0, Math.min(H, b.y)); }
+    }
+    if (!still) for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+      const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      if (d >= 84) continue;
+      const nx = dx / d, ny = dy / d, push = (84 - d) / 2, v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+      if (v > 0) { a.vx -= v * nx; a.vy -= v * ny; b.vx += v * nx; b.vy += v * ny; }
+    }
+    for (const b of balls) b.el.style.transform = `translate(${b.x}px,${b.y}px)`;
+  }
+  requestAnimationFrame(bounce);
+})();
+</script>
 
