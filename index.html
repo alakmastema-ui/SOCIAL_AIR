@@ -12,14 +12,15 @@ input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-sel
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
 
-#bg{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.bg-slide{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;opacity:0;transform:translateY(24%);transition:transform .8s ease,opacity .7s ease}
-.bg-slide.active{opacity:1;transform:translateY(0)}
-.bg-slide.exit{opacity:0;transform:translateY(-24%)}
-.bg-slide .t{font-size:clamp(26px,7.5vw,44px);font-weight:700;line-height:1.15;color:rgba(255,255,255,.9);text-shadow:0 4px 20px rgba(0,0,0,.65);max-width:90%;overflow-wrap:anywhere}
-.bg-slide .v{margin-top:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+/* Smooth upward-drifting background feed on home screen */
+#bg{position:fixed;inset:0;z-index:10;overflow:hidden;background:radial-gradient(circle at 50% 20%,rgba(184,167,255,.14),transparent 50%),var(--bg)}
+.bg-drift{position:absolute;left:50%;transform:translate3d(-50%,110vh,0);width:min(88vw,380px);border:1px solid var(--line);border-radius:20px;padding:14px 16px;background:rgba(18,21,31,.82);box-shadow:0 12px 32px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:8px;text-align:left}
+.bg-drift .t{font-size:18px;font-weight:700;line-height:1.25;color:rgba(244,246,252,.94);overflow-wrap:anywhere}
+.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);display:flex;justify-content:space-between;gap:8px}
+.bg-drift img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;display:block}
 
-#chrome{position:fixed;left:0;right:0;top:0;z-index:45;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.88),rgba(6,7,11,0))}
+#chrome{position:fixed;left:0;right:0;top:0;z-index:45;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.9),rgba(6,7,11,0));pointer-events:none}
+#chrome>*{pointer-events:auto}
 header{display:flex;align-items:center;gap:8px}
 h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(22,26,38,.92);cursor:pointer;touch-action:manipulation}
@@ -53,7 +54,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 .reel-emoji{font-size:52px;line-height:1;margin-bottom:8px}
 .reel-title{margin:0;font-size:21px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 
-/* Adobe-style live look presets */
 .look-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-overflow-scrolling:touch}
 .look-strip::-webkit-scrollbar{display:none}
 .look-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#0b0e16;color:var(--mut);font-size:11px;font-weight:600;cursor:pointer;touch-action:manipulation}
@@ -89,7 +89,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 .comment-item{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:13px}
 .comment-item small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
 
-/* Rich dark full-screen profile view */
 #person-view{position:fixed;inset:0;z-index:130;background:radial-gradient(circle at top,rgba(184,167,255,.14),transparent 42%),#050609;color:var(--fg);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(32px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:18px}
 .pv-top{display:flex;align-items:center;justify-content:space-between}
 .pv-tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.3);padding:5px 10px;border-radius:999px}
@@ -113,7 +112,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 </style>
 </head>
 <body>
-<div id="bg" aria-hidden="true"></div>
+<div id="bg" aria-label="Drifting background posts"></div>
 
 <div id="chrome">
   <header>
@@ -303,7 +302,14 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return [...(store.mine[v]||[]),...(catalog[v]||[])].map(x=>normalizeItem(x,v));
   }
 
-  let mode="home",vault=null,selectedPost=null,slideIdx=0,activePerson=null,pvIndex=0,recentKeys=[];
+  function uploadedOrFeedPosts(){
+    const mineAll=Object.keys(catalog)
+      .filter(k=>k!=="🎲 Random")
+      .flatMap(k=>(store.mine[k]||[]).map(x=>normalizeItem(x,k)));
+    return mineAll.length?mineAll:postsFor(null);
+  }
+
+  let mode="home",vault=null,selectedPost=null,activePerson=null,pvIndex=0,recentKeys=[];
 
   function postKey(p){return `${p.vault}::${p.author}::${typeof p.text==="string"&&p.text.startsWith("data:image/")?p.text.slice(0,48):p.text}`}
   function lookClassFor(key){
@@ -329,29 +335,75 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return chosen;
   }
 
-  function stepSlide(){
-    const bg=$("bg");
-    const list=postsFor(vault);
-    if(!list.length)return;
-    const item=list[slideIdx%list.length];
-    slideIdx=(slideIdx+1)%list.length;
-    const el=document.createElement("div");
-    el.className="bg-slide";
-    if(typeof item.text==="string"&&item.text.startsWith("data:image/")){
-      const img=new Image();img.src=item.text;img.style.cssText="width:100%;height:100%;object-fit:cover;opacity:.55";el.append(img);
-    }else{
-      const h=[...String(item.text)].reduce((a,c)=>a+c.charCodeAt(0),0)*19%360;
-      el.style.background=`linear-gradient(155deg,hsl(${h} 42% 24%),hsl(${(h+65)%360} 48% 13%))`;
-      el.innerHTML=`<div><div class="t"></div><div class="v"></div></div>`;
-      el.querySelector(".t").textContent=item.text;
-      el.querySelector(".v").textContent=item.vault;
-    }
-    bg.append(el);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("active")));
-    [...bg.querySelectorAll(".bg-slide")].forEach(p=>{if(p!==el){p.classList.remove("active");p.classList.add("exit");setTimeout(()=>p.remove(),850)}});
+  // Smooth upward-drifting background stream (no jumping)
+  const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const driftSlots=[];
+  let driftCursor=0;
+
+  function nextDriftItem(){
+    const src=uploadedOrFeedPosts();
+    if(!src.length)return null;
+    const item=src[driftCursor%src.length];
+    driftCursor=(driftCursor+1)%src.length;
+    return item;
   }
-  stepSlide();
-  setInterval(()=>{if(!document.hidden)stepSlide()},3600);
+
+  function buildDriftCard(item,progress){
+    const el=document.createElement("button");
+    el.type="button";
+    el.className="bg-drift "+lookClassFor(postKey(item));
+    el.postData=item;
+    const topMeta=document.createElement("div");
+    topMeta.className="v";
+    const s1=document.createElement("span");s1.textContent=item.vault;
+    const s2=document.createElement("span");s2.textContent=`@${item.author}`;
+    topMeta.append(s1,s2);
+    el.append(topMeta);
+
+    if(typeof item.text==="string"&&item.text.startsWith("data:image/")){
+      const img=new Image();img.src=item.text;img.alt="Uploaded post";
+      el.append(img);
+    }else{
+      const t=document.createElement("div");t.className="t";t.textContent=item.text;
+      el.append(t);
+    }
+
+    let dX=0,dY=0,moved=0;
+    el.addEventListener("pointerdown",e=>{dX=e.clientX;dY=e.clientY;moved=0;e.stopPropagation()});
+    el.addEventListener("pointermove",e=>{moved+=Math.hypot(e.clientX-dX,e.clientY-dY);dX=e.clientX;dY=e.clientY});
+    el.addEventListener("pointerup",e=>{
+      e.stopPropagation();
+      if(moved<16)enterSinglePost(el.postData);
+    });
+    return{el,progress};
+  }
+
+  function seedDriftStream(){
+    bg.replaceChildren();
+    driftSlots.length=0;
+    const count=4;
+    for(let i=0;i<count;i++){
+      const item=nextDriftItem();
+      if(!item)break;
+      const slot=buildDriftCard(item,i/count);
+      driftSlots.push(slot);
+      bg.append(slot.el);
+    }
+  }
+  seedDriftStream();
+
+  // Tapping empty background space takes you to the Random vault
+  let bgDown=null;
+  bg.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".bg-drift"))return;
+    bgDown={x:e.clientX,y:e.clientY};
+  });
+  bg.addEventListener("pointerup",e=>{
+    if(!bgDown||e.target.closest(".bg-drift"))return;
+    const dist=Math.hypot(e.clientX-bgDown.x,e.clientY-bgDown.y);
+    bgDown=null;
+    if(dist<16&&mode==="home")enterVault("🎲 Random");
+  });
 
   function paintFloatingCard(el,post){
     const h=[...String(post.text+post.author)].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
@@ -479,7 +531,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
     const hint=document.createElement("div");
     hint.className="reel-hint";
-    hint.textContent="Swipe in any direction · ← Back to floating posts";
+    hint.textContent="Swipe in any direction · ← Back";
 
     card.append(meta,visual,strip,bar,hint);
     stage.append(card);
@@ -493,7 +545,8 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
 
   function syncMode(){
-    $("back").hidden=mode==="home";
+    $("back").hidden=mode==="home"&&!selectedPost;
+    $("bg").hidden=mode!=="home";
     $("river").hidden=mode!=="floating";
     $("reel").hidden=mode!=="single";
     $("title").textContent=mode==="home"?"Air Social":(vault||"Air Social");
@@ -502,19 +555,27 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
 
   function enterVault(v,seedPost){
-    vault=v||null;recentKeys=[];slideIdx=0;stepSlide();
-    if(!vault){mode="home";syncMode();return}
+    vault=v||null;recentKeys=[];
+    if(!vault){
+      mode="home";selectedPost=null;syncMode();seedDriftStream();return;
+    }
     mode="floating";syncMode();floatPosts(seedPost);
   }
 
   function enterSinglePost(post){
     if(!post)return;
+    if(!vault)vault=post.vault||"🎲 Random";
     mode="single";syncMode();renderSinglePost(post);
   }
 
   $("back").onclick=()=>{
-    if(mode==="single"){mode="floating";syncMode();floatPosts(selectedPost)}
-    else if(mode==="floating"){enterVault(null)}
+    if(mode==="single"&&vault==="🎲 Random"&&$("river").hidden){
+      enterVault(null);
+    }else if(mode==="single"){
+      mode="floating";syncMode();floatPosts(selectedPost);
+    }else if(mode==="floating"){
+      enterVault(null);
+    }
   };
 
   $("vault-bar").replaceChildren(...Object.keys(catalog).map(v=>{
@@ -524,14 +585,40 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
-  const river=$("river"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const river=$("river");
   let last=null,dx=0,dy=0;
   river.addEventListener("pointerdown",e=>{if(e.target.closest(".post"))return;last=[e.clientX,e.clientY];dx=dy=0});
   addEventListener("pointermove",e=>{if(!last)return;dx=e.clientX-last[0];dy=last[1]-e.clientY;last=[e.clientX,e.clientY]});
   addEventListener("pointerup",()=>{last=null});
   addEventListener("pointercancel",()=>{last=null});
 
-  (function tick(){
+  let prevTs=0;
+  (function tick(ts){
+    const dt=prevTs?Math.min(50,ts-prevTs):16;
+    prevTs=ts;
+
+    if(mode==="home"&&!bg.hidden&&!calm){
+      const vh=window.innerHeight||800;
+      for(let i=0;i<driftSlots.length;i++){
+        const s=driftSlots[i];
+        s.progress+=dt*0.000045;
+        if(s.progress>=1){
+          s.progress-=1;
+          const nextItem=nextDriftItem();
+          if(nextItem){
+            const fresh=buildDriftCard(nextItem,s.progress);
+            s.el.replaceWith(fresh.el);
+            s.el=fresh.el;
+          }
+        }
+        const y=(1.05 - s.progress*1.35)*vh;
+        const fadeIn=Math.min(1,s.progress*7);
+        const fadeOut=Math.min(1,(1-s.progress)*6);
+        s.el.style.transform=`translate3d(-50%,${y.toFixed(1)}px,0)`;
+        s.el.style.opacity=String(Math.max(0,Math.min(1,fadeIn*fadeOut)));
+      }
+    }
+
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth,h=river.clientHeight;
       for(const b of river.children){
@@ -744,14 +831,14 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
             const u=cv.toDataURL("image/jpeg",.8);
             const entry={author,text:u,tag:"Photo"};
             (store.mine[tv]=store.mine[tv]||[]).unshift(entry);save();URL.revokeObjectURL(img.src);
-            close.click();enterVault(tv,normalizeItem(entry,tv));
+            close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv));
           };
           img.src=URL.createObjectURL(file);return;
         }
         if(!tx)return;
         const entry={author,text:tx,tag:"Note"};
         (store.mine[tv]=store.mine[tv]||[]).unshift(entry);save();
-        close.click();enterVault(tv,normalizeItem(entry,tv));
+        close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv));
       };
       c.append(sel,tIn,fIn,b);
     }else{
