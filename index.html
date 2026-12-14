@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#07090d" />
+  <meta name="theme-color" content="#06080c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Air Social</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-obsidian: #06080c;
-      --bg-elevated: #0d1118;
-      --bg-glass: rgba(13, 17, 24, 0.72);
-      --bg-glass-strong: rgba(15, 20, 29, 0.88);
-      --border-subtle: rgba(200, 220, 245, 0.12);
-      --border-ice: rgba(125, 211, 252, 0.35);
-      --text-primary: #f1f5f9;
-      --text-silver: #94a3b8;
+      --bg-elevated: #0d121b;
+      --bg-glass: rgba(12, 17, 26, 0.78);
+      --bg-glass-strong: rgba(14, 20, 31, 0.92);
+      --border-subtle: rgba(203, 213, 225, 0.16);
+      --border-ice: rgba(125, 211, 252, 0.55);
+      --text-primary: #f8fafc;
+      --text-silver: #cbd5e1;
       --text-muted: #64748b;
       --accent-ice: #7dd3fc;
-      --accent-ice-glow: rgba(125, 211, 252, 0.28);
-      --accent-silver: #cbd5e1;
+      --accent-ice-bright: #bae6fd;
+      --accent-ice-glow: rgba(125, 211, 252, 0.42);
       --danger: #f87171;
       --radius-lg: 22px;
       --radius-md: 14px;
@@ -48,6 +49,146 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
     }
 
+    /* SIGN IN / CONTINUE WITH GOOGLE GATE */
+    #auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle at 50% 22%, #132238 0%, #06080c 72%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 28px) 22px calc(var(--safe-bottom) + 24px);
+      transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #auth-gate.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    .auth-brand-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-ice-bright);
+    }
+
+    .auth-hero {
+      max-width: 420px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .auth-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent-ice);
+      background: rgba(125, 211, 252, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .auth-title {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-sub {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-silver);
+      margin-bottom: 26px;
+    }
+
+    .auth-card {
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(125, 211, 252, 0.2);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-google:active {
+      transform: scale(0.97);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-guest {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: rgba(125, 211, 252, 0.1);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      color: var(--accent-ice-bright);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .btn-guest:active {
+      transform: scale(0.97);
+    }
+
+    .auth-footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
     /* 2D Omnidirectional Spatial Canvas */
     #spatial-viewport {
       position: fixed;
@@ -69,7 +210,7 @@
       top: 0;
       left: 0;
       will-change: transform;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
     }
 
     #spatial-grid.dragging {
@@ -80,7 +221,7 @@
       position: absolute;
       width: 100vw;
       height: 100vh;
-      padding: calc(var(--safe-top) + 52px) 18px calc(var(--safe-bottom) + 84px);
+      padding: calc(var(--safe-top) + 52px) 18px calc(var(--safe-bottom) + 86px);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -93,7 +234,6 @@
       background-size: cover;
       background-position: center;
       z-index: 0;
-      transition: transform 0.6s ease;
     }
 
     .post-bg::after {
@@ -102,9 +242,9 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(6, 8, 12, 0.55) 0%,
-        rgba(6, 8, 12, 0.15) 42%,
-        rgba(6, 8, 12, 0.85) 82%,
+        rgba(6, 8, 12, 0.52) 0%,
+        rgba(6, 8, 12, 0.12) 42%,
+        rgba(6, 8, 12, 0.84) 82%,
         rgba(6, 8, 12, 0.96) 100%
       );
     }
@@ -112,7 +252,7 @@
     .post-card-overlay {
       position: relative;
       z-index: 2;
-      background: linear-gradient(145deg, rgba(16, 22, 32, 0.65), rgba(8, 11, 17, 0.82));
+      background: linear-gradient(145deg, rgba(16, 23, 35, 0.7), rgba(8, 12, 19, 0.86));
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border-subtle);
@@ -146,23 +286,21 @@
     .author-name {
       font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.2px;
       color: var(--text-primary);
     }
 
     .author-handle {
       font-size: 11.5px;
       color: var(--accent-ice);
-      opacity: 0.85;
     }
 
     .post-tag {
-      font-size: 10.5px;
-      letter-spacing: 0.8px;
+      font-size: 10px;
+      letter-spacing: 0.9px;
       text-transform: uppercase;
-      color: var(--accent-silver);
-      background: rgba(125, 211, 252, 0.1);
-      border: 1px solid rgba(125, 211, 252, 0.22);
+      color: var(--accent-ice-bright);
+      background: rgba(125, 211, 252, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.3);
       padding: 4px 10px;
       border-radius: 999px;
     }
@@ -172,7 +310,7 @@
       font-weight: 600;
       line-height: 1.3;
       margin-bottom: 6px;
-      color: #f8fafc;
+      color: #ffffff;
     }
 
     .post-caption {
@@ -187,36 +325,37 @@
       align-items: center;
       justify-content: space-between;
       padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .post-action-group {
       display: flex;
-      gap: 14px;
+      gap: 10px;
     }
 
     .icon-btn {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       border-radius: 999px;
       padding: 7px 13px;
       font-size: 12px;
+      font-weight: 500;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .icon-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.92);
     }
 
     .icon-btn.liked {
       border-color: var(--accent-ice);
-      color: var(--accent-ice);
-      background: rgba(125, 211, 252, 0.12);
+      color: var(--accent-ice-bright);
+      background: rgba(125, 211, 252, 0.18);
     }
 
     /* Top Minimal HUD Bar */
@@ -244,9 +383,9 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border-subtle);
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 1.2px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
       text-transform: uppercase;
       color: var(--text-primary);
     }
@@ -269,12 +408,13 @@
       background: var(--bg-glass);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid rgba(125, 211, 252, 0.28);
       font-size: 11px;
-      color: var(--text-silver);
+      font-weight: 600;
+      color: var(--accent-ice-bright);
     }
 
-    /* Tactile Push-Away Micro-Dot Dock */
+    /* SNAPPY, SHARP TACTILE MICRO-DOT DOCK */
     #dot-dock-wrapper {
       position: fixed;
       bottom: calc(var(--safe-bottom) + 18px);
@@ -283,8 +423,7 @@
       z-index: 40;
       display: flex;
       align-items: center;
-      gap: 10px;
-      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: left 0.26s cubic-bezier(0.2, 0.9, 0.25, 1), transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1);
       touch-action: pan-x pan-y;
     }
 
@@ -296,22 +435,25 @@
     .dot-cluster {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
+      gap: 9px;
+      padding: 7px 11px;
       border-radius: 999px;
-      background: var(--bg-glass-strong);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(125, 211, 252, 0.08);
-      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(145deg, rgba(18, 25, 38, 0.92), rgba(9, 13, 21, 0.96));
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.8),
+        0 0 22px rgba(125, 211, 252, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: padding 0.24s cubic-bezier(0.2, 0.9, 0.25, 1), gap 0.24s ease, box-shadow 0.24s ease;
     }
 
     #dot-dock-wrapper.docked-away .dot-cluster {
-      padding: 8px;
+      padding: 6px;
       gap: 0;
-      border-color: var(--border-ice);
-      box-shadow: 0 0 18px var(--accent-ice-glow);
+      border-color: var(--accent-ice);
+      box-shadow: 0 0 22px var(--accent-ice-glow);
     }
 
     #dot-dock-wrapper.docked-away .micro-dot:not(.retract-toggle) {
@@ -329,64 +471,59 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(203, 213, 225, 0.14);
-      color: var(--accent-silver);
+      background: radial-gradient(circle at 30% 25%, rgba(125, 211, 252, 0.14), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(203, 213, 225, 0.28);
+      color: #f1f5f9;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.22s ease;
-      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.11s cubic-bezier(0.2, 0.9, 0.3, 1.4), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .micro-dot svg {
       width: 17px;
       height: 17px;
       stroke: currentColor;
-      stroke-width: 1.75;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
       fill: none;
+      filter: drop-shadow(0 0 4px rgba(125, 211, 252, 0.25));
     }
 
-    .micro-dot:hover, .micro-dot.active {
-      color: var(--accent-ice);
-      border-color: var(--accent-ice);
-      background: rgba(125, 211, 252, 0.14);
-      box-shadow: 0 0 14px var(--accent-ice-glow);
+    .micro-dot:active {
+      transform: scale(0.84);
+    }
+
+    .micro-dot.active {
+      color: #06080c;
+      background: linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%);
+      border-color: #ffffff;
+      box-shadow: 0 0 18px var(--accent-ice-glow);
+    }
+
+    .micro-dot.active svg {
+      filter: none;
     }
 
     .micro-dot.retract-toggle {
       width: 30px;
       height: 30px;
-      background: rgba(125, 211, 252, 0.12);
-      border-color: rgba(125, 211, 252, 0.32);
-      color: var(--accent-ice);
+      background: rgba(125, 211, 252, 0.18);
+      border: 1px solid var(--accent-ice);
     }
 
     .micro-dot.retract-toggle .core-pip {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--accent-ice);
-      box-shadow: 0 0 8px var(--accent-ice);
+      background: #e0f2fe;
+      box-shadow: 0 0 10px #7dd3fc, 0 0 18px #7dd3fc;
     }
 
-    /* Swipe Compass Hint */
-    .compass-hint {
-      position: fixed;
-      top: calc(var(--safe-top) + 46px);
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 10.5px;
-      color: var(--text-muted);
-      letter-spacing: 0.6px;
-      z-index: 20;
-      pointer-events: none;
-      opacity: 0.85;
-      transition: opacity 0.4s ease;
-    }
-
-    /* Full-Screen Drawers / Sheets (Instagram-grade UI) */
+    /* Full-Screen Drawers / Sheets */
     .app-sheet {
       position: fixed;
       inset: 0;
@@ -395,7 +532,7 @@
       display: flex;
       flex-direction: column;
       transform: translateY(100%);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
       padding-top: var(--safe-top);
       padding-bottom: var(--safe-bottom);
     }
@@ -410,17 +547,16 @@
       justify-content: space-between;
       padding: 14px 18px;
       border-bottom: 1px solid var(--border-subtle);
-      background: rgba(10, 13, 19, 0.92);
+      background: rgba(10, 13, 19, 0.95);
     }
 
     .sheet-title {
       font-size: 16px;
       font-weight: 600;
-      letter-spacing: 0.3px;
     }
 
     .sheet-close {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       width: 32px;
@@ -477,7 +613,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -492,7 +628,6 @@
     .ig-stat-num {
       font-size: 17px;
       font-weight: 700;
-      color: var(--text-primary);
     }
 
     .ig-stat-label {
@@ -513,6 +648,17 @@
     .ig-handle-sub {
       font-size: 12.5px;
       color: var(--accent-ice);
+      margin-bottom: 4px;
+    }
+
+    .ig-email-badge {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--accent-ice-bright);
+      background: rgba(125, 211, 252, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
       margin-bottom: 6px;
     }
 
@@ -539,7 +685,7 @@
       color: var(--text-primary);
       cursor: pointer;
       text-align: center;
-      transition: all 0.2s ease;
+      transition: transform 0.12s ease;
     }
 
     .btn-studio.primary {
@@ -549,7 +695,7 @@
     }
 
     .btn-studio:active {
-      transform: scale(0.98);
+      transform: scale(0.96);
     }
 
     .ig-grid-title {
@@ -573,8 +719,7 @@
       background-size: cover;
       background-position: center;
       border-radius: 6px;
-      position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
     }
 
@@ -636,7 +781,6 @@
       font-weight: 700;
       color: var(--accent-ice);
       font-size: 15px;
-      object-fit: cover;
     }
 
     .contact-name {
@@ -679,18 +823,18 @@
       top: calc(var(--safe-top) + 56px);
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid var(--border-ice);
-      color: var(--accent-ice);
+      color: var(--accent-ice-bright);
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 12.5px;
-      font-weight: 500;
-      z-index: 100;
+      font-weight: 600;
+      z-index: 110;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s ease;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
     }
 
     #toast.show {
@@ -701,23 +845,66 @@
 </head>
 <body>
 
+  <!-- CONTINUE WITH GOOGLE / SIGN IN GATE -->
+  <section id="auth-gate">
+    <div class="auth-brand-top">
+      <span class="brand-dot"></span>
+      <span>AIR SOCIAL</span>
+    </div>
+
+    <div class="auth-hero">
+      <span class="auth-badge">SPATIAL STUDIO OS</span>
+      <h1 class="auth-title">Step into your 2D spatial feed.</h1>
+      <p class="auth-sub">Sign in with Google to sync your studio profile, contacts, and shared nodes—or enter directly as a guest.</p>
+
+      <div class="auth-card">
+        <button class="btn-google" onclick="openGoogleSignInForm()">
+          <svg width="18" height="18" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <!-- Quick Google Account Input Drawer -->
+        <div id="google-signin-fields" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08);">
+          <div class="field-group">
+            <label class="field-label">Google Email</label>
+            <input class="studio-input" id="auth-google-email" type="email" placeholder="alak@gmail.com" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Display Name</label>
+            <input class="studio-input" id="auth-google-name" type="text" placeholder="Alak Zuan" />
+          </div>
+          <button class="btn-studio primary" style="width:100%;" onclick="completeGoogleSignIn()">Confirm &amp; Enter</button>
+        </div>
+
+        <div class="auth-divider">or</div>
+
+        <button class="btn-guest" onclick="enterSpatialFeed()">Enter Spatial Feed Directly →</button>
+      </div>
+    </div>
+
+    <div class="auth-footer-note">Obsidian Dark • Ice-Blue Edition</div>
+  </section>
+
   <!-- Top Minimal Studio HUD -->
   <div class="top-hud">
-    <div class="brand-pill">
+    <div class="brand-pill" onclick="openAuthGate()" style="cursor:pointer;" title="Account / Sign In">
       <span class="brand-dot"></span>
       <span>AIR SOCIAL</span>
     </div>
     <div class="coord-pill" id="coord-display">NODE 0,0</div>
   </div>
 
-  <div class="compass-hint" id="compass-hint">SWIPE ANY DIRECTION • FLICK DOTS ASIDE TO EXPLORE</div>
-
   <!-- Omnidirectional 2D Spatial Feed -->
   <div id="spatial-viewport">
     <div id="spatial-grid"></div>
   </div>
 
-  <!-- Tactile Push-Away Micro-Dot Controls -->
+  <!-- Snappy Push-Away Micro-Dot Controls -->
   <div id="dot-dock-wrapper">
     <div class="dot-cluster">
       <button class="micro-dot active" data-action="feed" title="Spatial Feed" aria-label="Feed">
@@ -760,4 +947,713 @@
             <div class="ig-stat-label">Nodes</div>
           </div>
           <div>
-            <div class="ig-s
+            <div class="ig-stat-num" id="stat-contacts">3</div>
+            <div class="ig-stat-label">Contacts</div>
+          </div>
+          <div>
+            <div class="ig-stat-num">2D</div>
+            <div class="ig-stat-label">Spatial</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ig-bio-block">
+        <div class="ig-name" id="profile-display-name">Alak Zuan</div>
+        <div class="ig-handle-sub" id="profile-display-handle">@alak.zuan</div>
+        <div class="ig-email-badge" id="profile-email-badge" style="display:none;"></div>
+        <div class="ig-bio-text" id="profile-display-bio">Creative Director • Spatial Visuals &amp; Structural Imagination.</div>
+      </div>
+
+      <div class="ig-btn-row">
+        <button class="btn-studio" onclick="toggleEditProfile()">Edit Profile</button>
+        <button class="btn-studio primary" onclick="shareProfile()">Share Profile</button>
+      </div>
+
+      <div id="edit-profile-box" style="display:none; margin-bottom:20px; padding:14px; background:var(--bg-elevated); border:1px solid var(--border-ice); border-radius:14px;">
+        <div class="field-group">
+          <label class="field-label">Display Name</label>
+          <input class="studio-input" id="input-prof-name" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Handle</label>
+          <input class="studio-input" id="input-prof-handle" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Bio</label>
+          <textarea class="studio-textarea" id="input-prof-bio" rows="2"></textarea>
+        </div>
+        <button class="btn-studio primary" style="width:100%;" onclick="saveProfile()">Save Profile</button>
+      </div>
+
+      <div class="ig-grid-title">Spatial Posts Grid (Tap to Jump)</div>
+      <div class="ig-post-grid" id="profile-post-grid"></div>
+    </div>
+  </section>
+
+  <!-- CONTACTS / COMPANIONS SHEET -->
+  <section class="app-sheet" id="sheet-contacts">
+    <div class="sheet-header">
+      <span class="sheet-title">Contacts &amp; Companions</span>
+      <button class="sheet-close" onclick="closeSheets()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div style="margin-bottom:18px; padding:14px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:14px;">
+        <div class="field-group">
+          <label class="field-label">Add Contact / Companion Name</label>
+          <input class="studio-input" id="contact-name-input" placeholder="e.g. Tatiana" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Handle or Note</label>
+          <input class="studio-input" id="contact-note-input" placeholder="e.g. @tatiana • Inner Circle" />
+        </div>
+        <button class="btn-studio primary" style="width:100%;" onclick="addContact()">Add Contact</button>
+      </div>
+      <div id="contacts-list"></div>
+    </div>
+  </section>
+
+  <!-- CREATE POST SHEET -->
+  <section class="app-sheet" id="sheet-create">
+    <div class="sheet-header">
+      <span class="sheet-title">Publish to Spatial Grid</span>
+      <button class="sheet-close" onclick="closeSheets()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field-group">
+        <label class="field-label">Post Image (Optional)</label>
+        <input class="studio-input" type="file" id="post-image-input" accept="image/*" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Title</label>
+        <input class="studio-input" id="post-title-input" placeholder="Obsidian Horizon" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Caption / Story</label>
+        <textarea class="studio-textarea" id="post-caption-input" rows="3" placeholder="Write something for your spatial feed..."></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">External Link (Optional)</label>
+        <input class="studio-input" id="post-link-input" placeholder="https://..." />
+      </div>
+      <button class="btn-studio primary" style="width:100%;" onclick="createPost()">Publish Post</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS & TERMS SHEET -->
+  <section class="app-sheet" id="sheet-settings">
+    <div class="sheet-header">
+      <span class="sheet-title">Settings &amp; Account</span>
+      <button class="sheet-close" onclick="closeSheets()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="settings-item" onclick="openAuthGate()">
+        <div>
+          <div class="settings-item-title">Google Account / Switch Sign-In</div>
+          <div class="settings-item-desc" id="settings-auth-status">Signed in • Tap to switch or sign out</div>
+        </div>
+        <span style="color:var(--accent-ice);">→</span>
+      </div>
+
+      <div class="settings-item" onclick="shareProfile()">
+        <div>
+          <div class="settings-item-title">Share App &amp; Profile Link</div>
+          <div class="settings-item-desc">Copy or send your Air Social live link</div>
+        </div>
+        <span style="color:var(--accent-ice);">↗</span>
+      </div>
+
+      <div class="settings-item" onclick="toggleTerms()">
+        <div>
+          <div class="settings-item-title">Terms &amp; Conditions</div>
+          <div class="settings-item-desc">Read usage rules, privacy &amp; local vault terms</div>
+        </div>
+        <span style="color:var(--accent-ice);">⌄</span>
+      </div>
+
+      <div id="terms-box" style="display:none; padding:14px; margin-bottom:12px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:14px; font-size:12.5px; line-height:1.55; color:var(--text-silver);">
+        <strong style="color:var(--text-primary); display:block; margin-bottom:6px;">Air Social — Terms &amp; Conditions</strong>
+        1. <strong>Local-First Privacy:</strong> Your profile image, Google sign-in display info, contacts, and custom posts are stored locally on your device.<br/>
+        2. <strong>Content Ownership:</strong> You retain full ownership of all media, links, and text published in your spatial grid.<br/>
+        3. <strong>Responsible Sharing:</strong> Only share links and media you have rights to distribute.<br/>
+        4. <strong>Service Availability:</strong> Air Social runs as a progressive web application; clearing browser storage will reset local custom data unless backed up.
+      </div>
+
+      <div class="settings-item" onclick="resetDemoData()">
+        <div>
+          <div class="settings-item-title" style="color:var(--danger);">Reset App Data</div>
+          <div class="settings-item-desc">Restore default pre-loaded posts and sign out</div>
+        </div>
+        <span style="color:var(--danger);">↺</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast">Link copied</div>
+
+  <script>
+    const LIVE_URL = "https://alakmastema-ui.github.io/SOCIAL_AIR/";
+
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="#1e293b"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" fill="url(#g)"/>
+        <circle cx="60" cy="46" r="20" fill="#7dd3fc" opacity="0.9"/>
+        <path d="M26 104c6-20 22-30 34-30s28 10 34 30" fill="#cbd5e1" opacity="0.9"/>
+      </svg>
+    `);
+
+    function makeArtBg(c1, c2, c3) {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200">
+          <defs>
+            <radialGradient id="rg1" cx="30%" cy="25%" r="70%">
+              <stop offset="0%" stop-color="${c1}" stop-opacity="0.78"/>
+              <stop offset="100%" stop-color="#06080c" stop-opacity="1"/>
+            </radialGradient>
+            <radialGradient id="rg2" cx="75%" cy="65%" r="60%">
+              <stop offset="0%" stop-color="${c2}" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="1200" fill="#06080c"/>
+          <rect width="800" height="1200" fill="url(#rg1)"/>
+          <rect width="800" height="1200" fill="url(#rg2)"/>
+          <circle cx="400" cy="460" r="210" fill="none" stroke="${c3}" stroke-opacity="0.24" stroke-width="1.5"/>
+          <circle cx="400" cy="460" r="320" fill="none" stroke="${c3}" stroke-opacity="0.12" stroke-width="1"/>
+        </svg>
+      `);
+    }
+
+    const DEFAULT_POSTS = [
+      {
+        id: "p1",
+        gx: 0, gy: 0,
+        author: "Alak Zuan",
+        handle: "@alak.zuan",
+        tag: "ORIGIN NODE",
+        title: "Obsidian Horizon",
+        caption: "Swipe in any direction — up, down, left, or right — to navigate the spatial canvas. Flick the micro-dots right anytime for pure immersion.",
+        image: makeArtBg("#1e3a5f", "#38bdf8", "#bae6fd"),
+        link: LIVE_URL,
+        likes: 24,
+        liked: false
+      },
+      {
+        id: "p2",
+        gx: 1, gy: 0,
+        author: "Mastema Studio",
+        handle: "@mastema.film",
+        tag: "EAST • 1,0",
+        title: "Monolith Sequence 04",
+        caption: "Silver rim light cutting across matte obsidian surfaces. Frame study for upcoming visual reel.",
+        image: makeArtBg("#1e293b", "#7dd3fc", "#e2e8f0"),
+        link: LIVE_URL,
+        likes: 41,
+        liked: true
+      },
+      {
+        id: "p3",
+        gx: -1, gy: 0,
+        author: "ZAWZ LAB",
+        handle: "@zawz.lab",
+        tag: "WEST • -1,0",
+        title: "Structural Imagination",
+        caption: "Precision kinetic design meets ambient glass interfaces. Built for tactile mobile exploration.",
+        image: makeArtBg("#0f2942", "#0284c7", "#7dd3fc"),
+        link: LIVE_URL,
+        likes: 19,
+        liked: false
+      },
+      {
+        id: "p4",
+        gx: 0, gy: -1,
+        author: "Alak Zuan",
+        handle: "@alak.zuan",
+        tag: "NORTH • 0,-1",
+        title: "Cold Steel & Ice Blue",
+        caption: "Night atmosphere over Srinagar. Minimal noise, high contrast, pure focus.",
+        image: makeArtBg("#172554", "#38bdf8", "#cbd5e1"),
+        link: LIVE_URL,
+        likes: 33,
+        liked: false
+      },
+      {
+        id: "p5",
+        gx: 0, gy: 1,
+        author: "Air Archive",
+        handle: "@air.vault",
+        tag: "SOUTH • 0,1",
+        title: "Zero-Friction Social",
+        caption: "Your private spatial space — share posts, share links, and keep your inner circle close.",
+        image: makeArtBg("#1e293b", "#64748b", "#7dd3fc"),
+        link: LIVE_URL,
+        likes: 15,
+        liked: false
+      },
+      {
+        id: "p6",
+        gx: 1, gy: 1,
+        author: "HEXA // CORE",
+        handle: "@hexa.ip",
+        tag: "DIAG • 1,1",
+        title: "Antimastra Telemetry",
+        caption: "Orbital trajectory lock confirmed. Spatial coordinates synced across all active nodes.",
+        image: makeArtBg("#0c4a6e", "#7dd3fc", "#f1f5f9"),
+        link: LIVE_URL,
+        likes: 52,
+        liked: false
+      }
+    ];
+
+    const DEFAULT_CONTACTS = [
+      { id: "c1", name: "Tatiana", note: "@tatiana • Inner Circle" },
+      { id: "c2", name: "Mastema Studio", note: "@mastema.film • Creative Unit" },
+      { id: "c3", name: "ZAWZ LAB", note: "@zawz.lab • Design & Tech" }
+    ];
+
+    let state = {
+      profile: JSON.parse(localStorage.getItem("air_profile")) || {
+        name: "Alak Zuan",
+        handle: "@alak.zuan",
+        email: "",
+        bio: "Creative Director • Spatial Visuals & Structural Imagination.",
+        avatar: DEFAULT_AVATAR
+      },
+      posts: JSON.parse(localStorage.getItem("air_posts")) || DEFAULT_POSTS,
+      contacts: JSON.parse(localStorage.getItem("air_contacts")) || DEFAULT_CONTACTS,
+      signedIn: localStorage.getItem("air_signed_in") === "true",
+      curX: 0,
+      curY: 0
+    };
+
+    function saveState() {
+      localStorage.setItem("air_profile", JSON.stringify(state.profile));
+      localStorage.setItem("air_posts", JSON.stringify(state.posts));
+      localStorage.setItem("air_contacts", JSON.stringify(state.contacts));
+      localStorage.setItem("air_signed_in", state.signedIn ? "true" : "false");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    /* Google Sign-In & Auth Gate */
+    function openGoogleSignInForm() {
+      const box = document.getElementById("google-signin-fields");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+      document.getElementById("auth-google-email").value = state.profile.email || "";
+      document.getElementById("auth-google-name").value = state.profile.name || "";
+    }
+
+    function completeGoogleSignIn() {
+      const email = document.getElementById("auth-google-email").value.trim();
+      const name = document.getElementById("auth-google-name").value.trim() || state.profile.name;
+      if (!email) {
+        showToast("Enter your Google email");
+        return;
+      }
+      state.profile.email = email;
+      state.profile.name = name;
+      state.profile.handle = "@" + email.split("@")[0].toLowerCase().replace(/[^a-z0-9._]/g, "");
+      state.signedIn = true;
+      saveState();
+      renderProfile();
+      renderGrid();
+      enterSpatialFeed();
+      showToast(`Signed in as ${email}`);
+    }
+
+    function enterSpatialFeed() {
+      state.signedIn = true;
+      saveState();
+      document.getElementById("auth-gate").classList.add("hidden");
+    }
+
+    function openAuthGate() {
+      closeSheets();
+      document.getElementById("auth-gate").classList.remove("hidden");
+    }
+
+    if (state.signedIn) {
+      document.getElementById("auth-gate").classList.add("hidden");
+    }
+
+    /* Render 2D Spatial Feed */
+    const gridEl = document.getElementById("spatial-grid");
+    const viewportEl = document.getElementById("spatial-viewport");
+
+    function renderGrid() {
+      gridEl.innerHTML = "";
+      state.posts.forEach((post) => {
+        const tile = document.createElement("article");
+        tile.className = "post-tile";
+        tile.style.left = `${post.gx * 100}vw`;
+        tile.style.top = `${post.gy * 100}vh`;
+
+        tile.innerHTML = `
+          <div class="post-bg" style="background-image: url('${post.image}')"></div>
+          <div class="post-card-overlay">
+            <div class="post-author-row">
+              <div class="post-author-left">
+                <img class="author-avatar" src="${state.profile.avatar}" alt="${post.author}" />
+                <div>
+                  <div class="author-name">${post.author}</div>
+                  <div class="author-handle">${post.handle}</div>
+                </div>
+              </div>
+              <span class="post-tag">${post.tag}</span>
+            </div>
+            <h2 class="post-title">${post.title}</h2>
+            <p class="post-caption">${post.caption}</p>
+            <div class="post-actions">
+              <div class="post-action-group">
+                <button class="icon-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${post.id}')">
+                  <span>${post.liked ? "✦" : "✧"}</span> <span>${post.likes}</span>
+                </button>
+                <button class="icon-btn" onclick="sharePost('${post.id}')">
+                  <span>↗</span> <span>Share</span>
+                </button>
+              </div>
+              <button class="icon-btn" onclick="shareLink('${post.link || LIVE_URL}')">
+                <span>🔗</span> <span>Link</span>
+              </button>
+            </div>
+          </div>
+        `;
+        gridEl.appendChild(tile);
+      });
+      updateGridPosition(false);
+    }
+
+    function updateGridPosition(animate = true) {
+      if (!animate) gridEl.classList.add("dragging");
+      else gridEl.classList.remove("dragging");
+      gridEl.style.transform = `translate3d(${-state.curX * 100}vw, ${-state.curY * 100}vh, 0)`;
+      document.getElementById("coord-display").textContent = `NODE ${state.curX},${state.curY}`;
+    }
+
+    /* Omnidirectional Touch & Mouse Panning */
+    let startX = 0, startY = 0, deltaX = 0, deltaY = 0, isPanning = false;
+
+    function onStart(x, y) {
+      isPanning = true;
+      startX = x;
+      startY = y;
+      deltaX = 0;
+      deltaY = 0;
+      gridEl.classList.add("dragging");
+    }
+
+    function onMove(x, y) {
+      if (!isPanning) return;
+      deltaX = x - startX;
+      deltaY = y - startY;
+      const basePxX = -state.curX * window.innerWidth;
+      const basePxY = -state.curY * window.innerHeight;
+      gridEl.style.transform = `translate3d(${basePxX + deltaX}px, ${basePxY + deltaY}px, 0)`;
+    }
+
+    function onEnd() {
+      if (!isPanning) return;
+      isPanning = false;
+      const threshold = 48;
+      let nextX = state.curX;
+      let nextY = state.curY;
+
+      if (Math.abs(deltaX) > threshold || Math.abs(deltaY) > threshold) {
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          nextX += deltaX < 0 ? 1 : -1;
+        } else {
+          nextY += deltaY < 0 ? 1 : -1;
+        }
+      }
+
+      const exists = state.posts.some((p) => p.gx === nextX && p.gy === nextY);
+      if (exists) {
+        state.curX = nextX;
+        state.curY = nextY;
+      } else if (nextX !== state.curX || nextY !== state.curY) {
+        showToast("Edge of spatial grid");
+      }
+      updateGridPosition(true);
+    }
+
+    viewportEl.addEventListener("touchstart", (e) => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    viewportEl.addEventListener("touchmove", (e) => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    viewportEl.addEventListener("touchend", onEnd);
+
+    viewportEl.addEventListener("mousedown", (e) => {
+      if (e.target.closest("button")) return;
+      onStart(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", onEnd);
+
+    /* Snappy Push-Away Micro-Dot Dock */
+    const dockWrapper = document.getElementById("dot-dock-wrapper");
+    const retractBtn = document.getElementById("retract-btn");
+
+    retractBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dockWrapper.classList.toggle("docked-away");
+    });
+
+    let dockTouchStartX = 0;
+    dockWrapper.addEventListener("touchstart", (e) => {
+      dockTouchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    dockWrapper.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].clientX - dockTouchStartX;
+      if (diff > 36) dockWrapper.classList.add("docked-away");
+      if (diff < -36) dockWrapper.classList.remove("docked-away");
+    });
+
+    document.querySelectorAll(".micro-dot[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".micro-dot").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const action = btn.dataset.action;
+        closeSheets();
+        if (action === "profile") {
+          renderProfile();
+          document.getElementById("sheet-profile").classList.add("open");
+        } else if (action === "contacts") {
+          renderContacts();
+          document.getElementById("sheet-contacts").classList.add("open");
+        } else if (action === "create") {
+          document.getElementById("sheet-create").classList.add("open");
+        } else if (action === "settings") {
+          updateSettingsAuthText();
+          document.getElementById("sheet-settings").classList.add("open");
+        }
+      });
+    });
+
+    function closeSheets() {
+      document.querySelectorAll(".app-sheet").forEach((s) => s.classList.remove("open"));
+    }
+
+    function updateSettingsAuthText() {
+      const el = document.getElementById("settings-auth-status");
+      el.textContent = state.profile.email
+        ? `Google: ${state.profile.email} • Tap to switch`
+        : "Guest Studio Mode • Tap to sign in with Google";
+    }
+
+    /* Post Actions & Native Sharing */
+    function toggleLike(id) {
+      const p = state.posts.find((item) => item.id === id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      saveState();
+      renderGrid();
+    }
+
+    async function shareData(title, text, url) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          return;
+        } catch (err) {}
+      }
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${title} — ${url}`);
+      }
+      showToast("Link copied to clipboard");
+    }
+
+    function sharePost(id) {
+      const p = state.posts.find((item) => item.id === id);
+      if (!p) return;
+      shareData(p.title, p.caption, p.link || LIVE_URL);
+    }
+
+    function shareLink(url) {
+      shareData("Air Social", "Explore this spatial node on Air Social", url || LIVE_URL);
+    }
+
+    function shareProfile() {
+      shareData(
+        `${state.profile.name} (${state.profile.handle})`,
+        state.profile.bio,
+        LIVE_URL
+      );
+    }
+
+    /* Profile Management */
+    function renderProfile() {
+      document.getElementById("profile-header-handle").textContent = state.profile.handle;
+      document.getElementById("profile-display-name").textContent = state.profile.name;
+      document.getElementById("profile-display-handle").textContent = state.profile.handle;
+      document.getElementById("profile-display-bio").textContent = state.profile.bio;
+      document.getElementById("profile-avatar-img").src = state.profile.avatar;
+      document.getElementById("stat-posts").textContent = state.posts.length;
+      document.getElementById("stat-contacts").textContent = state.contacts.length;
+
+      const emailBadge = document.getElementById("profile-email-badge");
+      if (state.profile.email) {
+        emailBadge.style.display = "inline-block";
+        emailBadge.textContent = "G • " + state.profile.email;
+      } else {
+        emailBadge.style.display = "none";
+      }
+
+      const grid = document.getElementById("profile-post-grid");
+      grid.innerHTML = "";
+      state.posts.forEach((p) => {
+        const cell = document.createElement("div");
+        cell.className = "ig-grid-item";
+        cell.style.backgroundImage = `url('${p.image}')`;
+        cell.onclick = () => {
+          state.curX = p.gx;
+          state.curY = p.gy;
+          updateGridPosition(true);
+          closeSheets();
+        };
+        grid.appendChild(cell);
+      });
+    }
+
+    function toggleEditProfile() {
+      const box = document.getElementById("edit-profile-box");
+      const open = box.style.display === "none";
+      box.style.display = open ? "block" : "none";
+      if (open) {
+        document.getElementById("input-prof-name").value = state.profile.name;
+        document.getElementById("input-prof-handle").value = state.profile.handle;
+        document.getElementById("input-prof-bio").value = state.profile.bio;
+      }
+    }
+
+    function saveProfile() {
+      state.profile.name = document.getElementById("input-prof-name").value.trim() || state.profile.name;
+      state.profile.handle = document.getElementById("input-prof-handle").value.trim() || state.profile.handle;
+      state.profile.bio = document.getElementById("input-prof-bio").value.trim() || state.profile.bio;
+      saveState();
+      renderProfile();
+      renderGrid();
+      document.getElementById("edit-profile-box").style.display = "none";
+      showToast("Profile updated");
+    }
+
+    document.getElementById("avatar-upload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.profile.avatar = reader.result;
+        saveState();
+        renderProfile();
+        renderGrid();
+        showToast("Profile image updated");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* Contacts / Companions */
+    function renderContacts() {
+      const list = document.getElementById("contacts-list");
+      list.innerHTML = "";
+      state.contacts.forEach((c) => {
+        const card = document.createElement("div");
+        card.className = "contact-card";
+        card.innerHTML = `
+          <div class="contact-left">
+            <div class="contact-avatar">${c.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <div class="contact-name">${c.name}</div>
+              <div class="contact-sub">${c.note}</div>
+            </div>
+          </div>
+          <button class="icon-btn" onclick="shareData('${c.name}', '${c.note}', '${LIVE_URL}')">Share</button>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addContact() {
+      const name = document.getElementById("contact-name-input").value.trim();
+      const note = document.getElementById("contact-note-input").value.trim() || "Companion";
+      if (!name) return showToast("Enter a contact name");
+      state.contacts.unshift({ id: "c" + Date.now(), name, note });
+      saveState();
+      document.getElementById("contact-name-input").value = "";
+      document.getElementById("contact-note-input").value = "";
+      renderContacts();
+      showToast("Contact added");
+    }
+
+    /* Create New Spatial Post */
+    function createPost() {
+      const title = document.getElementById("post-title-input").value.trim() || "Untitled Node";
+      const caption = document.getElementById("post-caption-input").value.trim() || "New spatial entry.";
+      const link = document.getElementById("post-link-input").value.trim() || LIVE_URL;
+      const fileInput = document.getElementById("post-image-input");
+
+      let gx = state.posts.length;
+      let gy = 0;
+      while (state.posts.some((p) => p.gx === gx && p.gy === gy)) gx++;
+
+      const finalize = (imgData) => {
+        state.posts.push({
+          id: "p" + Date.now(),
+          gx, gy,
+          author: state.profile.name,
+          handle: state.profile.handle,
+          tag: `NODE ${gx},${gy}`,
+          title,
+          caption,
+          image: imgData || makeArtBg("#1e3a5f", "#7dd3fc", "#f1f5f9"),
+          link,
+          likes: 1,
+          liked: true
+        });
+        state.curX = gx;
+        state.curY = gy;
+        saveState();
+        renderGrid();
+        closeSheets();
+        document.getElementById("post-title-input").value = "";
+        document.getElementById("post-caption-input").value = "";
+        document.getElementById("post-link-input").value = "";
+        fileInput.value = "";
+        showToast(`Published to NODE ${gx},${gy}`);
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => finalize(reader.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finalize(null);
+      }
+    }
+
+    function toggleTerms() {
+      const box = document.getElementById("terms-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem("air_profile");
+      localStorage.removeItem("air_posts");
+      localStorage.removeItem("air_contacts");
+      localStorage.removeItem("air_signed_in");
+      location.reload();
+    }
+
+    renderGrid();
+  </script>
+</body>
+</html>
+
