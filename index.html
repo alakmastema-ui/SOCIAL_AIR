@@ -9,15 +9,18 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0b18;--fg:#eeeaff;--card:#1e1933;--ac:#b4a2ff;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0d0b18;--fg:#eeeaff;--card:#1e1933;--ac:#b4a2ff;color-scheme:dark}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;padding:12px;padding-top:calc(54px + env(safe-area-inset-top,0px));padding-bottom:74px;box-sizing:border-box;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;padding:12px;box-sizing:border-box}
 [hidden]{display:none!important}
 header,form{display:flex;gap:8px;align-items:center}
 h1{font-size:20px;margin:0}
-button,input,select,textarea{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:14px;padding:12px}
-#river{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none}
-.post{position:absolute;left:50%;top:50%;width:150px;height:180px;padding:6px;font-size:14px;overflow:hidden;box-shadow:0 4px 14px #0003;user-select:none;-webkit-user-select:none;cursor:pointer}
+button,input{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:14px;padding:12px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:auto}
+#grid button{padding:24px 8px}
+#river{flex:1;position:relative;overflow:hidden;min-height:0}
+.post{position:absolute;left:50%;top:50%;width:150px;height:180px;padding:6px;font-size:14px;overflow:hidden;box-shadow:0 4px 14px #0003;user-select:none;-webkit-user-select:none}
+#river{touch-action:none}
 #open{z-index:200;position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:20px}
-#card{background:var(--card);border-radius:22px;padding:24px;width:100%;max-width:420px;box-sizing:border-box;text-align:center;font-size:22px;overflow-wrap:anywhere;animation:dive .35s ease-out}
+#card{background:var(--card);border-radius:22px;padding:24px;width:100%;max-width:420px;box-sizing:border-box;text-align:center;font-size:22px;overflow-wrap:anywhere}
 input{flex:1;min-width:0}
 .pic{display:grid;place-items:center;height:110px;border-radius:10px;font-size:44px;margin-bottom:6px}
 .post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none}
@@ -25,43 +28,22 @@ input{flex:1;min-width:0}
 #full .pic{height:220px;font-size:90px}
 label{background:var(--card);border-radius:14px;padding:12px}
 form button{background:var(--ac);color:var(--bg)}
+#card{animation:dive .35s ease-out}
 @keyframes dive{from{transform:scale(.15);opacity:0}}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:.45;pointer-events:none}
 #bg div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px;padding:30px;animation:pass 8s linear both}
 @keyframes pass{from{transform:translateY(100%)}to{transform:translateY(-100%)}}
-@media (prefers-reduced-motion:reduce){#bg{display:none}}
+#grid button{animation:bob 3s ease-in-out infinite alternate;background:color-mix(in srgb,var(--card) 80%,transparent)}
+#grid button:nth-child(even){animation-delay:-1.5s}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){#bg{display:none}#grid button{animation:none}}
 #splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5b3fd1;color:#fff;animation:gone .5s 2s forwards}
 #splash svg{width:120px;height:120px}
 #splash b{font-size:32px;margin-top:16px}
 @keyframes gone{to{opacity:0;visibility:hidden}}
 #grid{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
-#grid button{position:absolute;left:0;top:0;width:84px;height:84px;border-radius:50%;padding:4px;font-size:13px;touch-action:manipulation;background:color-mix(in srgb,var(--card) 85%,transparent)}
-
-/* Top Anchor Bar with single "Me" dot */
-#topme{position:fixed;top:0;left:0;right:0;z-index:160;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
-#topme>*{pointer-events:auto}
-#meBtn{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px;background:#0a0812;color:#fff;border:1px solid var(--ac);font-size:13px;box-shadow:0 4px 14px #0004;cursor:pointer}
-#meBtn .blk{width:11px;height:11px;border-radius:50%;background:#050507;border:2px solid var(--ac)}
-
-/* Calm medium-sized section dots (no jumping/bubbling) */
-.cdot{position:fixed;z-index:150;touch-action:none;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);font-size:12px;box-shadow:0 4px 12px #0003;cursor:grab;transition:opacity .2s ease,transform .2s ease}
-.cdot:active{cursor:grabbing}
-.cdot .p{width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
-.cdot.folded{opacity:0;pointer-events:none;transform:translate(var(--fx,0px),var(--fy,0px)) scale(.25)}
-.cdot.gone{opacity:0;pointer-events:none}
-#restoreDots{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:155;padding:7px 12px;border-radius:999px;font-size:12px;border:1px solid var(--ac)}
-
-#sheet{position:fixed;inset:0;z-index:180;background:var(--bg);padding:calc(58px + env(safe-area-inset-top,0px)) 16px 20px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-#sheet h2,#sheet p{margin:0;overflow-wrap:anywhere;flex:none}
-#sheet .row{display:flex;gap:8px;align-items:center}
-#sheet .row input{flex:1}
+#grid button{position:absolute;left:0;top:0;width:84px;height:84px;border-radius:50%;padding:4px;font-size:13px;animation:none;touch-action:manipulation}
 </style>
-
-<div id="topme">
-  <button id="meBtn" type="button" aria-label="Me anchor"><span class="blk"></span><span>Me</span></button>
-  <button id="restoreDots" type="button" hidden>Show dots</button>
-</div>
-
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#fff"/><g fill="none" stroke="#5b3fd1" stroke-width="7" stroke-linecap="round"><path d="M22 38q14-12 28 0t28 0"/><path d="M22 56q14-12 28 0t28 0"/></g><circle cx="50" cy="76" r="7" fill="#5b3fd1"/></svg><b>Air Social</b><span>Easy social</span></div>
 <div id="bg" aria-hidden="true"></div>
 <header><button id="back" hidden>← Vaults</button><h1 id="title">Air Social</h1></header>
@@ -70,8 +52,6 @@ form button{background:var(--ac);color:var(--bg)}
 <div id="river" hidden></div>
 <form id="form" hidden><label>📷<input id="photo" type="file" accept="image/*" hidden></label><input id="text" maxlength="140" placeholder="Drop a post in this vault" aria-label="Your post"><button>Drop</button></form>
 <div id="open" hidden><div id="card" role="dialog" aria-modal="true"><p id="full"></p><button id="like"></button> <button id="older" hidden>Further back</button> <button id="close">Let it float</button></div></div>
-<div id="sheet" hidden></div>
-
 <script>
 const data={"🎬 Entertainment":["A scene with no dialogue","Street play at the corner","One-minute short film"],
 "👗 Fashion":["Pheran, styled new","Thrift find of the week","Colour of the day"],
@@ -89,16 +69,11 @@ let store={mine:{},liked:{}},vault,current;
 try{Object.assign(store,JSON.parse(localStorage.getItem("vaults")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("vaults",JSON.stringify(store))}catch(e){}};
 const posts=v=>[...(store.mine[v]||[]),...data[v]];
-
-function openPostModal(t){
- current=t;paint($("full"),current);$("older").hidden=true;P=false;heart();$("open").hidden=false;$("close").focus();
-}
-
 function float(first){
  let all=vault==="🎲 Random"?Object.keys(data).flatMap(posts):posts(vault);
  all=all.sort(()=>Math.random()-.5).slice(0,6);
  if(first)all=[first,...all.filter(t=>t!==first).slice(0,5)];
- $("river").replaceChildren(...all.map((t,i)=>{const b=document.createElement("button");b.className="post";paint(b,t);b.ox=[-.7,.7,0,-.5,.5,0][i%6];b.oy=[-.6,-.3,.1,.5,.7,-.8][i%6];b.z=i/6;b.onclick=()=>openPostModal(b.t||t);return b}));
+ $("river").replaceChildren(...all.map((t,i)=>{const b=document.createElement("button");b.className="post";paint(b,t);b.ox=[-.7,.7,0,-.5,.5,0][i%6];b.oy=[-.6,-.3,.1,.5,.7,-.8][i%6];b.z=i/6;b.onclick=()=>{current=b.t||t;paint($("full"),current);$("older").hidden=true;P=false;heart();$("open").hidden=false;$("close").focus()};return b}));
 }
 function paint(el,t){
  if(t.startsWith("data:image/")){const m=new Image();m.src=t;m.alt="Photo post";el.replaceChildren(m);return}
@@ -187,114 +162,50 @@ const balls=[...$("grid").children].map((el,i)=>({el,i,x:null,y:0,vx:(Math.rando
  }
  requestAnimationFrame(bounce);
 })();
-
-/* Section Dots: Profile, Friends, Account, New Feed, Fav, Notification, Msg */
-const dotDefs=[
- {id:"profile",label:"Profile"},
- {id:"friends",label:"Friends"},
- {id:"account",label:"Account"},
- {id:"feed",label:"New Feed"},
- {id:"fav",label:"Fav"},
- {id:"notify",label:"Notification"},
- {id:"msg",label:"Msg"}
-];
-let me={name:"",bio:"",people:[],favs:[],notes:["Saved a post from Trek","New Science & Space posts live"],msgs:[{from:"Meera",text:"Ready for the trek?"}]};
+</script>
+<style>
+body{padding-bottom:76px}
+#dock{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:150;display:flex;gap:8px}
+#dock button,#sheet button{border-radius:30px;min-width:48px;height:48px;border:1px solid var(--ac)}
+#dock.away button:not(#dot){display:none}
+#sheet{position:fixed;inset:0;z-index:160;background:var(--bg);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#sheet select,#sheet textarea{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:14px;padding:12px}
+#sheet h2,#sheet p{margin:0;overflow-wrap:anywhere;flex:none}
+</style>
+<nav id="dock"><button data-p="post" aria-label="New post">➕</button><button data-p="people" aria-label="Contacts">👥</button><button data-p="me" aria-label="Profile">👤</button><button data-p="set" aria-label="Settings">⚙️</button><button id="dot" aria-label="Hide or show buttons">●</button></nav>
+<div id="sheet" hidden></div>
+<script>
+let me={name:"",bio:"",people:[]};
 try{Object.assign(me,JSON.parse(localStorage.getItem("airme")||"{}"))}catch(e){}
 const keep=()=>{try{localStorage.setItem("airme",JSON.stringify(me))}catch(e){}};
 const make=(tag,props)=>Object.assign(document.createElement(tag),props);
 const shut=()=>$("sheet").hidden=true;
-let folded=false;
-const gone=new Set(),pos={};
-
-function placeDots(){
- const w=innerWidth||390,h=innerHeight||844,cols=3;
- dotDefs.forEach((d,i)=>{
-  if(!pos[d.id]){
-   pos[d.id]={x:14+(i%cols)*104,y:Math.max(70,h-135-Math.floor(i/cols)*44)};
-  }
- });
-}
-
-function renderDots(){
- placeDots();
- document.querySelectorAll(".cdot").forEach(n=>n.remove());
- const r=$("meBtn").getBoundingClientRect();
- const ax=r.width?r.left+r.width/2:40,ay=r.height?r.top+r.height/2:24;
- dotDefs.forEach(d=>{
-  const p=pos[d.id];
-  const b=make("button",{type:"button",className:"cdot"+(folded?" folded":"")+(gone.has(d.id)?" gone":"")});
-  b.style.left=p.x+"px";b.style.top=p.y+"px";
-  b.style.setProperty("--fx",(ax-p.x)+"px");b.style.setProperty("--fy",(ay-p.y)+"px");
-  b.append(make("span",{className:"p"}),d.label);
-  let drag=null,moved=false;
-  b.onpointerdown=e=>{e.stopPropagation();drag={x:e.clientX,y:e.clientY,ox:p.x,oy:p.y};moved=false;try{b.setPointerCapture(e.pointerId)}catch(x){}};
-  b.onpointermove=e=>{
-   if(!drag)return;
-   const dx2=e.clientX-drag.x,dy2=e.clientY-drag.y;
-   if(Math.hypot(dx2,dy2)>6)moved=true;
-   if(!moved)return;
-   p.x=drag.ox+dx2;p.y=drag.oy+dy2;b.style.left=p.x+"px";b.style.top=p.y+"px";
-  };
-  b.onpointerup=()=>{
-   if(!drag)return;drag=null;
-   const br=b.getBoundingClientRect();
-   const off=br.right<6||br.left>(innerWidth||390)-6||br.bottom<6||br.top>(innerHeight||844)-6;
-   if(moved&&off){gone.add(d.id);renderDots();return}
-   if(!moved)panel(d.id);
-  };
-  document.body.append(b);
- });
- $("restoreDots").hidden=gone.size===0;
-}
-
-$("meBtn").onclick=e=>{
- e.stopPropagation();
- if(folded||gone.size>0){folded=false;gone.clear();renderDots();return}
- panel("profile");
-};
-$("restoreDots").onclick=e=>{e.stopPropagation();gone.clear();folded=false;renderDots()};
-
-/* Tapping empty screen folds dots into the top Me dot */
-document.addEventListener("click",e=>{
- if(e.target.closest("#meBtn,.cdot,#sheet,#open,header,form,.post,#grid button"))return;
- if(!folded){folded=true;renderDots()}
-});
-
 function panel(p){
  const out=[],add=(tag,props)=>{const el=make(tag,props);out.push(el);return el};
  add("button",{textContent:"✕ Close",onclick:shut});
- if(p==="feed"){
-  add("h2",{textContent:"New Feed"});
+ if(p==="post"){
+  add("h2",{textContent:"New post"});
   const v=add("select",{ariaLabel:"Vault"});v.append(...Object.keys(data).map(k=>make("option",{textContent:k})));if(vault)v.value=vault;
-  const t=add("textarea",{rows:3,maxLength:140,placeholder:"Say something in Trek, Science, Space or any vault"});
+  const t=add("textarea",{rows:3,maxLength:140,placeholder:"Say something"});
   add("button",{textContent:"Drop it",onclick:()=>{const x=t.value.trim();if(!x)return;(store.mine[v.value]=store.mine[v.value]||[]).unshift(x);save();shut();view(v.value);float(x)}});
- }else if(p==="friends"){
-  add("h2",{textContent:"Friends"});
-  const row=add("div",{className:"row"});
-  const n=make("input",{placeholder:"Friend name",maxLength:40});
-  const addB=make("button",{textContent:"Add",onclick:()=>{if(!n.value.trim())return;me.people.unshift(n.value.trim());keep();panel(p)}});
-  row.append(n,addB);out.push(row);
+ }else if(p==="people"){
+  add("h2",{textContent:"Contacts"});
+  const n=add("input",{placeholder:"Name",maxLength:40});
+  add("button",{textContent:"Add",onclick:()=>{if(!n.value.trim())return;me.people.unshift(n.value.trim());keep();panel(p)}});
   me.people.forEach((x,i)=>add("button",{textContent:x+"  ✕",onclick:()=>{me.people.splice(i,1);keep();panel(p)}}));
- }else if(p==="profile"){
+ }else if(p==="me"){
   add("h2",{textContent:"Profile"});
   const n=add("input",{placeholder:"Your name",value:me.name,maxLength:40}),b=add("textarea",{rows:3,placeholder:"Bio",value:me.bio,maxLength:160});
   add("button",{textContent:"Save",onclick:()=>{me.name=n.value.trim();me.bio=b.value.trim();keep();shut()}});
- }else if(p==="fav"){
-  add("h2",{textContent:"Fav"});
-  const kept=Object.keys(store.liked).filter(k=>store.liked[k]);
-  if(!kept.length)add("p",{textContent:"Keep posts from any world to see them here."});
-  kept.forEach(item=>add("p",{textContent:"❤️ "+item}));
- }else if(p==="notify"){
-  add("h2",{textContent:"Notification"});
-  me.notes.forEach(item=>add("p",{textContent:"• "+item}));
- }else if(p==="msg"){
-  add("h2",{textContent:"Msg"});
-  me.msgs.forEach(m=>add("p",{textContent:m.from+": "+m.text}));
-  const row=add("div",{className:"row"});
-  const inp=make("input",{placeholder:"Send a message",maxLength:120});
-  const snd=make("button",{textContent:"Send",onclick:()=>{if(!inp.value.trim())return;me.msgs.push({from:me.name||"Me",text:inp.value.trim()});keep();panel(p)}});
-  row.append(inp,snd);out.push(row);
  }else{
-  add("h2",{textContent:"Account"});
+  add("h2",{textContent:"Settings"});
   add("button",{textContent:"Share app",onclick:e=>{const u=location.href;if(navigator.share)navigator.share({title:"Air Social",url:u}).catch(()=>{});else e.target.textContent=u}});
-  add("p",{textContent:"Your posts, profile, f
+  add("p",{textContent:"Demo terms: your posts, profile and contacts stay on this device. Share only what you have the right to share."});
+  add("button",{textContent:"Reset app data",onclick:e=>{if(e.target.dataset.sure){try{localStorage.removeItem("airme");localStorage.removeItem("vaults")}catch(x){}location.reload()}else{e.target.dataset.sure=1;e.target.textContent="Tap again to erase"}}});
+ }
+ $("sheet").replaceChildren(...out);$("sheet").hidden=false;
+}
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>panel(b.dataset.p));
+$("dot").onclick=()=>$("dock").classList.toggle("away");
+</script>
+
