@@ -3,70 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
 <title>Air Social — Spatial Worlds</title>
 <style>
 :root{
   --bg:#06080c;
-  --panel:#0e131d;
+  --panel:#0d121c;
   --fg:#eef4ff;
-  --muted:#8d9bb3;
-  --line:#1d2638;
+  --muted:#8f9db5;
+  --line:#1c2536;
   --ice:#8fd3ff;
   --silver:#cfd8e6;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{
+  width:100%;height:100%;margin:0;
+  background:var(--bg);color:var(--fg);
+  font:15px/1.45 system-ui,-apple-system,sans-serif;
+  overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+}
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
 
-/* Top Anchor Bar */
+/* Top Bar with single "Me" anchor */
 #topbar{
-  position:fixed;
-  top:0;left:0;right:0;
-  z-index:120;
+  position:fixed;top:0;left:0;right:0;z-index:120;
   padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  background:linear-gradient(to bottom,rgba(6,8,12,.92),rgba(6,8,12,.35) 75%,transparent);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(to bottom,rgba(6,8,12,.94),rgba(6,8,12,.4) 75%,transparent);
   pointer-events:none;
 }
 #topbar > *{pointer-events:auto}
 
 #me-anchor{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:6px 12px 6px 8px;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 13px 7px 9px;
   border-radius:999px;
   background:#050608;
-  border:1px solid rgba(143,211,255,.35);
-  box-shadow:0 8px 24px rgba(0,0,0,.6);
+  border:1px solid rgba(143,211,255,.42);
+  box-shadow:0 8px 24px rgba(0,0,0,.65);
   cursor:pointer;
 }
 #me-dot{
-  width:14px;height:14px;border-radius:50%;
+  width:13px;height:13px;border-radius:50%;
   background:#020304;
   border:2px solid var(--ice);
-  box-shadow:0 0 10px rgba(143,211,255,.55);
+  box-shadow:0 0 10px rgba(143,211,255,.6);
   flex:none;
 }
-#me-label{font-weight:600;letter-spacing:.02em;font-size:13px;color:var(--silver)}
+#me-label{font-weight:600;font-size:13px;color:var(--silver)}
 
 #world-strip{
   display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
-  max-width:62vw;
+  max-width:64vw;
 }
 #world-strip::-webkit-scrollbar{display:none}
 .world-pill{
   border:1px solid var(--line);
-  background:rgba(14,19,29,.82);
-  backdrop-filter:blur(8px);
+  background:rgba(13,18,28,.88);
   border-radius:999px;
   padding:5px 11px;
   font-size:12px;
@@ -74,166 +69,79 @@ button,input,textarea,select{font:inherit;color:var(--fg)}
   white-space:nowrap;
   cursor:pointer;
 }
-.world-pill.active{color:var(--bg);background:var(--ice);border-color:var(--ice);font-weight:600}
-
-/* Calm Non-Bouncing Section Dots */
-#dot-field{
-  position:fixed;
-  inset:0;
-  z-index:90;
-  pointer-events:none;
+.world-pill.active{
+  color:#06080c;background:var(--ice);border-color:var(--ice);font-weight:600;
 }
+
+/* Calm non-bouncing section dots */
+#dot-field{position:fixed;inset:0;z-index:90;pointer-events:none}
 .nav-dot{
-  position:fixed;
-  z-index:95;
-  pointer-events:auto;
-  touch-action:none;
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
+  position:fixed;z-index:95;pointer-events:auto;touch-action:none;
+  display:inline-flex;align-items:center;gap:6px;
   padding:6px 10px 6px 7px;
   border-radius:999px;
-  background:rgba(11,15,24,.88);
+  background:rgba(10,14,22,.9);
   border:1px solid rgba(207,216,230,.24);
-  box-shadow:0 6px 18px rgba(0,0,0,.45);
-  font-size:12px;
-  color:var(--silver);
+  box-shadow:0 6px 18px rgba(0,0,0,.5);
+  font-size:12px;color:var(--silver);
   cursor:grab;
-  transition:opacity .22s ease,transform .22s ease,border-color .2s ease,background .2s ease;
+  transition:opacity .2s ease,transform .2s ease,border-color .2s ease,background .2s ease;
 }
 .nav-dot:active{cursor:grabbing}
-.nav-dot .pip{
-  width:10px;height:10px;border-radius:50%;
-  background:var(--ice);
-  flex:none;
-}
-.nav-dot.active{
-  border-color:var(--ice);
-  background:rgba(20,30,46,.96);
-  color:#fff;
-}
+.nav-dot .pip{width:9px;height:9px;border-radius:50%;background:var(--ice);flex:none}
+.nav-dot.active{border-color:var(--ice);background:rgba(21,31,48,.96);color:#fff}
 .nav-dot.folded{
-  opacity:0;
-  pointer-events:none;
-  transform:translate(var(--fold-x,0px),var(--fold-y,0px)) scale(.25);
+  opacity:0;pointer-events:none;
+  transform:translate(var(--fx,0px),var(--fy,0px)) scale(.2);
 }
-.nav-dot.dismissed{
-  opacity:0;
-  pointer-events:none;
-}
+.nav-dot.dismissed{opacity:0;pointer-events:none}
 
-#restore-toast{
-  position:fixed;
-  right:14px;
-  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+#restore-btn{
+  position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
   z-index:110;
-  border:1px solid rgba(143,211,255,.3);
-  background:rgba(10,14,22,.88);
-  color:var(--ice);
-  border-radius:999px;
-  padding:7px 12px;
-  font-size:12px;
-  cursor:pointer;
+  border:1px solid rgba(143,211,255,.35);
+  background:rgba(10,14,22,.9);color:var(--ice);
+  border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer;
 }
 
-/* Interactive Live Background Post Canvas */
+/* Interactive live background post space */
 #canvas{
-  position:fixed;
-  inset:0;
-  z-index:10;
-  overflow:hidden;
-  touch-action:none;
+  position:fixed;inset:0;z-index:10;
+  overflow:hidden;touch-action:none;
   background:
-    radial-gradient(circle at 22% 25%,rgba(143,211,255,.09),transparent 42%),
-    radial-gradient(circle at 78% 72%,rgba(120,150,210,.08),transparent 45%),
+    radial-gradient(circle at 20% 25%,rgba(143,211,255,.08),transparent 42%),
+    radial-gradient(circle at 80% 75%,rgba(120,155,220,.07),transparent 45%),
     var(--bg);
 }
 .bg-post{
-  position:absolute;
-  width:196px;
-  border-radius:16px;
-  padding:12px;
-  background:rgba(14,19,29,.84);
+  position:absolute;left:0;top:0;width:190px;
+  border-radius:16px;padding:12px;
+  background:rgba(13,18,28,.88);
   border:1px solid rgba(207,216,230,.16);
-  box-shadow:0 12px 30px rgba(0,0,0,.45);
-  text-align:left;
-  cursor:pointer;
-  transition:border-color .18s ease,box-shadow .18s ease;
+  box-shadow:0 12px 28px rgba(0,0,0,.48);
+  text-align:left;cursor:pointer;
 }
-.bg-post:hover,.bg-post:focus-visible{
-  border-color:var(--ice);
-  box-shadow:0 14px 34px rgba(143,211,255,.16);
-  outline:none;
-}
-.bg-post .tag{
-  display:inline-block;
-  font-size:11px;
-  color:var(--ice);
-  letter-spacing:.04em;
-  text-transform:uppercase;
-  margin-bottom:6px;
-}
+.bg-post:hover,.bg-post:focus-visible{border-color:var(--ice);outline:none}
+.bg-post .tag{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ice);margin-bottom:5px}
 .bg-post .title{font-weight:600;font-size:14px;color:#fff;margin:0 0 4px}
 .bg-post .snippet{font-size:12px;color:var(--muted);margin:0}
-.bg-post .enter{margin-top:8px;display:block;font-size:11px;color:var(--silver)}
+.bg-post .enter{display:block;margin-top:8px;font-size:11px;color:var(--silver)}
 
-/* Active Section / World Stage */
+/* Section / World view */
 #stage{
-  position:fixed;
-  inset:0;
-  z-index:60;
-  background:rgba(6,8,12,.92);
-  backdrop-filter:blur(12px);
+  position:fixed;inset:0;z-index:60;
+  background:rgba(6,8,12,.92);backdrop-filter:blur(10px);
   padding:calc(68px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));
   overflow-y:auto;
 }
 .stage-inner{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .stage-head h2{margin:0;font-size:19px}
-.ghost-btn{
-  border:1px solid var(--line);
-  background:var(--panel);
-  border-radius:12px;
-  padding:8px 12px;
-  font-size:13px;
-  cursor:pointer;
-}
-.accent-btn{
-  border:0;
-  background:var(--ice);
-  color:var(--bg);
-  font-weight:600;
-  border-radius:12px;
-  padding:9px 14px;
-  font-size:13px;
-  cursor:pointer;
-}
-.card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:14px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-.card input,.card textarea,.card select{
-  width:100%;
-  background:#070a0f;
-  border:1px solid var(--line);
-  border-radius:11px;
-  padding:10px 12px;
-}
-.list-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:10px 12px;
-  border-radius:12px;
-  background:#090d14;
-  border:1px solid var(--line);
-}
+.ghost-btn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;font-size:13px;cursor:pointer}
+.accent-btn{border:0;background:var(--ice);color:#06080c;font-weight:600;border-radius:12px;padding:9px 14px;font-size:13px;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card input,.card textarea,.card select{width:100%;background:#070a0f;border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#080c13;border:1px solid var(--line)}
 .muted{color:var(--muted);font-size:13px;margin:0}
 </style>
 </head>
@@ -247,462 +155,119 @@ button,input,textarea,select{font:inherit;color:var(--fg)}
   <div id="world-strip" role="navigation" aria-label="Worlds"></div>
 </header>
 
-<div id="dot-field" aria-label="Section controls"></div>
-<button id="restore-toast" type="button" hidden>Restore hidden dots</button>
+<div id="dot-field" aria-label="Section dots"></div>
+<button id="restore-btn" type="button" hidden>Restore dots</button>
 
-<main id="canvas" aria-label="Interactive post space"></main>
+<main id="canvas" aria-label="Interactive post canvas"></main>
 
 <section id="stage" hidden aria-live="polite">
   <div class="stage-inner" id="stage-body"></div>
 </section>
 
 <script>
-const WORLDS = {
-  "Trek": [
-    { title: "Before Dawn Ridges", body: "Cold air, headlamp beams, and quiet pine trails above the valley.", world: "Trek" },
-    { title: "High Pass Cairn", body: "Stacked stones marking the windward turn before the descent.", world: "Trek" },
-    { title: "First Frost on Stones", body: "Crunching ice along the ridge path at six in the morning.", world: "Trek" }
-  ],
-  "Science": [
-    { title: "Light Through Prism Glass", body: "Splitting clean daylight into measured spectral bands on the desk.", world: "Science" },
-    { title: "Low-Pressure Cloud", body: "Watching condensation form inside a chilled vessel in seconds.", world: "Science" },
-    { title: "Pendulum Phase Shift", body: "Coupled weights trading momentum across a shared rail.", world: "Science" }
-  ],
-  "Space": [
-    { title: "Orbital Dawn Line", body: "Sharp terminator shadow sweeping across high-altitude cloud decks.", world: "Space" },
-    { title: "Deep Sky Telemetry", body: "Tracking quiet signal noise from outer orbit coordinates.", world: "Space" },
-    { title: "Lunar Rim Contrast", body: "Silver ridge highlights against deep vacuum black.", world: "Space" }
-  ]
-};
+(function () {
+  const WORLDS = {
+    "Trek": [
+      { title: "Before Dawn Ridges", body: "Cold air, headlamp beams, and quiet pine trails above the valley.", world: "Trek" },
+      { title: "High Pass Cairn", body: "Stacked stones marking the windward turn before the descent.", world: "Trek" },
+      { title: "First Frost on Stones", body: "Crunching ice along the ridge path at six in the morning.", world: "Trek" }
+    ],
+    "Science": [
+      { title: "Light Through Prism Glass", body: "Splitting clean daylight into measured spectral bands on the desk.", world: "Science" },
+      { title: "Low-Pressure Cloud", body: "Watching condensation form inside a chilled vessel in seconds.", world: "Science" },
+      { title: "Pendulum Phase Shift", body: "Coupled weights trading momentum across a shared rail.", world: "Science" }
+    ],
+    "Space": [
+      { title: "Orbital Dawn Line", body: "Sharp terminator shadow sweeping across high-altitude cloud decks.", world: "Space" },
+      { title: "Deep Sky Telemetry", body: "Tracking quiet signal noise from outer orbit coordinates.", world: "Space" },
+      { title: "Lunar Rim Contrast", body: "Silver ridge highlights against deep vacuum black.", world: "Space" }
+    ]
+  };
 
-const SECTIONS = [
-  { id: "profile", label: "Profile" },
-  { id: "friends", label: "Friends" },
-  { id: "account", label: "Account" },
-  { id: "feed", label: "New Feed" },
-  { id: "fav", label: "Fav" },
-  { id: "notify", label: "Notification" },
-  { id: "msg", label: "Msg" }
-];
-
-const state = {
-  world: "Trek",
-  activeSection: null,
-  activePost: null,
-  expanded: true,
-  panX: 0,
-  panY: 0,
-  profile: { name: "Alak", handle: "@alak.air", bio: "Exploring spatial worlds & visual stories." },
-  friends: ["Meera", "Kabir", "Zoya"],
-  favs: ["Before Dawn Ridges", "Orbital Dawn Line"],
-  customPosts: [],
-  messages: [
-    { from: "Meera", text: "Did you see the ridge trail notes?" },
-    { from: "Kabir", text: "New Space node coordinates look sharp." }
-  ],
-  notifications: [
-    { text: "Zoya saved a post from Trek", time: "4m ago" },
-    { text: "New Science node live in background", time: "19m ago" }
-  ]
-};
-
-try {
-  const saved = JSON.parse(localStorage.getItem("air_spatial_v1") || "null");
-  if (saved) Object.assign(state, saved);
-} catch (_) {}
-
-function persist() {
-  try { localStorage.setItem("air_spatial_v1", JSON.stringify(state)); } catch (_) {}
-}
-
-const $ = (id) => document.getElementById(id);
-
-/* World Selector Pills */
-function renderWorlds() {
-  const strip = $("world-strip");
-  strip.replaceChildren(...Object.keys(WORLDS).map((w) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "world-pill" + (state.world === w ? " active" : "");
-    btn.textContent = w;
-    btn.onclick = () => {
-      state.world = w;
-      persist();
-      renderWorlds();
-      renderCanvasPosts();
-      if (state.activeSection === "feed") renderSection("feed");
-    };
-    return btn;
-  }));
-}
-
-/* Section Dots: Calm, Pushable Off-Screen, and Collapsible Into Top "Me" Dot */
-const dotPositions = {};
-const dismissedDots = new Set();
-
-function layoutDots() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const cols = Math.max(2, Math.floor((w - 28) / 108));
-  SECTIONS.forEach((sec, idx) => {
-    if (!dotPositions[sec.id]) {
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      dotPositions[sec.id] = {
-        x: Math.min(w - 115, 16 + col * 106),
-        y: Math.min(h - 70, h - 135 - row * 44)
-      };
-    }
-  });
-}
-
-function renderDots() {
-  layoutDots();
-  const field = $("dot-field");
-  const anchorRect = $("me-anchor").getBoundingClientRect();
-  const ax = anchorRect.left + anchorRect.width / 2;
-  const ay = anchorRect.top + anchorRect.height / 2;
-
-  field.replaceChildren(...SECTIONS.map((sec) => {
-    const pos = dotPositions[sec.id];
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "nav-dot"
-      + (state.activeSection === sec.id ? " active" : "")
-      + (!state.expanded ? " folded" : "")
-      + (dismissedDots.has(sec.id) ? " dismissed" : "");
-    btn.style.left = `${pos.x}px`;
-    btn.style.top = `${pos.y}px`;
-    btn.style.setProperty("--fold-x", `${ax - pos.x}px`);
-    btn.style.setProperty("--fold-y", `${ay - pos.y}px`);
-
-    const pip = document.createElement("span");
-    pip.className = "pip";
-    pip.setAttribute("aria-hidden", "true");
-
-    const txt = document.createElement("span");
-    txt.textContent = sec.label;
-
-    btn.append(pip, txt);
-
-    let dragStart = null;
-    let moved = false;
-
-    btn.onpointerdown = (e) => {
-      e.stopPropagation();
-      dragStart = { x: e.clientX, y: e.clientY, ox: pos.x, oy: pos.y };
-      moved = false;
-      btn.setPointerCapture(e.pointerId);
-    };
-
-    btn.onpointermove = (e) => {
-      if (!dragStart) return;
-      const dx = e.clientX - dragStart.x;
-      const dy = e.clientY - dragStart.y;
-      if (Math.hypot(dx, dy) > 6) moved = true;
-      if (!moved) return;
-      pos.x = dragStart.ox + dx;
-      pos.y = dragStart.oy + dy;
-      btn.style.left = `${pos.x}px`;
-      btn.style.top = `${pos.y}px`;
-    };
-
-    btn.onpointerup = (e) => {
-      if (!dragStart) return;
-      dragStart = null;
-      const rect = btn.getBoundingClientRect();
-      const outOfBounds =
-        rect.right < 8 ||
-        rect.left > window.innerWidth - 8 ||
-        rect.bottom < 8 ||
-        rect.top > window.innerHeight - 8;
-
-      if (moved && outOfBounds) {
-        dismissedDots.add(sec.id);
-        renderDots();
-        updateRestoreToast();
-        return;
-      }
-
-      if (!moved) {
-        toggleSection(sec.id);
-      }
-    };
-
-    return btn;
-  }));
-
-  $("me-anchor").setAttribute("aria-expanded", String(state.expanded));
-  updateRestoreToast();
-}
-
-function updateRestoreToast() {
-  $("restore-toast").hidden = dismissedDots.size === 0;
-}
-
-$("restore-toast").onclick = (e) => {
-  e.stopPropagation();
-  dismissedDots.clear();
-  state.expanded = true;
-  renderDots();
-};
-
-$("me-anchor").onclick = (e) => {
-  e.stopPropagation();
-  if (!state.expanded || dismissedDots.size > 0) {
-    dismissedDots.clear();
-    state.expanded = true;
-    renderDots();
-    return;
-  }
-  toggleSection("profile");
-};
-
-/* Tapping Empty Background Folds Dots Into Top "Me" Anchor */
-$("canvas").addEventListener("click", (e) => {
-  if (e.target.closest(".bg-post")) return;
-  if (state.expanded) {
-    state.expanded = false;
-    renderDots();
-  }
-});
-
-/* Omnidirectional Panning Across Live Background Posts */
-let panOrigin = null;
-let didPan = false;
-const canvasEl = $("canvas");
-
-canvasEl.onpointerdown = (e) => {
-  if (e.target.closest(".bg-post")) return;
-  panOrigin = { x: e.clientX - state.panX, y: e.clientY - state.panY };
-  didPan = false;
-};
-
-window.addEventListener("pointermove", (e) => {
-  if (!panOrigin) return;
-  const nx = e.clientX - panOrigin.x;
-  const ny = e.clientY - panOrigin.y;
-  if (Math.hypot(nx - state.panX, ny - state.panY) > 5) didPan = true;
-  state.panX = nx;
-  state.panY = ny;
-  applyPan();
-});
-
-window.addEventListener("pointerup", () => {
-  if (panOrigin && didPan) persist();
-  panOrigin = null;
-});
-
-function allPosts() {
-  const base = WORLDS[state.world] || [];
-  const custom = state.customPosts.filter((p) => p.world === state.world);
-  return [...custom, ...base, ...Object.values(WORLDS).flat().filter((p) => p.world !== state.world).slice(0, 3)];
-}
-
-function renderCanvasPosts() {
-  const items = allPosts();
-  const offsets = [
-    [-210, -120], [20, -150], [235, -90],
-    [-180, 95],  [45, 70],   [245, 120],
-    [-340, -10], [360, -15], [-20, 215]
+  const SECTIONS = [
+    { id: "profile", label: "Profile" },
+    { id: "friends", label: "Friends" },
+    { id: "account", label: "Account" },
+    { id: "feed", label: "New Feed" },
+    { id: "fav", label: "Fav" },
+    { id: "notify", label: "Notification" },
+    { id: "msg", label: "Msg" }
   ];
 
-  canvasEl.replaceChildren(...items.map((post, idx) => {
-    const [bx, by] = offsets[idx % offsets.length];
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "bg-post";
-    card.dataset.bx = bx;
-    card.dataset.by = by;
+  const state = {
+    world: "Trek",
+    activeSection: null,
+    activePost: null,
+    expanded: true,
+    panX: 0,
+    panY: 0,
+    profile: { name: "Alak", handle: "@alak.air", bio: "Spatial worlds & visual stories." },
+    friends: ["Meera", "Kabir", "Zoya"],
+    favs: ["Before Dawn Ridges", "Orbital Dawn Line"],
+    customPosts: [],
+    messages: [
+      { from: "Meera", text: "Did you see the ridge trail notes?" },
+      { from: "Kabir", text: "New Space node coordinates look sharp." }
+    ],
+    notifications: [
+      { text: "Zoya saved a post from Trek", time: "4m ago" },
+      { text: "New Science node live in background", time: "19m ago" }
+    ]
+  };
 
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = post.world || state.world;
+  try {
+    const saved = JSON.parse(localStorage.getItem("air_spatial_v2") || "null");
+    if (saved) Object.assign(state, saved);
+  } catch (_) {}
 
-    const h3 = document.createElement("p");
-    h3.className = "title";
-    h3.textContent = post.title;
-
-    const p = document.createElement("p");
-    p.className = "snippet";
-    p.textContent = post.body;
-
-    const enter = document.createElement("span");
-    enter.className = "enter";
-    enter.textContent = "Enter world →";
-
-    card.append(tag, h3, p, enter);
-    card.onclick = (e) => {
-      e.stopPropagation();
-      openPostWorld(post);
-    };
-    return card;
-  }));
-
-  applyPan();
-}
-
-function applyPan() {
-  const cx = window.innerWidth / 2 - 98 + state.panX;
-  const cy = window.innerHeight / 2 - 60 + state.panY;
-  canvasEl.querySelectorAll(".bg-post").forEach((el) => {
-    const x = cx + Number(el.dataset.bx);
-    const y = cy + Number(el.dataset.by);
-    el.style.transform = `translate3d(${x}px,${y}px,0)`;
-  });
-}
-
-function openPostWorld(post) {
-  state.world = post.world || state.world;
-  state.activeSection = "world";
-  state.activePost = post;
-  persist();
-  renderWorlds();
-  renderDots();
-  renderSection("world");
-}
-
-/* Active Section Pages Running Behind Dots */
-function toggleSection(secId) {
-  if (state.activeSection === secId) {
-    closeStage();
-    return;
-  }
-  state.activeSection = secId;
-  renderDots();
-  renderSection(secId);
-}
-
-function closeStage() {
-  state.activeSection = null;
-  $("stage").hidden = true;
-  renderDots();
-}
-
-function renderSection(secId) {
-  const body = $("stage-body");
-  body.replaceChildren();
-  $("stage").hidden = false;
-
-  const head = document.createElement("div");
-  head.className = "stage-head";
-  const heading = document.createElement("h2");
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.className = "ghost-btn";
-  closeBtn.textContent = "Back to space";
-  closeBtn.onclick = closeStage;
-  head.append(heading, closeBtn);
-  body.append(head);
-
-  if (secId === "world" && state.activePost) {
-    heading.textContent = `${state.activePost.world} World`;
-    const c = document.createElement("div");
-    c.className = "card";
-    const t = document.createElement("h3");
-    t.style.margin = "0";
-    t.textContent = state.activePost.title;
-    const b = document.createElement("p");
-    b.className = "muted";
-    b.textContent = state.activePost.body;
-
-    const favBtn = document.createElement("button");
-    favBtn.type = "button";
-    favBtn.className = "accent-btn";
-    const isFav = state.favs.includes(state.activePost.title);
-    favBtn.textContent = isFav ? "Saved in Fav" : "Add to Fav";
-    favBtn.onclick = () => {
-      if (isFav) {
-        state.favs = state.favs.filter((x) => x !== state.activePost.title);
-      } else {
-        state.favs.unshift(state.activePost.title);
-      }
-      persist();
-      renderSection("world");
-    };
-    c.append(t, b, favBtn);
-    body.append(c);
-    return;
+  function persist() {
+    try { localStorage.setItem("air_spatial_v2", JSON.stringify(state)); } catch (_) {}
   }
 
-  if (secId === "profile") {
-    heading.textContent = "Profile";
-    const c = document.createElement("div");
-    c.className = "card";
-    const nameIn = document.createElement("input");
-    nameIn.value = state.profile.name;
-    nameIn.placeholder = "Display name";
-    const handleIn = document.createElement("input");
-    handleIn.value = state.profile.handle;
-    handleIn.placeholder = "@handle";
-    const bioIn = document.createElement("textarea");
-    bioIn.rows = 3;
-    bioIn.value = state.profile.bio;
-    bioIn.placeholder = "Bio";
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "accent-btn";
-    saveBtn.textContent = "Save Profile";
-    saveBtn.onclick = () => {
-      state.profile = { name: nameIn.value.trim() || "Me", handle: handleIn.value.trim(), bio: bioIn.value.trim() };
-      persist();
-      closeStage();
-    };
-    c.append(nameIn, handleIn, bioIn, saveBtn);
-    body.append(c);
-    return;
-  }
+  const $ = (id) => document.getElementById(id);
+  const dotPositions = {};
+  const dismissedDots = new Set();
 
-  if (secId === "friends") {
-    heading.textContent = "Friends";
-    const c = document.createElement("div");
-    c.className = "card";
-    const row = document.createElement("div");
-    row.style.display = "flex";
-    row.style.gap = "8px";
-    const inp = document.createElement("input");
-    inp.placeholder = "Add friend name";
-    const add = document.createElement("button");
-    add.type = "button";
-    add.className = "accent-btn";
-    add.textContent = "Add";
-    add.onclick = () => {
-      const val = inp.value.trim();
-      if (!val) return;
-      state.friends.unshift(val);
-      persist();
-      renderSection("friends");
-    };
-    row.append(inp, add);
-    c.append(row);
-
-    state.friends.forEach((f, i) => {
-      const item = document.createElement("div");
-      item.className = "list-row";
-      const span = document.createElement("span");
-      span.textContent = f;
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "ghost-btn";
-      rm.textContent = "Remove";
-      rm.onclick = () => {
-        state.friends.splice(i, 1);
+  function renderWorlds() {
+    const strip = $("world-strip");
+    strip.replaceChildren(...Object.keys(WORLDS).map((w) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "world-pill" + (state.world === w ? " active" : "");
+      btn.textContent = w;
+      btn.onclick = () => {
+        state.world = w;
         persist();
-        renderSection("friends");
+        renderWorlds();
+        renderCanvasPosts();
+        if (state.activeSection === "feed") renderSection("feed");
       };
-      item.append(span, rm);
-      c.append(item);
-    });
-    body.append(c);
-    return;
+      return btn;
+    }));
   }
 
-  if (secId === "account") {
-    heading.textContent = "Account";
-    const c = document.createElement("div");
-    c.className = "card";
-    const p1 = document.createElement("p");
-    p1.className = "muted";
-    p1.textContent = `Signed in locally as ${state.profile.name} (${state.profile.handle || "no handle"}).`;
-    const shareBtn = document.createElement("button");
-    s
+  function layoutDots() {
+    const w = window.innerWidth || 390;
+    const h = window.innerHeight || 844;
+    const cols = Math.max(2, Math.floor((w - 28) / 108));
+    SECTIONS.forEach((sec, idx) => {
+      if (!dotPositions[sec.id]) {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        dotPositions[sec.id] = {
+          x: Math.max(12, Math.min(w - 118, 14 + col * 106)),
+          y: Math.max(66, Math.min(h - 76, h - 136 - row * 42))
+        };
+      }
+    });
+  }
+
+  function renderDots() {
+    layoutDots();
+    const field = $("dot-field");
+    const rect = $("me-anchor").getBoundingClientRect();
+    const ax = rect.width ? rect.left + rect.width / 2 : 42;
+    const ay = rect.height ? rect.top + rect.height / 2 : 28;
+
+    field.replaceChildren(...SECTIONS.map((sec) =>
+  
