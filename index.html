@@ -3,281 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Air Social</title>
 <style>
-:root{
-  --bg:#0b0d14;
-  --fg:#f3f5fb;
-  --card:#161924;
-  --charcoal:#1b1e26;
-  --line:rgba(255,255,255,.16);
-  --ac:#9b87f5;
-  color-scheme:dark;
-}
+:root{--bg:#0b0d14;--fg:#f3f5fb;--card:#161924;--charcoal:#1b1e26;--line:rgba(255,255,255,.16);--ac:#b8a7ff;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{
-  height:100%;margin:0;
-  background:var(--bg);color:var(--fg);
-  font:15px/1.4 system-ui,-apple-system,sans-serif;
-  overflow:hidden;
-  user-select:none;-webkit-user-select:none;
-}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-select:text}
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
-
-/* Moving background slides with actual posts */
-#bg{
-  position:fixed;inset:0;z-index:1;
-  overflow:hidden;pointer-events:none;
-}
-.bg-slide{
-  position:absolute;inset:0;
-  display:grid;place-items:center;
-  padding:28px;text-align:center;
-  opacity:0;
-  transform:translateY(28%);
-  transition:transform .9s cubic-bezier(.22,.8,.36,1),opacity .75s ease;
-}
-.bg-slide.active{
-  opacity:1;
-  transform:translateY(0);
-}
-.bg-slide.exit{
-  opacity:0;
-  transform:translateY(-28%);
-}
-.bg-slide .slide-text{
-  font-size:clamp(28px,8vw,46px);
-  font-weight:700;
-  line-height:1.15;
-  color:rgba(255,255,255,.88);
-  text-shadow:0 4px 24px rgba(0,0,0,.65);
-  max-width:90%;
-  overflow-wrap:anywhere;
-}
-.bg-slide .slide-meta{
-  margin-top:12px;
-  font-size:13px;
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  color:rgba(255,255,255,.72);
-}
-.bg-slide img{
-  width:100%;height:100%;
-  object-fit:cover;
-  opacity:.55;
-}
-
-/* Header + Fly bar */
-#chrome{
-  position:relative;z-index:20;
-  display:flex;flex-direction:column;gap:8px;
-  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px;
-}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{margin:0;font-size:20px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7)}
-.hdr-actions{display:flex;gap:6px;align-items:center}
-.pill-btn{
-  border:0;border-radius:14px;padding:8px 12px;
-  background:rgba(24,27,36,.86);
-  border:1px solid var(--line);
-  cursor:pointer;font-size:13px;
-}
+#bg{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.bg-slide{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;opacity:0;transform:translateY(24%);transition:transform .8s ease,opacity .7s ease}
+.bg-slide.active{opacity:1;transform:translateY(0)}
+.bg-slide.exit{opacity:0;transform:translateY(-24%)}
+.bg-slide .t{font-size:clamp(26px,7.5vw,44px);font-weight:700;line-height:1.15;color:rgba(255,255,255,.9);text-shadow:0 4px 20px rgba(0,0,0,.65);max-width:90%;overflow-wrap:anywhere}
+.bg-slide .v{margin-top:10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+#chrome{position:relative;z-index:35;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px}
+header{display:flex;align-items:center;gap:8px}
+h1{margin:0;font-size:20px;font-weight:700}
+.btn{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(24,27,36,.88);cursor:pointer}
 #find{display:flex;gap:8px}
-#find input{
-  flex:1;min-width:0;
-  border:1px solid var(--line);border-radius:14px;
-  padding:10px 13px;
-  background:rgba(22,25,36,.84);
-}
-#find button{
-  border:0;border-radius:14px;padding:10px 16px;
-  background:#b8a7ff;color:#11131d;font-weight:600;cursor:pointer;
-}
-
-/* Movable "Me" anchor (not static) */
-#me-mover{
-  position:fixed;left:14px;top:118px;z-index:60;
-  display:inline-flex;align-items:center;gap:8px;
-  padding:8px 14px;
-  border-radius:999px;
-  background:var(--charcoal);
-  color:#fff;
-  border:1px solid rgba(255,255,255,.26);
-  box-shadow:0 8px 22px rgba(0,0,0,.55);
-  cursor:grab;
-  touch-action:none;
-}
-#me-mover:active{cursor:grabbing}
-#me-mover .me-dot{
-  width:10px;height:10px;border-radius:50%;
-  background:#9b87f5;
-}
-
-/* Stationary small charcoal section dots */
-#section-dots{
-  position:fixed;
-  left:14px;top:164px;
-  z-index:55;
-  display:flex;flex-wrap:wrap;gap:8px;
-  max-width:250px;
-  transition:opacity .22s ease,transform .22s ease;
-}
-#section-dots.folded{
-  opacity:0;
-  pointer-events:none;
-  transform:translateY(-8px) scale(.95);
-}
-.sec-dot{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:6px 11px;
-  border-radius:999px;
-  background:var(--charcoal);
-  color:#e9ecf4;
-  border:1px solid rgba(255,255,255,.16);
-  box-shadow:0 4px 12px rgba(0,0,0,.45);
-  font-size:12px;font-weight:500;
-  cursor:pointer;
-}
-.sec-dot::before{
-  content:"";
-  width:7px;height:7px;border-radius:50%;
-  background:#9ca3af;
-}
-.sec-dot.active{
-  border-color:#b8a7ff;
-  color:#fff;
-}
-.sec-dot.active::before{
-  background:#b8a7ff;
-}
-
-/* Vault switcher strip on home space */
-#vault-bar{
-  position:fixed;left:12px;right:12px;
-  bottom:calc(74px + env(safe-area-inset-bottom,0px));
-  z-index:30;
-  display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
-  padding:4px 0;
-}
+#find input{position:relative;z-index:40;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(22,25,36,.88);touch-action:manipulation}
+#find button{border:0;border-radius:14px;padding:10px 14px;background:var(--ac);color:#11131d;font-weight:600;cursor:pointer}
+#me-mover{position:fixed;left:14px;top:126px;z-index:60;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--charcoal);color:#fff;border:1px solid rgba(255,255,255,.26);box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:grab;touch-action:none}
+#me-mover .dot{width:9px;height:9px;border-radius:50%;background:var(--ac)}
+#section-dots{position:fixed;left:14px;top:170px;z-index:55;display:flex;flex-wrap:wrap;gap:8px;max-width:260px;transition:opacity .2s ease,transform .2s ease}
+#section-dots.folded{opacity:0;pointer-events:none;transform:translateY(-6px)}
+.sec-dot{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--charcoal);color:#eef1f8;border:1px solid rgba(255,255,255,.16);font-size:12px;cursor:pointer}
+.sec-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#9ca3af}
+.sec-dot.active{border-color:var(--ac);color:#fff}
+.sec-dot.active::before{background:var(--ac)}
+#vault-bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
 #vault-bar::-webkit-scrollbar{display:none}
-.v-chip{
-  flex:none;
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:7px 12px;
-  background:rgba(27,30,38,.88);
-  color:#f3f5fb;
-  font-size:12px;
-  cursor:pointer;
-}
-
-/* Floating post river inside an opened vault */
-#river{
-  position:fixed;inset:0;z-index:25;
-  overflow:hidden;touch-action:none;
-}
-.post{
-  position:absolute;left:50%;top:50%;
-  width:154px;height:184px;padding:8px;
-  border:1px solid var(--line);border-radius:16px;
-  background:rgba(22,25,36,.92);
-  box-shadow:0 8px 22px rgba(0,0,0,.45);
-  font-size:13px;text-align:center;overflow:hidden;
-  cursor:pointer;
-}
-.pic{
-  display:grid;place-items:center;
-  height:106px;border-radius:10px;
-  font-size:40px;margin-bottom:6px;
-}
-.post img{
-  display:block;width:100%;height:100%;
-  object-fit:cover;border-radius:10px;
-  pointer-events:none;
-}
-
-/* Bottom dock matching screenshot feel */
-#dock{
-  position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  z-index:70;
-  display:flex;align-items:center;gap:10px;
-  padding:8px 12px;border-radius:999px;
-  background:rgba(28,31,42,.92);
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:0 10px 26px rgba(0,0,0,.55);
-}
-#dock button{
-  width:42px;height:42px;border-radius:50%;
-  border:0;background:rgba(255,255,255,.08);
-  color:#fff;font-size:17px;
-  display:grid;place-items:center;
-  cursor:pointer;
-}
-#dock #dot-toggle{
-  background:#b8a7ff;color:#11131d;font-weight:700;
-}
+.v-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(27,30,38,.9);color:#f3f5fb;font-size:12px;cursor:pointer}
+#river{position:fixed;inset:0;z-index:25;overflow:hidden;touch-action:none}
+.post{position:absolute;left:50%;top:50%;width:154px;height:180px;padding:8px;border:1px solid var(--line);border-radius:16px;background:rgba(22,25,36,.92);box-shadow:0 8px 20px rgba(0,0,0,.45);font-size:13px;text-align:center;overflow:hidden;cursor:pointer}
+.pic{display:grid;place-items:center;height:102px;border-radius:10px;font-size:38px;margin-bottom:6px}
+.post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(28,31,42,.92);border:1px solid rgba(255,255,255,.12)}
+#dock button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:17px;display:grid;place-items:center;cursor:pointer}
+#dock #dot-toggle{background:var(--ac);color:#11131d;font-weight:700}
 #dock.away button:not(#dot-toggle){display:none}
+#open,#sheet{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.78);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(86px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+#open{display:grid;place-items:center;z-index:120}
+#card,.sheet-card{width:100%;max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+#full{margin:0;font-size:20px;overflow-wrap:anywhere}
+#full img{max-width:100%;max-height:50vh;border-radius:12px}
+#full .pic{height:180px;font-size:70px;margin:0 auto 10px}
+.sheet-card input,.sheet-card textarea,.sheet-card select{width:100%;background:#0d1018;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0d1018;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
 
-/* Post / Person modal */
-#open{
-  position:fixed;inset:0;z-index:120;
-  background:rgba(0,0,0,.72);
-  display:grid;place-items:center;padding:20px;
-}
-#card{
-  width:100%;max-width:420px;
-  background:var(--card);border:1px solid var(--line);
-  border-radius:22px;padding:22px;text-align:center;
-}
-#full{margin:0 0 16px;font-size:20px;overflow-wrap:anywhere}
-#full img{max-width:100%;max-height:52vh;border-radius:14px}
-#full .pic{height:190px;font-size:74px;margin:0 auto 12px}
-#card button{
-  border:0;border-radius:12px;padding:10px 14px;
-  margin:4px;background:rgba(255,255,255,.12);cursor:pointer;
-}
-
-/* Section sheet */
-#sheet{
-  position:fixed;inset:0;z-index:110;
-  background:rgba(11,13,20,.96);
-  padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(90px + env(safe-area-inset-bottom,0px));
-  overflow-y:auto;
-  display:flex;flex-direction:column;gap:10px;
-}
-.sheet-card{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:16px;padding:14px;
-  display:flex;flex-direction:column;gap:8px;
-}
-.sheet-card input,.sheet-card textarea,.sheet-card select{
-  width:100%;background:#0d1018;border:1px solid var(--line);
-  border-radius:12px;padding:10px 12px;
-}
-.sheet-row{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:#0d1018;border:1px solid var(--line);
-  border-radius:12px;padding:10px 12px;
-}
+/* Dark full-screen person profile */
+#person-view{position:fixed;inset:0;z-index:130;background:#050609;color:#f3f5fb;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.pv-top{display:flex;align-items:center;justify-content:space-between}
+.pv-tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9ea7bc}
+.pv-body{width:100%;max-width:440px;margin:8px auto 0;display:flex;flex-direction:column;gap:14px}
+.pv-avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;background:#151924;border:1px solid rgba(255,255,255,.18);color:var(--ac)}
+.pv-name{margin:0;font-size:26px;font-weight:700}
+.pv-bio{margin:0;color:#a8b2c7;font-size:14px}
+.pv-moments{display:flex;flex-direction:column;gap:10px}
+.pv-card{background:#0d1018;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;text-align:left;cursor:pointer}
+.pv-card small{display:block;color:#8f9bb3;font-size:12px;margin-bottom:4px}
+.pv-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
 </style>
 </head>
 <body>
-
-<!-- Moving background slides displaying actual posts -->
 <div id="bg" aria-hidden="true"></div>
-
-<!-- Top chrome -->
 <div id="chrome">
   <header>
-    <button id="back" class="pill-btn" type="button" hidden>← Vaults</button>
+    <button id="back" class="btn" type="button" hidden>← Vaults</button>
     <h1 id="title">Air Social</h1>
-    <div class="hdr-actions">
-      <button id="fold-btn" class="pill-btn" type="button">Fold dots</button>
-    </div>
   </header>
   <form id="find">
     <input id="who" placeholder="Fly to a person: Meera, Kabir, Zoya" aria-label="Find a person">
@@ -285,13 +79,7 @@ h1{margin:0;font-size:20px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7)
   </form>
 </div>
 
-<!-- Movable "Me" anchor (drag anywhere on screen) -->
-<button id="me-mover" type="button" aria-label="Move or toggle Me menu">
-  <span class="me-dot" aria-hidden="true"></span>
-  <span>Me</span>
-</button>
-
-<!-- Stationary small charcoal section dots -->
+<button id="me-mover" type="button" aria-label="Move or toggle Me menu"><span class="dot"></span><span>Me</span></button>
 <nav id="section-dots" aria-label="Sections">
   <button class="sec-dot" type="button" data-sec="msg">Msg</button>
   <button class="sec-dot" type="button" data-sec="notification">Notification</button>
@@ -300,13 +88,9 @@ h1{margin:0;font-size:20px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7)
   <button class="sec-dot" type="button" data-sec="me">Me</button>
 </nav>
 
-<!-- Floating post river (shown when a vault is opened) -->
 <div id="river" hidden></div>
-
-<!-- Quick vault selector bar -->
 <div id="vault-bar" aria-label="Vaults"></div>
 
-<!-- Bottom dock -->
 <nav id="dock" aria-label="Quick actions">
   <button type="button" data-sec="post" aria-label="New post">＋</button>
   <button type="button" data-sec="friends" aria-label="Friends">👥</button>
@@ -315,621 +99,284 @@ h1{margin:0;font-size:20px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7)
   <button id="dot-toggle" type="button" aria-label="Toggle dock">●</button>
 </nav>
 
-<!-- Section panel -->
-<section id="sheet" hidden aria-live="polite"></section>
+<section id="sheet" hidden></section>
 
-<!-- Post / Person reader modal -->
 <div id="open" hidden>
   <div id="card" role="dialog" aria-modal="true">
     <p id="full"></p>
-    <button id="like" type="button"></button>
-    <button id="older" type="button" hidden>Further back</button>
-    <button id="close" type="button">Let it float</button>
+    <div>
+      <button id="like" class="btn" type="button"></button>
+      <button id="older" class="btn" type="button" hidden>Further back</button>
+      <button id="close" class="btn" type="button">Let it float</button>
+    </div>
   </div>
 </div>
 
+<section id="person-view" hidden aria-label="Person profile">
+  <div class="pv-top">
+    <button id="pv-back" class="btn" type="button">← Back</button>
+    <span class="pv-tag">Person Profile</span>
+  </div>
+  <div class="pv-body">
+    <div id="pv-avatar" class="pv-avatar"></div>
+    <h2 id="pv-name" class="pv-name"></h2>
+    <p id="pv-bio" class="pv-bio"></p>
+    <div id="pv-moments" class="pv-moments"></div>
+    <div class="pv-actions">
+      <button id="pv-prev" class="btn" type="button">← Earlier</button>
+      <button id="pv-next" class="btn" type="button">Next moment →</button>
+    </div>
+  </div>
+</section>
+
 <script>
-(function () {
-  const data = {
-    "🎬 Entertainment": ["A scene with no dialogue", "Street play at the corner", "One-minute short film"],
-    "👗 Fashion": ["Pheran, styled new", "Thrift find of the week", "Colour of the day"],
-    "🤝 Social": ["Who made your day?", "Ask your neighbour", "A small kindness"],
-    "🧗 Adventure": ["Trek before sunrise", "A road with no plan", "First snow walk"],
-    "🐅 Wildlife": ["Tiger at the water", "Birds on the lake", "A very bold monkey"],
-    "🚀 Space": ["Junk circling overhead", "Night sky diary", "Draw your own rocket"],
-    "🤖 AI": ["The king is dumb today", "Show your AI short", "One honest prompt"],
-    "💡 Latest tech": ["Gadget that surprised you", "Built on a phone", "Gestures without touch"],
-    "📈 Economics": ["The price of chai", "Barter story", "A small shop’s trick"],
-    "🔬 Science": ["Why is the night dark?", "Kitchen experiment", "Ask a silly question"],
-    "🎲 Random": []
+(function(){
+  const data={
+    "🎬 Entertainment":["A scene with no dialogue","Street play at the corner","One-minute short film"],
+    "👗 Fashion":["Pheran, styled new","Thrift find of the week","Colour of the day"],
+    "🤝 Social":["Who made your day?","Ask your neighbour","A small kindness"],
+    "🧗 Adventure":["Trek before sunrise","A road with no plan","First snow walk"],
+    "🐅 Wildlife":["Tiger at the water","Birds on the lake","A very bold monkey"],
+    "🚀 Space":["Junk circling overhead","Night sky diary","Draw your own rocket"],
+    "🤖 AI":["The king is dumb today","Show your AI short","One honest prompt"],
+    "💡 Latest tech":["Gadget that surprised you","Built on a phone","Gestures without touch"],
+    "📈 Economics":["The price of chai","Barter story","A small shop’s trick"],
+    "🔬 Science":["Why is the night dark?","Kitchen experiment","Ask a silly question"],
+    "🎲 Random":[]
   };
-
-  const people = {
-    meera: [["3 hours ago", "Meera: first snow on my window"], ["5 days ago", "Meera: tried a new kahwa"], ["2 years ago", "Meera: my first sketch"]],
-    kabir: [["1 day ago", "Kabir: street play tonight"], ["3 months ago", "Kabir: rehearsal chaos"]],
-    zoya: [["20 minutes ago", "Zoya: a monkey took my lunch"], ["1 year ago", "Zoya: trek photos"]]
+  const people={
+    meera:[["3 hours ago","Meera: first snow on my window"],["5 days ago","Meera: tried a new kahwa"],["2 years ago","Meera: my first sketch"]],
+    kabir:[["1 day ago","Kabir: street play tonight"],["3 months ago","Kabir: rehearsal chaos"]],
+    zoya:[["20 minutes ago","Zoya: a monkey took my lunch"],["1 year ago","Zoya: trek photos"]]
   };
-
-  const $ = (id) => document.getElementById(id);
-  let store = {
-    mine: {},
-    liked: {},
-    me: { name: "Alak", bio: "" },
-    friends: ["Meera", "Kabir", "Zoya"],
-    messages: [
-      { from: "Meera", text: "First snow on my window today." },
-      { from: "Kabir", text: "Street play tonight near the corner." }
-    ],
-    notifications: [
-      { text: "Zoya kept a post in Wildlife", time: "5m ago" },
-      { text: "New prompt added to Entertainment", time: "22m ago" }
-    ],
-    dotsFolded: false,
-    mePos: null
+  const personBios={
+    meera:"Quiet mornings, first snow, and warm kahwa.",
+    kabir:"Street theatre, late rehearsals, and open corners.",
+    zoya:"Trail notes, mountain light, and unexpected encounters."
   };
+  const $=id=>document.getElementById(id);
+  let store={mine:{},liked:{},me:{name:"Alak",bio:""},friends:["Meera","Kabir","Zoya"],messages:[{from:"Meera",text:"First snow on my window today."},{from:"Kabir",text:"Street play tonight near the corner."}],notifications:[{text:"Zoya kept a post in Wildlife",time:"5m ago"},{text:"New prompt added to Entertainment",time:"22m ago"}],dotsFolded:false,mePos:null};
+  try{
+    const s=JSON.parse(localStorage.getItem("vaults")||"{}");
+    if(s&&typeof s==="object")store=Object.assign(store,s,{mine:Object.assign({},store.mine,s.mine||{}),liked:Object.assign({},store.liked,s.liked||{}),me:Object.assign({},store.me,s.me||{})});
+  }catch(_){}
+  const save=()=>{try{localStorage.setItem("vaults",JSON.stringify(store))}catch(_){}};
+  const postsFor=v=>v==="🎲 Random"?Object.keys(data).filter(k=>k!=="🎲 Random").flatMap(k=>[...(store.mine[k]||[]),...(data[k]||[])]):[...(store.mine[v]||[]),...(data[v]||[])];
+  let vault=null,current="",swipe=null,slideIdx=0,activePerson=null,pvIndex=0;
 
-  try {
-    const saved = JSON.parse(localStorage.getItem("vaults") || "{}");
-    if (saved && typeof saved === "object") {
-      store = Object.assign(store, saved, {
-        mine: Object.assign({}, store.mine, saved.mine || {}),
-        liked: Object.assign({}, store.liked, saved.liked || {}),
-        me: Object.assign({}, store.me, saved.me || {})
-      });
+  function stepSlide(){
+    const bg=$("bg");
+    const list=vault?postsFor(vault).map(t=>({t,v:vault})):Object.keys(data).flatMap(v=>postsFor(v).map(t=>({t,v})));
+    if(!list.length)return;
+    const item=list[slideIdx%list.length];
+    slideIdx=(slideIdx+1)%list.length;
+    const el=document.createElement("div");
+    el.className="bg-slide";
+    if(typeof item.t==="string"&&item.t.startsWith("data:image/")){
+      const img=new Image();img.src=item.t;img.style.cssText="width:100%;height:100%;object-fit:cover;opacity:.55";el.append(img);
+    }else{
+      const h=[...String(item.t)].reduce((a,c)=>a+c.charCodeAt(0),0)*19%360;
+      el.style.background=`linear-gradient(155deg,hsl(${h} 42% 24%),hsl(${(h+65)%360} 48% 13%))`;
+      el.innerHTML=`<div><div class="t"></div><div class="v"></div></div>`;
+      el.querySelector(".t").textContent=item.t;
+      el.querySelector(".v").textContent=item.v;
     }
-  } catch (_) {}
-
-  const save = () => {
-    try { localStorage.setItem("vaults", JSON.stringify(store)); } catch (_) {}
-  };
-
-  let vault = null;
-  let current = "";
-  let who = null, n = 0, isPersonMode = false, swipeStart = null;
-
-  const postsFor = (v) => v === "🎲 Random"
-    ? Object.keys(data).filter((k) => k !== "🎲 Random").flatMap((k) => [...(store.mine[k] || []), ...(data[k] || [])])
-    : [...(store.mine[v] || []), ...(data[v] || [])];
-
-  function allActualPosts() {
-    if (vault) return postsFor(vault).map((text) => ({ text, vault }));
-    const out = [];
-    Object.keys(data).forEach((v) => {
-      postsFor(v).forEach((text) => out.push({ text, vault: v }));
-    });
-    return out;
+    bg.append(el);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("active")));
+    [...bg.querySelectorAll(".bg-slide")].forEach(p=>{if(p!==el){p.classList.remove("active");p.classList.add("exit");setTimeout(()=>p.remove(),850)}});
   }
+  stepSlide();
+  setInterval(()=>{if(!document.hidden)stepSlide()},3600);
 
-  /* Moving background slides showing actual posts */
-  let slideIdx = 0;
-  function buildSlideEl(item) {
-    const el = document.createElement("div");
-    el.className = "bg-slide";
-    if (typeof item.text === "string" && item.text.startsWith("data:image/")) {
-      const img = new Image();
-      img.src = item.text;
-      img.alt = "";
-      el.append(img);
-      return el;
-    }
-    const h = [...String(item.text)].reduce((a, c) => a + c.charCodeAt(0), 0) * 19 % 360;
-    el.style.background = `linear-gradient(155deg, hsl(${h} 42% 24%), hsl(${(h + 65) % 360} 48% 13%))`;
-    const wrap = document.createElement("div");
-    const txt = document.createElement("div");
-    txt.className = "slide-text";
-    txt.textContent = item.text;
-    const meta = document.createElement("div");
-    meta.className = "slide-meta";
-    meta.textContent = item.vault;
-    wrap.append(txt, meta);
-    el.append(wrap);
-    return el;
+  function paint(el,t){
+    if(typeof t==="string"&&t.startsWith("data:image/")){const m=new Image();m.src=t;m.alt="Photo post";el.replaceChildren(m);return}
+    const p=document.createElement("span");p.className="pic";
+    const h=[...String(t)].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
+    p.style.background=`linear-gradient(135deg,hsl(${h} 70% 65%),hsl(${(h+70)%360} 70% 40%))`;
+    p.textContent=(vault||"✨").split(" ")[0];
+    el.replaceChildren(p,t);
   }
+  const heart=()=>$("like").textContent=store.liked[current]?"❤️ Kept":"🤍 Keep";
 
-  function stepBackgroundSlide() {
-    const bg = $("bg");
-    const list = allActualPosts();
-    if (!list.length) return;
-    const chosen = list[slideIdx % list.length];
-    slideIdx = (slideIdx + 1) % list.length;
-
-    const nextSlide = buildSlideEl(chosen);
-    bg.append(nextSlide);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => nextSlide.classList.add("active"));
-    });
-
-    [...bg.querySelectorAll(".bg-slide")].forEach((prev) => {
-      if (prev === nextSlide) return;
-      prev.classList.remove("active");
-      prev.classList.add("exit");
-      setTimeout(() => prev.remove(), 950);
-    });
-  }
-
-  stepBackgroundSlide();
-  setInterval(() => {
-    if (!document.hidden) stepBackgroundSlide();
-  }, 3600);
-
-  /* Vault pills */
-  function renderVaultBar() {
-    const bar = $("vault-bar");
-    bar.replaceChildren(...Object.keys(data).map((v) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "v-chip";
-      b.textContent = v;
-      b.onclick = () => openVault(v);
+  function floatPosts(first){
+    let all=postsFor(vault).slice().sort(()=>Math.random()-.5).slice(0,6);
+    if(first)all=[first,...all.filter(t=>t!==first).slice(0,5)];
+    const ox=[-.7,.7,0,-.5,.5,0],oy=[-.6,-.3,.1,.5,.7,-.8];
+    $("river").replaceChildren(...all.map((t,i)=>{
+      const b=document.createElement("button");b.type="button";b.className="post";b.t=t;paint(b,t);
+      b.ox=ox[i%6];b.oy=oy[i%6];b.z=i/6;
+      b.onclick=()=>{current=b.t;paint($("full"),current);$("older").hidden=true;heart();$("open").hidden=false};
       return b;
     }));
   }
 
-  function openVault(v) {
-    vault = v || null;
-    $("back").hidden = !vault;
-    $("river").hidden = !vault;
-    $("title").textContent = vault || "Air Social";
-    slideIdx = 0;
-    stepBackgroundSlide();
-    if (vault) floatPosts();
+  function openVault(v){
+    vault=v||null;$("back").hidden=!vault;$("river").hidden=!vault;$("title").textContent=vault||"Air Social";
+    slideIdx=0;stepSlide();if(vault)floatPosts();
   }
+  $("back").onclick=()=>openVault(null);
+  $("vault-bar").replaceChildren(...Object.keys(data).map(v=>{const b=document.createElement("button");b.type="button";b.className="v-chip";b.textContent=v;b.onclick=()=>openVault(v);return b}));
 
-  $("back").onclick = () => openVault(null);
+  const river=$("river"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let last=null,dx=0,dy=0,moved=0;
+  river.onpointerdown=e=>{last=[e.clientX,e.clientY];dx=dy=moved=0};
+  addEventListener("pointermove",e=>{if(!last)return;dx=e.clientX-last[0];dy=last[1]-e.clientY;moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY]});
+  addEventListener("pointerup",()=>last=null);
+  addEventListener("pointercancel",()=>last=null);
+  river.addEventListener("click",e=>{if(moved>10&&e.detail){e.stopPropagation();e.preventDefault()}},true);
 
-  /* Post painting & modal */
-  function paint(el, t) {
-    if (typeof t === "string" && t.startsWith("data:image/")) {
-      const m = new Image();
-      m.src = t;
-      m.alt = "Photo post";
-      el.replaceChildren(m);
-      return;
-    }
-    const p = document.createElement("span");
-    p.className = "pic";
-    const h = [...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) * 7 % 360;
-    p.style.background = `linear-gradient(135deg,hsl(${h} 70% 65%),hsl(${(h + 70) % 360} 70% 40%))`;
-    p.textContent = (vault || "✨").split(" ")[0];
-    el.replaceChildren(p, t);
-  }
-
-  const heart = () => {
-    $("like").textContent = store.liked[current] ? "❤️ Kept" : "🤍 Keep";
-  };
-
-  function floatPosts(first) {
-    let all = postsFor(vault);
-    all = all.slice().sort(() => Math.random() - .5).slice(0, 6);
-    if (first) all = [first, ...all.filter((t) => t !== first).slice(0, 5)];
-    const oxList = [-.7, .7, 0, -.5, .5, 0];
-    const oyList = [-.6, -.3, .1, .5, .7, -.8];
-
-    $("river").replaceChildren(...all.map((t, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "post";
-      b.t = t;
-      paint(b, t);
-      b.ox = oxList[i % 6];
-      b.oy = oyList[i % 6];
-      b.z = i / 6;
-      b.onclick = () => {
-        current = b.t;
-        paint($("full"), current);
-        $("older").hidden = true;
-        isPersonMode = false;
-        heart();
-        $("open").hidden = false;
-        $("close").focus();
-      };
-      return b;
-    }));
-  }
-
-  function refill(b) {
-    const all = postsFor(vault);
-    if (!all.length) return;
-    b.t = all[Math.random() * all.length | 0];
-    paint(b, b.t);
-  }
-
-  const river = $("river");
-  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let last = null, dx = 0, dy = 0, moved = 0;
-
-  river.onpointerdown = (e) => {
-    last = [e.clientX, e.clientY];
-    dx = dy = moved = 0;
-  };
-  addEventListener("pointermove", (e) => {
-    if (!last) return;
-    dx = e.clientX - last[0];
-    dy = last[1] - e.clientY;
-    moved += Math.abs(dx) + Math.abs(dy);
-    last = [e.clientX, e.clientY];
-  });
-  addEventListener("pointerup", () => { last = null; });
-  addEventListener("pointercancel", () => { last = null; });
-  river.addEventListener("click", (e) => {
-    if (moved > 10 && e.detail) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-  }, true);
-
-  (function tick() {
-    if ($("open").hidden && !river.hidden) {
-      const w = river.clientWidth;
-      const h = river.clientHeight;
-      for (const b of river.children) {
-        b.z = (b.z + (last || calm ? 0 : .0012)) % 1;
-        b.ox += dx / 200;
-        b.oy -= dy / 200;
-        if (Math.abs(b.ox) > 1 || Math.abs(b.oy) > 1) {
-          if (Math.abs(b.ox) > 1) b.ox -= 2 * Math.sign(b.ox);
-          if (Math.abs(b.oy) > 1) b.oy -= 2 * Math.sign(b.oy);
-          refill(b);
+  (function tick(){
+    if($("open").hidden&&!river.hidden){
+      const w=river.clientWidth,h=river.clientHeight;
+      for(const b of river.children){
+        b.z=(b.z+(last||calm?0:.0012))%1;
+        b.ox+=dx/200;b.oy-=dy/200;
+        if(Math.abs(b.ox)>1||Math.abs(b.oy)>1){
+          if(Math.abs(b.ox)>1)b.ox-=2*Math.sign(b.ox);
+          if(Math.abs(b.oy)>1)b.oy-=2*Math.sign(b.oy);
+          const all=postsFor(vault);if(all.length){b.t=all[Math.random()*all.length|0];paint(b,b.t)}
         }
-        const k = .3 + b.z * .9;
-        b.style.transform = `translate(-50%,-50%) translate(${b.ox * w * .45 * k}px,${b.oy * h * .35 * k}px) scale(${k})`;
-        b.style.opacity = Math.min(1, b.z * 4, (1 - b.z) * 6);
-        b.style.zIndex = Math.round(b.z * 100);
+        const k=.3+b.z*.9;
+        b.style.transform=`translate(-50%,-50%) translate(${b.ox*w*.45*k}px,${b.oy*h*.35*k}px) scale(${k})`;
+        b.style.opacity=Math.min(1,b.z*4,(1-b.z)*6);
+        b.style.zIndex=Math.round(b.z*100);
       }
-      dx = last ? 0 : dx * .93;
-      dy = last ? 0 : dy * .93;
+      dx=last?0:dx*.93;dy=last?0:dy*.93;
     }
     requestAnimationFrame(tick);
   })();
 
-  /* Person jump + modal swipe */
-  function arrive() {
-    isPersonMode = true;
-    const [age, text] = who[n];
-    current = text;
-    paint($("full"), text);
-    $("full").append(document.createElement("br"), age);
-    $("full").style.opacity = String(1 - n * .2);
-    heart();
-    $("older").hidden = n >= who.length - 1;
-    $("open").hidden = false;
-  }
-
-  $("find").onsubmit = (e) => {
-    e.preventDefault();
-    const key = $("who").value.trim().toLowerCase();
-    const p = people[key];
-    if (!p) {
-      $("who").value = "";
-      $("who").placeholder = "Not found. Try Meera";
-      return;
+  function findPersonProfile(query){
+    const q=String(query||"").trim().toLowerCase();
+    if(!q)return null;
+    const matchKey=Object.keys(people).find(k=>k===q||k.startsWith(q));
+    if(matchKey){
+      return{name:matchKey[0].toUpperCase()+matchKey.slice(1),bio:personBios[matchKey]||"In Air Social",moments:people[matchKey]};
     }
-    who = p;
-    n = 0;
-    arrive();
-  };
-
-  $("older").onclick = () => { n++; arrive(); };
-  $("close").onclick = () => { $("open").hidden = true; $("full").style.opacity = "1"; };
-  $("like").onclick = () => { store.liked[current] = !store.liked[current]; save(); heart(); };
-
-  const openModal = $("open");
-  openModal.onpointerdown = (e) => { swipeStart = [e.clientX, e.clientY]; };
-  openModal.onpointercancel = () => { swipeStart = null; };
-  openModal.onpointerup = (e) => {
-    if (!swipeStart) return;
-    const dist = Math.hypot(e.clientX - swipeStart[0], e.clientY - swipeStart[1]);
-    swipeStart = null;
-    if (dist < 50) return;
-    if (isPersonMode) {
-      n = (n + 1) % who.length;
-      arrive();
-      return;
+    const matchFriend=(store.friends||[]).find(f=>String(f).trim().toLowerCase()===q||String(f).trim().toLowerCase().startsWith(q));
+    if(matchFriend){
+      return{name:String(matchFriend),bio:"Connected in your Air Social circle",moments:[["Recent",`${matchFriend} is in your friends list`],["Vaults",`Exploring ${vault||"open spaces"}`]]};
     }
-    const pool = postsFor(vault || "🎲 Random").filter((t) => t !== current);
-    if (!pool.length) return;
-    current = pool[Math.random() * pool.length | 0];
-    paint($("full"), current);
-    heart();
-  };
-
-  /* Movable "Me" anchor + foldable stationary charcoal dots */
-  const meMover = $("me-mover");
-  const dotsWrap = $("section-dots");
-
-  function applyMePosition() {
-    if (!store.mePos) return;
-    const maxX = Math.max(8, window.innerWidth - meMover.offsetWidth - 8);
-    const maxY = Math.max(8, window.innerHeight - meMover.offsetHeight - 8);
-    const x = Math.max(8, Math.min(maxX, store.mePos.x));
-    const y = Math.max(8, Math.min(maxY, store.mePos.y));
-    meMover.style.left = `${x}px`;
-    meMover.style.top = `${y}px`;
-    dotsWrap.style.left = `${x}px`;
-    dotsWrap.style.top = `${Math.min(window.innerHeight - 130, y + meMover.offsetHeight + 8)}px`;
+    return null;
   }
 
-  function applyDotsFolded() {
-    dotsWrap.classList.toggle("folded", !!store.dotsFolded);
-    $("fold-btn").textContent = store.dotsFolded ? "Show dots" : "Fold dots";
+  function renderPersonProfile(){
+    if(!activePerson)return;
+    $("pv-avatar").textContent=activePerson.name.charAt(0).toUpperCase();
+    $("pv-name").textContent=activePerson.name;
+    $("pv-bio").textContent=activePerson.bio;
+    $("pv-moments").replaceChildren(...activePerson.moments.map(([age,text],idx)=>{
+      const card=document.createElement("div");card.className="pv-card";
+      if(idx===pvIndex)card.style.borderColor="#b8a7ff";
+      const sm=document.createElement("small");sm.textContent=age;
+      const body=document.createElement("div");body.textContent=text;
+      card.append(sm,body);
+      card.onclick=()=>{pvIndex=idx;renderPersonProfile()};
+      return card;
+    }));
+    $("pv-prev").disabled=pvIndex<=0;
+    $("pv-next").disabled=pvIndex>=activePerson.moments.length-1;
+    $("person-view").hidden=false;
   }
 
-  applyMePosition();
-  applyDotsFolded();
+  function flyToPerson(query){
+    const profile=findPersonProfile(query);
+    if(!profile){$("who").value="";$("who").placeholder="Try Meera, Kabir, Zoya";return}
+    $("sheet").hidden=true;$("open").hidden=true;
+    activePerson=profile;pvIndex=0;renderPersonProfile();
+  }
 
-  let meDrag = null, meDragged = false;
-  meMover.onpointerdown = (e) => {
-    const rect = meMover.getBoundingClientRect();
-    meDrag = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: rect.left,
-      origY: rect.top
-    };
-    meDragged = false;
-    try { meMover.setPointerCapture(e.pointerId); } catch (_) {}
+  $("find").onsubmit=e=>{e.preventDefault();flyToPerson($("who").value)};
+  $("pv-back").onclick=()=>{$("person-view").hidden=true;activePerson=null};
+  $("pv-prev").onclick=()=>{if(!activePerson||pvIndex<=0)return;pvIndex-=1;renderPersonProfile()};
+  $("pv-next").onclick=()=>{if(!activePerson||pvIndex>=activePerson.moments.length-1)return;pvIndex+=1;renderPersonProfile()};
+
+  $("close").onclick=()=>{$("open").hidden=true;$("full").style.opacity="1"};
+  $("like").onclick=()=>{store.liked[current]=!store.liked[current];save();heart()};
+  $("open").onpointerdown=e=>swipe=[e.clientX,e.clientY];
+  $("open").onpointercancel=()=>swipe=null;
+  $("open").onpointerup=e=>{
+    if(!swipe)return;const d=Math.hypot(e.clientX-swipe[0],e.clientY-swipe[1]);swipe=null;if(d<50)return;
+    const pool=postsFor(vault||"🎲 Random").filter(t=>t!==current);if(!pool.length)return;
+    current=pool[Math.random()*pool.length|0];paint($("full"),current);heart();
   };
 
-  meMover.onpointermove = (e) => {
-    if (!meDrag) return;
-    const dxMove = e.clientX - meDrag.startX;
-    const dyMove = e.clientY - meDrag.startY;
-    if (Math.hypot(dxMove, dyMove) > 6) meDragged = true;
-    if (!meDragged) return;
-    store.mePos = {
-      x: meDrag.origX + dxMove,
-      y: meDrag.origY + dyMove
-    };
-    applyMePosition();
-  };
+  const meMover=$("me-mover"),dotsWrap=$("section-dots");
+  function applyMePos(){
+    if(!store.mePos)return;
+    const x=Math.max(8,Math.min(window.innerWidth-meMover.offsetWidth-8,store.mePos.x));
+    const y=Math.max(8,Math.min(window.innerHeight-meMover.offsetHeight-8,store.mePos.y));
+    meMover.style.left=x+"px";meMover.style.top=y+"px";
+    dotsWrap.style.left=x+"px";dotsWrap.style.top=Math.min(window.innerHeight-130,y+meMover.offsetHeight+8)+"px";
+  }
+  function applyFold(){dotsWrap.classList.toggle("folded",!!store.dotsFolded)}
+  applyMePos();applyFold();
+  let mDrag=null,mMoved=false;
+  meMover.onpointerdown=e=>{const r=meMover.getBoundingClientRect();mDrag={x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};mMoved=false;try{meMover.setPointerCapture(e.pointerId)}catch(_){}};
+  meMover.onpointermove=e=>{if(!mDrag)return;const a=e.clientX-mDrag.x,b=e.clientY-mDrag.y;if(Math.hypot(a,b)>6)mMoved=true;if(!mMoved)return;store.mePos={x:mDrag.ox+a,y:mDrag.oy+b};applyMePos()};
+  meMover.onpointerup=()=>{if(!mDrag)return;mDrag=null;if(mMoved){save();return}store.dotsFolded=!store.dotsFolded;save();applyFold()};
+  addEventListener("resize",applyMePos);
 
-  meMover.onpointerup = () => {
-    if (!meDrag) return;
-    meDrag = null;
-    if (meDragged) {
-      save();
-      return;
+  let activeSec=null;
+  function openSec(sec){
+    const sh=$("sheet");
+    if(activeSec===sec&&!sh.hidden){activeSec=null;sh.hidden=true;document.querySelectorAll(".sec-dot").forEach(d=>d.classList.remove("active"));return}
+    activeSec=sec;sh.hidden=false;
+    document.querySelectorAll(".sec-dot").forEach(d=>d.classList.toggle("active",d.dataset.sec===sec));
+    const close=document.createElement("button");close.type="button";close.className="btn";close.textContent="✕ Close";
+    close.onclick=()=>{activeSec=null;sh.hidden=true;document.querySelectorAll(".sec-dot").forEach(d=>d.classList.remove("active"))};
+    const c=document.createElement("div");c.className="sheet-card";
+    const h=document.createElement("h2");h.style.margin="0";c.append(h);
+    if(sec==="msg"){
+      h.textContent="Messages";
+      store.messages.forEach(m=>{const r=document.createElement("div");r.className="row";r.textContent=`${m.from}: ${m.text}`;c.append(r)});
+      const inp=document.createElement("input");inp.placeholder="Write a message";
+      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Send";
+      b.onclick=()=>{if(!inp.value.trim())return;store.messages.push({from:store.me.name||"Me",text:inp.value.trim()});save();openSec("msg")};
+      c.append(inp,b);
+    }else if(sec==="notification"){
+      h.textContent="Notifications";
+      store.notifications.forEach(n=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<span></span><small></small>`;r.firstChild.textContent=n.text;r.lastChild.textContent=n.time;c.append(r)});
+    }else if(sec==="people"){
+      h.textContent="People";
+      Object.keys(people).forEach(k=>{const r=document.createElement("div");r.className="row";const s=document.createElement("span");s.textContent=k[0].toUpperCase()+k.slice(1);const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Fly";b.onclick=()=>{close.click();flyToPerson(k)};r.append(s,b);c.append(r)});
+    }else if(sec==="friends"){
+      h.textContent="Friends";
+      const inp=document.createElement("input");inp.placeholder="Add friend";
+      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Add";
+      b.onclick=()=>{if(!inp.value.trim())return;store.friends.unshift(inp.value.trim());save();openSec("friends")};
+      c.append(inp,b);
+      store.friends.forEach((f,i)=>{const r=document.createElement("div");r.className="row";const s=document.createElement("span");s.textContent=f;const rm=document.createElement("button");rm.type="button";rm.className="btn";rm.textContent="Remove";rm.onclick=()=>{store.friends.splice(i,1);save();openSec("friends")};r.append(s,rm);c.append(r)});
+    }else if(sec==="me"){
+      h.textContent="Me";
+      const nIn=document.createElement("input");nIn.placeholder="Name";nIn.value=store.me.name||"";
+      const bIn=document.createElement("textarea");bIn.rows=3;bIn.placeholder="Bio";bIn.value=store.me.bio||"";
+      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Save";
+      b.onclick=()=>{store.me.name=nIn.value.trim();store.me.bio=bIn.value.trim();save();close.click()};
+      c.append(nIn,bIn,b);
+    }else if(sec==="post"){
+      h.textContent="New Post";
+      const sel=document.createElement("select");
+      Object.keys(data).filter(k=>k!=="🎲 Random").forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;if(k===vault)o.selected=true;sel.append(o)});
+      const tIn=document.createElement("textarea");tIn.rows=3;tIn.maxLength=140;tIn.placeholder="Drop a post";
+      const fIn=document.createElement("input");fIn.type="file";fIn.accept="image/*";
+      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Drop";
+      b.onclick=()=>{
+        const tv=sel.value,tx=tIn.value.trim(),file=fIn.files&&fIn.files[0];
+        if(file){const img=new Image();img.onload=()=>{const k=Math.min(1,700/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=img.width*k;cv.height=img.height*k;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);const u=cv.toDataURL("image/jpeg",.8);(store.mine[tv]=store.mine[tv]||[]).unshift(u);save();URL.revokeObjectURL(img.src);close.click();openVault(tv);floatPosts(u)};img.src=URL.createObjectURL(file);return}
+        if(!tx)return;(store.mine[tv]=store.mine[tv]||[]).unshift(tx);save();close.click();openVault(tv);floatPosts(tx);
+      };
+      c.append(sel,tIn,fIn,b);
+    }else{
+      h.textContent="Settings";
+      const shBtn=document.createElement("button");shBtn.type="button";shBtn.className="btn";shBtn.textContent="Share app";shBtn.onclick=()=>{if(navigator.share)navigator.share({title:"Air Social",url:location.href}).catch(()=>{})};
+      const rsBtn=document.createElement("button");rsBtn.type="button";rsBtn.className="btn";rsBtn.textContent="Reset data";rsBtn.onclick=()=>{try{localStorage.removeItem("vaults")}catch(_){}location.reload()};
+      c.append(shBtn,rsBtn);
     }
-    store.dotsFolded = !store.dotsFolded;
-    save();
-    applyDotsFolded();
-  };
-
-  $("fold-btn").onclick = () => {
-    store.dotsFolded = !store.dotsFolded;
-    save();
-    applyDotsFolded();
-  };
-
-  window.addEventListener("resize", applyMePosition);
-
-  /* Section drawer ("sheet") */
-  let activeSec = null;
-  const sheet = $("sheet");
-
-  function setActiveDot(sec) {
-    document.querySelectorAll(".sec-dot").forEach((el) => {
-      el.classList.toggle("active", el.dataset.sec === sec);
-    });
+    sh.replaceChildren(close,c);
   }
-
-  function closeSheet() {
-    activeSec = null;
-    sheet.hidden = true;
-    setActiveDot(null);
-  }
-
-  function openSection(sec) {
-    if (activeSec === sec && !sheet.hidden) {
-      closeSheet();
-      return;
-    }
-    activeSec = sec;
-    setActiveDot(sec);
-    sheet.hidden = false;
-
-    const topBtn = document.createElement("button");
-    topBtn.type = "button";
-    topBtn.className = "pill-btn";
-    topBtn.textContent = "✕ Close";
-    topBtn.onclick = closeSheet;
-
-    const card = document.createElement("div");
-    card.className = "sheet-card";
-
-    const heading = document.createElement("h2");
-    heading.style.margin = "0";
-    card.append(heading);
-
-    if (sec === "msg") {
-      heading.textContent = "Messages";
-      store.messages.forEach((m) => {
-        const row = document.createElement("div");
-        row.className = "sheet-row";
-        row.textContent = `${m.from}: ${m.text}`;
-        card.append(row);
-      });
-      const inp = document.createElement("input");
-      inp.placeholder = "Write a message";
-      const send = document.createElement("button");
-      send.type = "button";
-      send.className = "pill-btn";
-      send.textContent = "Send";
-      send.onclick = () => {
-        const txt = inp.value.trim();
-        if (!txt) return;
-        store.messages.push({ from: store.me.name || "Me", text: txt });
-        save();
-        openSection("msg");
-      };
-      card.append(inp, send);
-    } else if (sec === "notification") {
-      heading.textContent = "Notifications";
-      store.notifications.forEach((nItem) => {
-        const row = document.createElement("div");
-        row.className = "sheet-row";
-        row.innerHTML = `<span>${nItem.text}</span><small style="opacity:.7">${nItem.time}</small>`;
-        card.append(row);
-      });
-    } else if (sec === "people") {
-      heading.textContent = "People";
-      Object.keys(people).forEach((nameKey) => {
-        const row = document.createElement("div");
-        row.className = "sheet-row";
-        const label = document.createElement("span");
-        label.textContent = nameKey[0].toUpperCase() + nameKey.slice(1);
-        const go = document.createElement("button");
-        go.type = "button";
-        go.className = "pill-btn";
-        go.textContent = "Fly";
-        go.onclick = () => {
-          closeSheet();
-          who = people[nameKey];
-          n = 0;
-          arrive();
-        };
-        row.append(label, go);
-        card.append(row);
-      });
-    } else if (sec === "friends") {
-      heading.textContent = "Friends";
-      const inp = document.createElement("input");
-      inp.placeholder = "Add a friend";
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "pill-btn";
-      add.textContent = "Add";
-      add.onclick = () => {
-        const val = inp.value.trim();
-        if (!val) return;
-        store.friends.unshift(val);
-        save();
-        openSection("friends");
-      };
-      card.append(inp, add);
-      store.friends.forEach((f, idx) => {
-        const row = document.createElement("div");
-        row.className = "sheet-row";
-        const s = document.createElement("span");
-        s.textContent = f;
-        const rm = document.createElement("button");
-        rm.type = "button";
-        rm.className = "pill-btn";
-        rm.textContent = "Remove";
-        rm.onclick = () => {
-          store.friends.splice(idx, 1);
-          save();
-          openSection("friends");
-        };
-        row.append(s, rm);
-        card.append(row);
-      });
-    } else if (sec === "me") {
-      heading.textContent = "Me";
-      const nameIn = document.createElement("input");
-      nameIn.placeholder = "Your name";
-      nameIn.value = store.me.name || "";
-      const bioIn = document.createElement("textarea");
-      bioIn.rows = 3;
-      bioIn.placeholder = "Bio";
-      bioIn.value = store.me.bio || "";
-      const saveBtn = document.createElement("button");
-      saveBtn.type = "button";
-      saveBtn.className = "pill-btn";
-      saveBtn.textContent = "Save";
-      saveBtn.onclick = () => {
-        store.me.name = nameIn.value.trim();
-        store.me.bio = bioIn.value.trim();
-        save();
-        closeSheet();
-      };
-      card.append(nameIn, bioIn, saveBtn);
-    } else if (sec === "post") {
-      heading.textContent = "New Post";
-      const sel = document.createElement("select");
-      Object.keys(data).filter((k) => k !== "🎲 Random").forEach((k) => {
-        const opt = document.createElement("option");
-        opt.value = k;
-        opt.textContent = k;
-        if (k === vault) opt.selected = true;
-        sel.append(opt);
-      });
-      const txt = document.createElement("textarea");
-      txt.rows = 3;
-      txt.maxLength = 140;
-      txt.placeholder = "Drop a post into a vault";
-      const fileIn = document.createElement("input");
-      fileIn.type = "file";
-      fileIn.accept = "image/*";
-      const dropBtn = document.createElement("button");
-      dropBtn.type = "button";
-      dropBtn.className = "pill-btn";
-      dropBtn.textContent = "Drop post";
-      dropBtn.onclick = () => {
-        const targetVault = sel.value;
-        const textVal = txt.value.trim();
-        const file = fileIn.files && fileIn.files[0];
-        if (file) {
-          const img = new Image();
-          img.onload = () => {
-            const k = Math.min(1, 700 / Math.max(img.width, img.height));
-            const c = document.createElement("canvas");
-            c.width = img.width * k;
-            c.height = img.height * k;
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            const url = c.toDataURL("image/jpeg", .8);
-            (store.mine[targetVault] = store.mine[targetVault] || []).unshift(url);
-            save();
-            URL.revokeObjectURL(img.src);
-            closeSheet();
-            openVault(targetVault);
-            floatPosts(url);
-          };
-          img.src = URL.createObjectURL(file);
-          return;
-        }
-        if (!textVal) return;
-        (store.mine[targetVault] = store.mine[targetVault] || []).unshift(textVal);
-        save();
-        closeSheet();
-        openVault(targetVault);
-        floatPosts(textVal);
-      };
-      card.append(sel, txt, fileIn, dropBtn);
-    } else if (sec === "settings") {
-      heading.textContent = "Settings";
-      const shareBtn = document.createElement("button");
-      shareBtn.type = "button";
-      shareBtn.className = "pill-btn";
-      shareBtn.textContent = "Share app";
-      shareBtn.onclick = () => {
-        if (navigator.share) navigator.share({ title: "Air Social", url: location.href }).catch(() => {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(location.href).catch(() => {});
-      };
-      const resetBtn = document.createElement("button");
-      resetBtn.type = "button";
-      resetBtn.className = "pill-btn";
-      resetBtn.textContent = "Reset local data";
-      resetBtn.onclick = () => {
-        try { localStorage.removeItem("vaults"); } catch (_) {}
-        location.reload();
-      };
-      card.append(shareBtn, resetBtn);
-    }
-
-    sheet.replaceChildren(topBtn, card);
-  }
-
-  document.querySelectorAll("[data-sec]").forEach((btn) => {
-    btn.onclick = () => openSection(btn.dataset.sec);
-  });
-
-  $("dot-toggle").onclick = () => {
-    $("dock").classList.toggle("away");
-  };
-
-  renderVaultBar();
+  document.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>openSec(b.dataset.sec));
+  $("dot-toggle").onclick=()=>$("dock").classList.toggle("away");
 })();
 </script>
 </body>
