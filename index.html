@@ -1,214 +1,708 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
-<title>Air Social Vaults</title>
-<meta name="claude:search" content="Air Social Vaults is a prototype social app: pick a vault such as wildlife, science or random, watch small posts float past, and tap one to catch and open it. You can like posts and add your own.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Air Social — Spatial Worlds</title>
 <style>
-:root{--bg:#f4f1fb;--fg:#17132a;--card:#fff;--ac:#5b3fd1;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0b18;--fg:#eeeaff;--card:#1e1933;--ac:#b4a2ff;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0d0b18;--fg:#eeeaff;--card:#1e1933;--ac:#b4a2ff;color-scheme:dark}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display:flex;flex-direction:column;gap:10px;padding:12px;box-sizing:border-box}
+:root{
+  --bg:#06080c;
+  --panel:#0e131d;
+  --fg:#eef4ff;
+  --muted:#8d9bb3;
+  --line:#1d2638;
+  --ice:#8fd3ff;
+  --silver:#cfd8e6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
-header,form{display:flex;gap:8px;align-items:center}
-h1{font-size:20px;margin:0}
-button,input{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:14px;padding:12px}
-#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:auto}
-#grid button{padding:24px 8px}
-#river{flex:1;position:relative;overflow:hidden;min-height:0}
-.post{position:absolute;left:50%;top:50%;width:150px;height:180px;padding:6px;font-size:14px;overflow:hidden;box-shadow:0 4px 14px #0003;user-select:none;-webkit-user-select:none}
-#river{touch-action:none}
-#open{z-index:200;position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:20px}
-#card{background:var(--card);border-radius:22px;padding:24px;width:100%;max-width:420px;box-sizing:border-box;text-align:center;font-size:22px;overflow-wrap:anywhere}
-input{flex:1;min-width:0}
-.pic{display:grid;place-items:center;height:110px;border-radius:10px;font-size:44px;margin-bottom:6px}
-.post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none}
-#full img{max-width:100%;max-height:55vh;border-radius:14px}
-#full .pic{height:220px;font-size:90px}
-label{background:var(--card);border-radius:14px;padding:12px}
-form button{background:var(--ac);color:var(--bg)}
-#card{animation:dive .35s ease-out}
-@keyframes dive{from{transform:scale(.15);opacity:0}}
-#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:.45;pointer-events:none}
-#bg div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px;padding:30px;animation:pass 8s linear both}
-@keyframes pass{from{transform:translateY(100%)}to{transform:translateY(-100%)}}
-#grid button{animation:bob 3s ease-in-out infinite alternate;background:color-mix(in srgb,var(--card) 80%,transparent)}
-#grid button:nth-child(even){animation-delay:-1.5s}
-@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
-@media (prefers-reduced-motion:reduce){#bg{display:none}#grid button{animation:none}}
-#splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5b3fd1;color:#fff;animation:gone .5s 2s forwards}
-#splash svg{width:120px;height:120px}
-#splash b{font-size:32px;margin-top:16px}
-@keyframes gone{to{opacity:0;visibility:hidden}}
-#grid{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
-#grid button{position:absolute;left:0;top:0;width:84px;height:84px;border-radius:50%;padding:4px;font-size:13px;animation:none;touch-action:manipulation}
+
+/* Top Anchor Bar */
+#topbar{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:120;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:linear-gradient(to bottom,rgba(6,8,12,.92),rgba(6,8,12,.35) 75%,transparent);
+  pointer-events:none;
+}
+#topbar > *{pointer-events:auto}
+
+#me-anchor{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 12px 6px 8px;
+  border-radius:999px;
+  background:#050608;
+  border:1px solid rgba(143,211,255,.35);
+  box-shadow:0 8px 24px rgba(0,0,0,.6);
+  cursor:pointer;
+}
+#me-dot{
+  width:14px;height:14px;border-radius:50%;
+  background:#020304;
+  border:2px solid var(--ice);
+  box-shadow:0 0 10px rgba(143,211,255,.55);
+  flex:none;
+}
+#me-label{font-weight:600;letter-spacing:.02em;font-size:13px;color:var(--silver)}
+
+#world-strip{
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+  max-width:62vw;
+}
+#world-strip::-webkit-scrollbar{display:none}
+.world-pill{
+  border:1px solid var(--line);
+  background:rgba(14,19,29,.82);
+  backdrop-filter:blur(8px);
+  border-radius:999px;
+  padding:5px 11px;
+  font-size:12px;
+  color:var(--muted);
+  white-space:nowrap;
+  cursor:pointer;
+}
+.world-pill.active{color:var(--bg);background:var(--ice);border-color:var(--ice);font-weight:600}
+
+/* Calm Non-Bouncing Section Dots */
+#dot-field{
+  position:fixed;
+  inset:0;
+  z-index:90;
+  pointer-events:none;
+}
+.nav-dot{
+  position:fixed;
+  z-index:95;
+  pointer-events:auto;
+  touch-action:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px 6px 7px;
+  border-radius:999px;
+  background:rgba(11,15,24,.88);
+  border:1px solid rgba(207,216,230,.24);
+  box-shadow:0 6px 18px rgba(0,0,0,.45);
+  font-size:12px;
+  color:var(--silver);
+  cursor:grab;
+  transition:opacity .22s ease,transform .22s ease,border-color .2s ease,background .2s ease;
+}
+.nav-dot:active{cursor:grabbing}
+.nav-dot .pip{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--ice);
+  flex:none;
+}
+.nav-dot.active{
+  border-color:var(--ice);
+  background:rgba(20,30,46,.96);
+  color:#fff;
+}
+.nav-dot.folded{
+  opacity:0;
+  pointer-events:none;
+  transform:translate(var(--fold-x,0px),var(--fold-y,0px)) scale(.25);
+}
+.nav-dot.dismissed{
+  opacity:0;
+  pointer-events:none;
+}
+
+#restore-toast{
+  position:fixed;
+  right:14px;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  z-index:110;
+  border:1px solid rgba(143,211,255,.3);
+  background:rgba(10,14,22,.88);
+  color:var(--ice);
+  border-radius:999px;
+  padding:7px 12px;
+  font-size:12px;
+  cursor:pointer;
+}
+
+/* Interactive Live Background Post Canvas */
+#canvas{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  overflow:hidden;
+  touch-action:none;
+  background:
+    radial-gradient(circle at 22% 25%,rgba(143,211,255,.09),transparent 42%),
+    radial-gradient(circle at 78% 72%,rgba(120,150,210,.08),transparent 45%),
+    var(--bg);
+}
+.bg-post{
+  position:absolute;
+  width:196px;
+  border-radius:16px;
+  padding:12px;
+  background:rgba(14,19,29,.84);
+  border:1px solid rgba(207,216,230,.16);
+  box-shadow:0 12px 30px rgba(0,0,0,.45);
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.bg-post:hover,.bg-post:focus-visible{
+  border-color:var(--ice);
+  box-shadow:0 14px 34px rgba(143,211,255,.16);
+  outline:none;
+}
+.bg-post .tag{
+  display:inline-block;
+  font-size:11px;
+  color:var(--ice);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.bg-post .title{font-weight:600;font-size:14px;color:#fff;margin:0 0 4px}
+.bg-post .snippet{font-size:12px;color:var(--muted);margin:0}
+.bg-post .enter{margin-top:8px;display:block;font-size:11px;color:var(--silver)}
+
+/* Active Section / World Stage */
+#stage{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:rgba(6,8,12,.92);
+  backdrop-filter:blur(12px);
+  padding:calc(68px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));
+  overflow-y:auto;
+}
+.stage-inner{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stage-head h2{margin:0;font-size:19px}
+.ghost-btn{
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:12px;
+  padding:8px 12px;
+  font-size:13px;
+  cursor:pointer;
+}
+.accent-btn{
+  border:0;
+  background:var(--ice);
+  color:var(--bg);
+  font-weight:600;
+  border-radius:12px;
+  padding:9px 14px;
+  font-size:13px;
+  cursor:pointer;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.card input,.card textarea,.card select{
+  width:100%;
+  background:#070a0f;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:10px 12px;
+}
+.list-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:#090d14;
+  border:1px solid var(--line);
+}
+.muted{color:var(--muted);font-size:13px;margin:0}
 </style>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#fff"/><g fill="none" stroke="#5b3fd1" stroke-width="7" stroke-linecap="round"><path d="M22 38q14-12 28 0t28 0"/><path d="M22 56q14-12 28 0t28 0"/></g><circle cx="50" cy="76" r="7" fill="#5b3fd1"/></svg><b>Air Social</b><span>Easy social</span></div>
-<div id="bg" aria-hidden="true"></div>
-<header><button id="back" hidden>← Vaults</button><h1 id="title">Air Social</h1></header>
-<form id="find"><input id="who" placeholder="Fly to a person: Meera, Kabir, Zoya" aria-label="Find a person"><button>Fly</button></form>
-<div id="grid"></div>
-<div id="river" hidden></div>
-<form id="form" hidden><label>📷<input id="photo" type="file" accept="image/*" hidden></label><input id="text" maxlength="140" placeholder="Drop a post in this vault" aria-label="Your post"><button>Drop</button></form>
-<div id="open" hidden><div id="card" role="dialog" aria-modal="true"><p id="full"></p><button id="like"></button> <button id="older" hidden>Further back</button> <button id="close">Let it float</button></div></div>
+</head>
+<body>
+
+<header id="topbar">
+  <button id="me-anchor" type="button" aria-expanded="true" aria-controls="dot-field">
+    <span id="me-dot" aria-hidden="true"></span>
+    <span id="me-label">Me</span>
+  </button>
+  <div id="world-strip" role="navigation" aria-label="Worlds"></div>
+</header>
+
+<div id="dot-field" aria-label="Section controls"></div>
+<button id="restore-toast" type="button" hidden>Restore hidden dots</button>
+
+<main id="canvas" aria-label="Interactive post space"></main>
+
+<section id="stage" hidden aria-live="polite">
+  <div class="stage-inner" id="stage-body"></div>
+</section>
+
 <script>
-const data={"🎬 Entertainment":["A scene with no dialogue","Street play at the corner","One-minute short film"],
-"👗 Fashion":["Pheran, styled new","Thrift find of the week","Colour of the day"],
-"🤝 Social":["Who made your day?","Ask your neighbour","A small kindness"],
-"🧗 Adventure":["Trek before sunrise","A road with no plan","First snow walk"],
-"🐅 Wildlife":["Tiger at the water","Birds on the lake","A very bold monkey"],
-"🚀 Space":["Junk circling overhead","Night sky diary","Draw your own rocket"],
-"🤖 AI":["The king is dumb today","Show your AI short","One honest prompt"],
-"💡 Latest tech":["Gadget that surprised you","Built on a phone","Gestures without touch"],
-"📈 Economics":["The price of chai","Barter story","A small shop’s trick"],
-"🔬 Science":["Why is the night dark?","Kitchen experiment","Ask a silly question"]};
-data["🎲 Random"]=[];
-const $=id=>document.getElementById(id);
-let store={mine:{},liked:{}},vault,current;
-try{Object.assign(store,JSON.parse(localStorage.getItem("vaults")||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem("vaults",JSON.stringify(store))}catch(e){}};
-const posts=v=>[...(store.mine[v]||[]),...data[v]];
-function float(first){
- let all=vault==="🎲 Random"?Object.keys(data).flatMap(posts):posts(vault);
- all=all.sort(()=>Math.random()-.5).slice(0,6);
- if(first)all=[first,...all.filter(t=>t!==first).slice(0,5)];
- $("river").replaceChildren(...all.map((t,i)=>{const b=document.createElement("button");b.className="post";paint(b,t);b.ox=[-.7,.7,0,-.5,.5,0][i%6];b.oy=[-.6,-.3,.1,.5,.7,-.8][i%6];b.z=i/6;b.onclick=()=>{current=b.t||t;paint($("full"),current);$("older").hidden=true;P=false;heart();$("open").hidden=false;$("close").focus()};return b}));
+const WORLDS = {
+  "Trek": [
+    { title: "Before Dawn Ridges", body: "Cold air, headlamp beams, and quiet pine trails above the valley.", world: "Trek" },
+    { title: "High Pass Cairn", body: "Stacked stones marking the windward turn before the descent.", world: "Trek" },
+    { title: "First Frost on Stones", body: "Crunching ice along the ridge path at six in the morning.", world: "Trek" }
+  ],
+  "Science": [
+    { title: "Light Through Prism Glass", body: "Splitting clean daylight into measured spectral bands on the desk.", world: "Science" },
+    { title: "Low-Pressure Cloud", body: "Watching condensation form inside a chilled vessel in seconds.", world: "Science" },
+    { title: "Pendulum Phase Shift", body: "Coupled weights trading momentum across a shared rail.", world: "Science" }
+  ],
+  "Space": [
+    { title: "Orbital Dawn Line", body: "Sharp terminator shadow sweeping across high-altitude cloud decks.", world: "Space" },
+    { title: "Deep Sky Telemetry", body: "Tracking quiet signal noise from outer orbit coordinates.", world: "Space" },
+    { title: "Lunar Rim Contrast", body: "Silver ridge highlights against deep vacuum black.", world: "Space" }
+  ]
+};
+
+const SECTIONS = [
+  { id: "profile", label: "Profile" },
+  { id: "friends", label: "Friends" },
+  { id: "account", label: "Account" },
+  { id: "feed", label: "New Feed" },
+  { id: "fav", label: "Fav" },
+  { id: "notify", label: "Notification" },
+  { id: "msg", label: "Msg" }
+];
+
+const state = {
+  world: "Trek",
+  activeSection: null,
+  activePost: null,
+  expanded: true,
+  panX: 0,
+  panY: 0,
+  profile: { name: "Alak", handle: "@alak.air", bio: "Exploring spatial worlds & visual stories." },
+  friends: ["Meera", "Kabir", "Zoya"],
+  favs: ["Before Dawn Ridges", "Orbital Dawn Line"],
+  customPosts: [],
+  messages: [
+    { from: "Meera", text: "Did you see the ridge trail notes?" },
+    { from: "Kabir", text: "New Space node coordinates look sharp." }
+  ],
+  notifications: [
+    { text: "Zoya saved a post from Trek", time: "4m ago" },
+    { text: "New Science node live in background", time: "19m ago" }
+  ]
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem("air_spatial_v1") || "null");
+  if (saved) Object.assign(state, saved);
+} catch (_) {}
+
+function persist() {
+  try { localStorage.setItem("air_spatial_v1", JSON.stringify(state)); } catch (_) {}
 }
-function paint(el,t){
- if(t.startsWith("data:image/")){const m=new Image();m.src=t;m.alt="Photo post";el.replaceChildren(m);return}
- const p=document.createElement("span");p.className="pic";
- const h=[...t].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
- p.style.background=`linear-gradient(135deg,hsl(${h} 70% 70%),hsl(${h+70} 70% 45%))`;
- p.textContent=(vault||"✨").split(" ")[0];
- el.replaceChildren(p,t);
+
+const $ = (id) => document.getElementById(id);
+
+/* World Selector Pills */
+function renderWorlds() {
+  const strip = $("world-strip");
+  strip.replaceChildren(...Object.keys(WORLDS).map((w) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "world-pill" + (state.world === w ? " active" : "");
+    btn.textContent = w;
+    btn.onclick = () => {
+      state.world = w;
+      persist();
+      renderWorlds();
+      renderCanvasPosts();
+      if (state.activeSection === "feed") renderSection("feed");
+    };
+    return btn;
+  }));
 }
-$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const m=new Image();m.onload=()=>{const k=Math.min(1,700/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*k;c.height=m.height*k;c.getContext("2d").drawImage(m,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.8);(store.mine[vault]=store.mine[vault]||[]).unshift(u);save();float(u);URL.revokeObjectURL(m.src)};m.src=URL.createObjectURL(f);e.target.value=""};
-const heart=()=>$("like").textContent=store.liked[current]?"❤️ Kept":"🤍 Keep";
-function view(v){
- vault=v;$("grid").hidden=!!v;$("river").hidden=$("back").hidden=$("form").hidden=!v;
- $("title").textContent=v||"Air Social";if(v)float();
+
+/* Section Dots: Calm, Pushable Off-Screen, and Collapsible Into Top "Me" Dot */
+const dotPositions = {};
+const dismissedDots = new Set();
+
+function layoutDots() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const cols = Math.max(2, Math.floor((w - 28) / 108));
+  SECTIONS.forEach((sec, idx) => {
+    if (!dotPositions[sec.id]) {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      dotPositions[sec.id] = {
+        x: Math.min(w - 115, 16 + col * 106),
+        y: Math.min(h - 70, h - 135 - row * 44)
+      };
+    }
+  });
 }
-const river=$("river"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let last=null,dx=0,dy=0,moved=0;
-river.onpointerdown=e=>{last=[e.clientX,e.clientY];dx=dy=0;moved=0};
-addEventListener("pointermove",e=>{if(!last)return;dx=e.clientX-last[0];dy=last[1]-e.clientY;moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY]});
-addEventListener("pointerup",()=>last=null);
-addEventListener("pointercancel",()=>last=null);
-river.addEventListener("click",e=>{if(moved>10&&e.detail){e.stopPropagation();e.preventDefault()}},true);
-(function tick(){
- if($("open").hidden&&!river.hidden){const w=river.clientWidth,h=river.clientHeight;
-  for(const b of river.children){
-   b.z=(b.z+(last||calm?0:.0012))%1;
-   b.ox+=dx/200;b.oy-=dy/200;
-   if(Math.abs(b.ox)>1||Math.abs(b.oy)>1){if(Math.abs(b.ox)>1)b.ox-=2*Math.sign(b.ox);if(Math.abs(b.oy)>1)b.oy-=2*Math.sign(b.oy);refill(b)}
-   const k=.3+b.z*.9;
-   b.style.transform=`translate(-50%,-50%) translate(${b.ox*w*.45*k}px,${b.oy*h*.35*k}px) scale(${k})`;
-   b.style.opacity=Math.min(1,b.z*4,(1-b.z)*6);
-   b.style.zIndex=Math.round(b.z*100);
+
+function renderDots() {
+  layoutDots();
+  const field = $("dot-field");
+  const anchorRect = $("me-anchor").getBoundingClientRect();
+  const ax = anchorRect.left + anchorRect.width / 2;
+  const ay = anchorRect.top + anchorRect.height / 2;
+
+  field.replaceChildren(...SECTIONS.map((sec) => {
+    const pos = dotPositions[sec.id];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-dot"
+      + (state.activeSection === sec.id ? " active" : "")
+      + (!state.expanded ? " folded" : "")
+      + (dismissedDots.has(sec.id) ? " dismissed" : "");
+    btn.style.left = `${pos.x}px`;
+    btn.style.top = `${pos.y}px`;
+    btn.style.setProperty("--fold-x", `${ax - pos.x}px`);
+    btn.style.setProperty("--fold-y", `${ay - pos.y}px`);
+
+    const pip = document.createElement("span");
+    pip.className = "pip";
+    pip.setAttribute("aria-hidden", "true");
+
+    const txt = document.createElement("span");
+    txt.textContent = sec.label;
+
+    btn.append(pip, txt);
+
+    let dragStart = null;
+    let moved = false;
+
+    btn.onpointerdown = (e) => {
+      e.stopPropagation();
+      dragStart = { x: e.clientX, y: e.clientY, ox: pos.x, oy: pos.y };
+      moved = false;
+      btn.setPointerCapture(e.pointerId);
+    };
+
+    btn.onpointermove = (e) => {
+      if (!dragStart) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 6) moved = true;
+      if (!moved) return;
+      pos.x = dragStart.ox + dx;
+      pos.y = dragStart.oy + dy;
+      btn.style.left = `${pos.x}px`;
+      btn.style.top = `${pos.y}px`;
+    };
+
+    btn.onpointerup = (e) => {
+      if (!dragStart) return;
+      dragStart = null;
+      const rect = btn.getBoundingClientRect();
+      const outOfBounds =
+        rect.right < 8 ||
+        rect.left > window.innerWidth - 8 ||
+        rect.bottom < 8 ||
+        rect.top > window.innerHeight - 8;
+
+      if (moved && outOfBounds) {
+        dismissedDots.add(sec.id);
+        renderDots();
+        updateRestoreToast();
+        return;
+      }
+
+      if (!moved) {
+        toggleSection(sec.id);
+      }
+    };
+
+    return btn;
+  }));
+
+  $("me-anchor").setAttribute("aria-expanded", String(state.expanded));
+  updateRestoreToast();
+}
+
+function updateRestoreToast() {
+  $("restore-toast").hidden = dismissedDots.size === 0;
+}
+
+$("restore-toast").onclick = (e) => {
+  e.stopPropagation();
+  dismissedDots.clear();
+  state.expanded = true;
+  renderDots();
+};
+
+$("me-anchor").onclick = (e) => {
+  e.stopPropagation();
+  if (!state.expanded || dismissedDots.size > 0) {
+    dismissedDots.clear();
+    state.expanded = true;
+    renderDots();
+    return;
   }
-  dx=last?0:dx*.93;dy=last?0:dy*.93;
- }
- requestAnimationFrame(tick);
-})();
-function refill(b){const all=vault==="🎲 Random"?Object.keys(data).flatMap(posts):posts(vault);b.t=all[Math.random()*all.length|0];paint(b,b.t)}
-const people={meera:[["3 hours ago","Meera: first snow on my window"],["5 days ago","Meera: tried a new kahwa"],["2 years ago","Meera: my first sketch"]],kabir:[["1 day ago","Kabir: street play tonight"],["3 months ago","Kabir: rehearsal chaos"]],zoya:[["20 minutes ago","Zoya: a monkey took my lunch"],["1 year ago","Zoya: trek photos"]]};
-let who,n=0,P=false,sx=null;
-const open=$("open");
-open.style.touchAction="none";open.style.userSelect="none";
-open.ondragstart=e=>e.preventDefault();
-open.onpointerdown=e=>sx=[e.clientX,e.clientY];
-open.onpointercancel=()=>sx=null;
-open.onpointerup=e=>{if(!sx)return;const d=Math.hypot(e.clientX-sx[0],e.clientY-sx[1]);sx=null;if(d<50)return;
- if(P){n=(n+1)%who.length;arrive();return}
- const all=(vault==="🎲 Random"?Object.keys(data).flatMap(posts):posts(vault)).filter(t=>t!==current);
- if(!all.length)return;current=all[Math.random()*all.length|0];paint($("full"),current);heart();
- const c=$("card");c.style.animation="none";c.offsetWidth;c.style.animation=""};
-function arrive(){P=true;const[age,text]=who[n];current=text;paint($("full"),text);$("full").append(document.createElement("br"),age);$("full").style.opacity=1-n*.2;heart();$("older").hidden=n>=who.length-1;$("open").hidden=false;const c=$("card");c.style.animation="none";c.offsetWidth;c.style.animation=""}
-$("find").onsubmit=e=>{e.preventDefault();const p=people[$("who").value.trim().toLowerCase()];if(!p){$("who").value="";$("who").placeholder="Not found. Try Meera";return}who=p;n=0;arrive()};
-$("older").onclick=()=>{n++;arrive()};
-function backdrop(){
- if($("grid").hidden){$("bg").replaceChildren();return}
- const all=Object.keys(data).flatMap(posts),t=all[Math.random()*all.length|0],d=document.createElement("div"),h=Math.random()*360|0;
- if(t.startsWith("data:image/")){const m=new Image();m.src=t;m.style.cssText="width:100%;height:100%;object-fit:cover";d.style.padding=0;d.append(m)}
- else{d.textContent=t;d.style.background=`linear-gradient(160deg,hsl(${h} 60% 55%),hsl(${h+80} 60% 30%))`;d.style.color="#fff"}
- $("bg").append(d);setTimeout(()=>d.remove(),8000);
-}
-backdrop();setInterval(()=>{if(!document.hidden)backdrop()},4000);
-$("grid").append(...Object.keys(data).map(v=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>view(v);return b}));
-$("back").onclick=()=>view();
-$("close").onclick=()=>{$("open").hidden=true;$("full").style.opacity=1};
-$("like").onclick=()=>{store.liked[current]=!store.liked[current];save();heart()};
-$("form").onsubmit=e=>{e.preventDefault();const t=$("text").value.trim();if(!t)return;(store.mine[vault]=store.mine[vault]||[]).unshift(t);$("text").value="";save();float(t)};
-const balls=[...$("grid").children].map((el,i)=>({el,i,x:null,y:0,vx:(Math.random()<.5?-1:1)*(.3+Math.random()*.4),vy:(Math.random()<.5?-1:1)*(.3+Math.random()*.4)}));
-(function bounce(){
- const g=$("grid"),W=g.clientWidth-84,H=g.clientHeight-84,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
- if(!g.hidden&&W>0&&H>0){
-  const cols=Math.max(1,Math.floor(g.clientWidth/90)),rows=Math.ceil(balls.length/cols);
-  for(const b of balls){
-   if(b.x===null){b.x=(b.i%cols)*W/Math.max(1,cols-1);b.y=Math.floor(b.i/cols)*H/Math.max(1,rows-1)}
-   if(!still){b.x+=b.vx;b.y+=b.vy}
-   if(b.x<0||b.x>W){b.vx=b.x<0?Math.abs(b.vx):-Math.abs(b.vx);b.x=Math.max(0,Math.min(W,b.x))}
-   if(b.y<0||b.y>H){b.vy=b.y<0?Math.abs(b.vy):-Math.abs(b.vy);b.y=Math.max(0,Math.min(H,b.y))}
+  toggleSection("profile");
+};
+
+/* Tapping Empty Background Folds Dots Into Top "Me" Anchor */
+$("canvas").addEventListener("click", (e) => {
+  if (e.target.closest(".bg-post")) return;
+  if (state.expanded) {
+    state.expanded = false;
+    renderDots();
   }
-  if(!still)for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
-   const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
-   if(d>=84)continue;
-   const nx=dx/d,ny=dy/d,push=(84-d)/2,v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-   a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
-   if(v>0){a.vx-=v*nx;a.vy-=v*ny;b.vx+=v*nx;b.vy+=v*ny}
-  }
-  for(const b of balls)b.el.style.transform=`translate(${b.x}px,${b.y}px)`;
- }
- requestAnimationFrame(bounce);
-})();
-</script>
-<style>
-body{padding-bottom:68px}
-#dock{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:150;display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(10px);box-shadow:0 6px 18px #0003}
-#dock button{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;font-size:16px;line-height:1;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);background:var(--card);transition:transform .2s ease}
-#dock button:active{transform:scale(.92)}
-#dock #dot{width:34px;height:34px;min-width:34px;font-size:12px;border-color:var(--ac);background:var(--ac);color:var(--bg)}
-#dock.away{padding:4px;gap:0;background:transparent;backdrop-filter:none;box-shadow:none}
-#dock.away button:not(#dot){display:none}
-#sheet button{border-radius:30px;min-width:48px;height:48px;border:1px solid var(--ac)}
-#sheet{position:fixed;inset:0;z-index:160;background:var(--bg);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-#sheet select,#sheet textarea{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:14px;padding:12px}
-#sheet h2,#sheet p{margin:0;overflow-wrap:anywhere;flex:none}
-</style>
-<nav id="dock"><button data-p="post" aria-label="New post">➕</button><button data-p="people" aria-label="Contacts">👥</button><button data-p="me" aria-label="Profile">👤</button><button data-p="set" aria-label="Settings">⚙️</button><button id="dot" aria-label="Hide or show buttons">●</button></nav>
-<div id="sheet" hidden></div>
-<script>
-let me={name:"",bio:"",people:[]};
-try{Object.assign(me,JSON.parse(localStorage.getItem("airme")||"{}"))}catch(e){}
-const keep=()=>{try{localStorage.setItem("airme",JSON.stringify(me))}catch(e){}};
-const make=(tag,props)=>Object.assign(document.createElement(tag),props);
-const shut=()=>$("sheet").hidden=true;
-function panel(p){
- const out=[],add=(tag,props)=>{const el=make(tag,props);out.push(el);return el};
- add("button",{textContent:"✕ Close",onclick:shut});
- if(p==="post"){
-  add("h2",{textContent:"New post"});
-  const v=add("select",{ariaLabel:"Vault"});v.append(...Object.keys(data).map(k=>make("option",{textContent:k})));if(vault)v.value=vault;
-  const t=add("textarea",{rows:3,maxLength:140,placeholder:"Say something"});
-  add("button",{textContent:"Drop it",onclick:()=>{const x=t.value.trim();if(!x)return;(store.mine[v.value]=store.mine[v.value]||[]).unshift(x);save();shut();view(v.value);float(x)}});
- }else if(p==="people"){
-  add("h2",{textContent:"Contacts"});
-  const n=add("input",{placeholder:"Name",maxLength:40});
-  add("button",{textContent:"Add",onclick:()=>{if(!n.value.trim())return;me.people.unshift(n.value.trim());keep();panel(p)}});
-  me.people.forEach((x,i)=>add("button",{textContent:x+"  ✕",onclick:()=>{me.people.splice(i,1);keep();panel(p)}}));
- }else if(p==="me"){
-  add("h2",{textContent:"Profile"});
-  const n=add("input",{placeholder:"Your name",value:me.name,maxLength:40}),b=add("textarea",{rows:3,placeholder:"Bio",value:me.bio,maxLength:160});
-  add("button",{textContent:"Save",onclick:()=>{me.name=n.value.trim();me.bio=b.value.trim();keep();shut()}});
- }else{
-  add("h2",{textContent:"Settings"});
-  add("button",{textContent:"Share app",onclick:e=>{const u=location.href;if(navigator.share)navigator.share({title:"Air Social",url:u}).catch(()=>{});else e.target.textContent=u}});
-  add("p",{textContent:"Demo terms: your posts, profile and contacts stay on this device. Share only what you have the right to share."});
-  add("button",{textContent:"Reset app data",onclick:e=>{if(e.target.dataset.sure){try{localStorage.removeItem("airme");localStorage.removeItem("vaults")}catch(x){}location.reload()}else{e.target.dataset.sure=1;e.target.textContent="Tap again to erase"}}});
- }
- $("sheet").replaceChildren(...out);$("sheet").hidden=false;
+});
+
+/* Omnidirectional Panning Across Live Background Posts */
+let panOrigin = null;
+let didPan = false;
+const canvasEl = $("canvas");
+
+canvasEl.onpointerdown = (e) => {
+  if (e.target.closest(".bg-post")) return;
+  panOrigin = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+  didPan = false;
+};
+
+window.addEventListener("pointermove", (e) => {
+  if (!panOrigin) return;
+  const nx = e.clientX - panOrigin.x;
+  const ny = e.clientY - panOrigin.y;
+  if (Math.hypot(nx - state.panX, ny - state.panY) > 5) didPan = true;
+  state.panX = nx;
+  state.panY = ny;
+  applyPan();
+});
+
+window.addEventListener("pointerup", () => {
+  if (panOrigin && didPan) persist();
+  panOrigin = null;
+});
+
+function allPosts() {
+  const base = WORLDS[state.world] || [];
+  const custom = state.customPosts.filter((p) => p.world === state.world);
+  return [...custom, ...base, ...Object.values(WORLDS).flat().filter((p) => p.world !== state.world).slice(0, 3)];
 }
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>panel(b.dataset.p));
-$("dot").onclick=()=>$("dock").classList.toggle("away");
-</script>
+
+function renderCanvasPosts() {
+  const items = allPosts();
+  const offsets = [
+    [-210, -120], [20, -150], [235, -90],
+    [-180, 95],  [45, 70],   [245, 120],
+    [-340, -10], [360, -15], [-20, 215]
+  ];
+
+  canvasEl.replaceChildren(...items.map((post, idx) => {
+    const [bx, by] = offsets[idx % offsets.length];
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "bg-post";
+    card.dataset.bx = bx;
+    card.dataset.by = by;
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = post.world || state.world;
+
+    const h3 = document.createElement("p");
+    h3.className = "title";
+    h3.textContent = post.title;
+
+    const p = document.createElement("p");
+    p.className = "snippet";
+    p.textContent = post.body;
+
+    const enter = document.createElement("span");
+    enter.className = "enter";
+    enter.textContent = "Enter world →";
+
+    card.append(tag, h3, p, enter);
+    card.onclick = (e) => {
+      e.stopPropagation();
+      openPostWorld(post);
+    };
+    return card;
+  }));
+
+  applyPan();
+}
+
+function applyPan() {
+  const cx = window.innerWidth / 2 - 98 + state.panX;
+  const cy = window.innerHeight / 2 - 60 + state.panY;
+  canvasEl.querySelectorAll(".bg-post").forEach((el) => {
+    const x = cx + Number(el.dataset.bx);
+    const y = cy + Number(el.dataset.by);
+    el.style.transform = `translate3d(${x}px,${y}px,0)`;
+  });
+}
+
+function openPostWorld(post) {
+  state.world = post.world || state.world;
+  state.activeSection = "world";
+  state.activePost = post;
+  persist();
+  renderWorlds();
+  renderDots();
+  renderSection("world");
+}
+
+/* Active Section Pages Running Behind Dots */
+function toggleSection(secId) {
+  if (state.activeSection === secId) {
+    closeStage();
+    return;
+  }
+  state.activeSection = secId;
+  renderDots();
+  renderSection(secId);
+}
+
+function closeStage() {
+  state.activeSection = null;
+  $("stage").hidden = true;
+  renderDots();
+}
+
+function renderSection(secId) {
+  const body = $("stage-body");
+  body.replaceChildren();
+  $("stage").hidden = false;
+
+  const head = document.createElement("div");
+  head.className = "stage-head";
+  const heading = document.createElement("h2");
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "ghost-btn";
+  closeBtn.textContent = "Back to space";
+  closeBtn.onclick = closeStage;
+  head.append(heading, closeBtn);
+  body.append(head);
+
+  if (secId === "world" && state.activePost) {
+    heading.textContent = `${state.activePost.world} World`;
+    const c = document.createElement("div");
+    c.className = "card";
+    const t = document.createElement("h3");
+    t.style.margin = "0";
+    t.textContent = state.activePost.title;
+    const b = document.createElement("p");
+    b.className = "muted";
+    b.textContent = state.activePost.body;
+
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.className = "accent-btn";
+    const isFav = state.favs.includes(state.activePost.title);
+    favBtn.textContent = isFav ? "Saved in Fav" : "Add to Fav";
+    favBtn.onclick = () => {
+      if (isFav) {
+        state.favs = state.favs.filter((x) => x !== state.activePost.title);
+      } else {
+        state.favs.unshift(state.activePost.title);
+      }
+      persist();
+      renderSection("world");
+    };
+    c.append(t, b, favBtn);
+    body.append(c);
+    return;
+  }
+
+  if (secId === "profile") {
+    heading.textContent = "Profile";
+    const c = document.createElement("div");
+    c.className = "card";
+    const nameIn = document.createElement("input");
+    nameIn.value = state.profile.name;
+    nameIn.placeholder = "Display name";
+    const handleIn = document.createElement("input");
+    handleIn.value = state.profile.handle;
+    handleIn.placeholder = "@handle";
+    const bioIn = document.createElement("textarea");
+    bioIn.rows = 3;
+    bioIn.value = state.profile.bio;
+    bioIn.placeholder = "Bio";
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "accent-btn";
+    saveBtn.textContent = "Save Profile";
+    saveBtn.onclick = () => {
+      state.profile = { name: nameIn.value.trim() || "Me", handle: handleIn.value.trim(), bio: bioIn.value.trim() };
+      persist();
+      closeStage();
+    };
+    c.append(nameIn, handleIn, bioIn, saveBtn);
+    body.append(c);
+    return;
+  }
+
+  if (secId === "friends") {
+    heading.textContent = "Friends";
+    const c = document.createElement("div");
+    c.className = "card";
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "8px";
+    const inp = document.createElement("input");
+    inp.placeholder = "Add friend name";
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "accent-btn";
+    add.textContent = "Add";
+    add.onclick = () => {
+      const val = inp.value.trim();
+      if (!val) return;
+      state.friends.unshift(val);
+      persist();
+      renderSection("friends");
+    };
+    row.append(inp, add);
+    c.append(row);
+
+    state.friends.forEach((f, i) => {
+      const item = document.createElement("div");
+      item.className = "list-row";
+      const span = document.createElement("span");
+      span.textContent = f;
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "ghost-btn";
+      rm.textContent = "Remove";
+      rm.onclick = () => {
+        state.friends.splice(i, 1);
+        persist();
+        renderSection("friends");
+      };
+      item.append(span, rm);
+      c.append(item);
+    });
+    body.append(c);
+    return;
+  }
+
+  if (secId === "account") {
+    heading.textContent = "Account";
+    const c = document.createElement("div");
+    c.className = "card";
+    const p1 = document.createElement("p");
+    p1.className = "muted";
+    p1.textContent = `Signed in locally as ${state.profile.name} (${state.profile.handle || "no handle"}).`;
+    const shareBtn = document.createElement("button");
+    s
