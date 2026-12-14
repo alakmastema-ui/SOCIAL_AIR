@@ -29,7 +29,11 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #find input{position:relative;z-index:60;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(18,21,31,.94);touch-action:manipulation}
 #find button{border:0;border-radius:14px;padding:10px 14px;background:var(--ac);color:#11131d;font-weight:600;cursor:pointer;touch-action:manipulation}
 
-/* Directional floating stream — auto-moves AND scrolls with touch/wheel */
+/* Single movable/tappable Me pill */
+#me-pill{position:fixed;right:12px;top:calc(62px + env(safe-area-inset-top,0px));z-index:85;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(27,30,38,.92);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:grab;touch-action:none;font-size:12px;font-weight:600}
+#me-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+
+/* Omni-directional + fast-scroll vault stream */
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
 .post{position:absolute;left:0;top:0;width:min(76vw,250px);padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 12px 28px rgba(0,0,0,.5);font-size:13px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:8px;will-change:transform,opacity;touch-action:manipulation}
 .pic{display:grid;place-items:center;height:112px;border-radius:12px;font-size:36px;pointer-events:none}
@@ -118,6 +122,8 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     <button type="submit">Fly</button>
   </form>
 </div>
+
+<button id="me-pill" type="button" aria-label="Me profile"><span class="dot"></span><span>Me</span></button>
 
 <div id="river" hidden aria-label="Directional floating posts"></div>
 <div id="reel" hidden aria-label="Full screen single post"></div>
@@ -248,7 +254,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   const $=id=>document.getElementById(id);
   let store={
     mine:{},liked:{},comments:{},looks:{},
-    me:{name:"Alak",bio:""}
+    me:{name:"Alak",bio:""},mePos:null
   };
 
   try{
@@ -403,8 +409,8 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const dy=e.clientY-bgDrag.y;
     if(Math.abs(dy)>6)bgMoved=true;
     bgDrag.y=e.clientY;
-    const step=-dy/(window.innerHeight||800)*0.75;
-    bgVelocity=step*0.35;
+    const step=-dy/(window.innerHeight||800)*0.85;
+    bgVelocity=step*0.4;
     nudgeDrift(step);
   });
   bg.addEventListener("pointerup",e=>{
@@ -420,10 +426,10 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   bg.addEventListener("wheel",e=>{
     if(mode!=="home")return;
     e.preventDefault();
-    nudgeDrift(e.deltaY*0.0006);
+    nudgeDrift(e.deltaY*0.0008);
   },{passive:false});
 
-  // Directional floating cards (up-to-down, down-to-up, left-to-right, or mixed) + scrollable
+  // Omni-directional + fast-scroll floating cards stepping past consecutive posts
   const dirs=["up","down","left","right"];
 
   function paintFloatingCard(el,post){
@@ -469,6 +475,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       b.dir=pickFlowDir(vault,i);
       b.lane=lanes[i%lanes.length];
       b.t=i/count;
+      b.ox=0;b.oy=0;
       let startX=0,startY=0,dragged=false;
       b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;dragged=false});
       b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)dragged=true});
@@ -633,60 +640,71 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
-  // Scrollable + auto-moving floating river
+  // Omni-directional + fast-scroll vault stream stepping past consecutive posts
   const river=$("river");
-  let riverDrag=null,riverVel=0;
+  let riverDrag=null,riverVelX=0,riverVelY=0,lastPointerTs=0;
 
-  function stepRiverProgress(b,deltaT,pool){
-    const nextT=b.t+deltaT;
-    if(nextT>=1){
-      b.t=wrapProgress(nextT);
-      if(pool.length){
-        streamCursor=(streamCursor+1)%pool.length;
-        const next=pool[streamCursor];
-        b.postData=next;
-        paintFloatingCard(b,next);
-      }
-    }else if(nextT<0){
-      b.t=wrapProgress(nextT);
-      if(pool.length){
-        streamCursor=(streamCursor-1+pool.length)%pool.length;
-        const prev=pool[streamCursor];
-        b.postData=prev;
-        paintFloatingCard(b,prev);
-      }
-    }else{
-      b.t=nextT;
-    }
+  function stepConsecutivePool(deltaPosts){
+    const pool=postsFor(vault);
+    if(!pool.length)return;
+    const len=pool.length;
+    streamCursor=((streamCursor+deltaPosts)%len+len)%len;
+    const cards=[...river.children];
+    cards.forEach((b,idx)=>{
+      const p=pool[(streamCursor+idx)%len];
+      b.postData=p;
+      paintFloatingCard(b,p);
+    });
   }
 
-  function nudgeRiver(deltaT){
-    const pool=postsFor(vault);
+  function applyRiverStep(dxPx,dyPx){
+    const w=river.clientWidth||390,h=river.clientHeight||844;
+    let poolShift=0;
     for(const b of river.children){
-      const signedDelta=b.dir==="down"?deltaT:-deltaT;
-      stepRiverProgress(b,signedDelta,pool);
+      b.ox+=dxPx*1.65;
+      b.oy+=dyPx*1.65;
+      if(Math.abs(b.ox)>w*0.55){
+        poolShift+=b.ox>0?-1:1;
+        b.ox*=0.35;
+      }
+      if(Math.abs(b.oy)>h*0.48){
+        poolShift+=b.oy>0?-1:1;
+        b.oy*=0.35;
+      }
+      const along=(b.dir==="down"?dyPx:b.dir==="up"?-dyPx:b.dir==="left"?-dxPx:dxPx)*0.0022;
+      b.t=wrapProgress(b.t+along);
     }
+    if(poolShift!==0)stepConsecutivePool(poolShift);
   }
 
   river.addEventListener("pointerdown",e=>{
     if(mode!=="floating")return;
-    riverDrag={x:e.clientX,y:e.clientY};riverVel=0;
+    riverDrag={x:e.clientX,y:e.clientY};
+    lastPointerTs=performance.now();
+    riverVelX=0;riverVelY=0;
   });
   river.addEventListener("pointermove",e=>{
     if(!riverDrag||mode!=="floating")return;
+    const now=performance.now();
+    const dt=Math.max(8,now-lastPointerTs);
+    lastPointerTs=now;
     const dx=e.clientX-riverDrag.x,dy=e.clientY-riverDrag.y;
     riverDrag={x:e.clientX,y:e.clientY};
-    const w=river.clientWidth||390,h=river.clientHeight||844;
-    const step=(Math.abs(dy)>=Math.abs(dx)?dy/h:dx/w)*0.65;
-    riverVel=step*0.35;
-    nudgeRiver(step);
+    const boost=Math.min(3.2,1+Math.hypot(dx,dy)/28);
+    const sx=dx*boost,sy=dy*boost;
+    riverVelX=(sx/dt)*18;
+    riverVelY=(sy/dt)*18;
+    applyRiverStep(sx,sy);
   });
   river.addEventListener("pointerup",()=>{riverDrag=null});
   river.addEventListener("pointercancel",()=>{riverDrag=null});
   river.addEventListener("wheel",e=>{
     if(mode!=="floating")return;
     e.preventDefault();
-    nudgeRiver(e.deltaY*0.0007);
+    const sx=-e.deltaX*1.6,sy=-e.deltaY*1.6;
+    riverVelX=sx*0.45;
+    riverVelY=sy*0.45;
+    applyRiverStep(sx,sy);
   },{passive:false});
 
   let prevTs=0;
@@ -712,29 +730,43 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth||390,h=river.clientHeight||844;
       const pool=postsFor(vault);
-      const autoDelta=calm?0:dt*0.000065;
-      const manualDelta=riverDrag?0:riverVel;
-      if(!riverDrag)riverVel*=0.9;
+      const autoDelta=calm?0:dt*0.000075;
+      if(!riverDrag&&(Math.abs(riverVelX)>0.2||Math.abs(riverVelY)>0.2)){
+        applyRiverStep(riverVelX,riverVelY);
+        riverVelX*=0.91;
+        riverVelY*=0.91;
+      }
       for(const b of river.children){
-        if(autoDelta)stepRiverProgress(b,autoDelta,pool);
-        if(manualDelta){
-          const signedManual=b.dir==="down"?manualDelta:-manualDelta;
-          stepRiverProgress(b,signedManual,pool);
+        if(autoDelta){
+          const nextT=b.t+autoDelta;
+          if(nextT>=1){
+            b.t=wrapProgress(nextT);
+            if(pool.length){
+              streamCursor=(streamCursor+1)%pool.length;
+              const next=pool[streamCursor];
+              b.postData=next;
+              paintFloatingCard(b,next);
+            }
+          }else{
+            b.t=nextT;
+          }
         }
-        let x=0,y=0;
+        let baseX=0,baseY=0;
         if(b.dir==="down"){
-          x=w*b.lane - b.offsetWidth/2;
-          y=-220 + b.t*(h+360);
+          baseX=w*b.lane - b.offsetWidth/2;
+          baseY=-220 + b.t*(h+360);
         }else if(b.dir==="up"){
-          x=w*b.lane - b.offsetWidth/2;
-          y=(h+80) - b.t*(h+320);
+          baseX=w*b.lane - b.offsetWidth/2;
+          baseY=(h+80) - b.t*(h+320);
         }else if(b.dir==="left"){
-          x=(w+40) - b.t*(w+b.offsetWidth+80);
-          y=130 + b.lane*(h-340);
+          baseX=(w+40) - b.t*(w+b.offsetWidth+80);
+          baseY=130 + b.lane*(h-340);
         }else{
-          x=-b.offsetWidth - 40 + b.t*(w+b.offsetWidth+80);
-          y=130 + b.lane*(h-340);
+          baseX=-b.offsetWidth - 40 + b.t*(w+b.offsetWidth+80);
+          baseY=130 + b.lane*(h-340);
         }
+        const x=baseX+b.ox;
+        const y=baseY+b.oy;
         const edgeFade=Math.min(1,b.t*8,(1-b.t)*8);
         b.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
         b.style.opacity=String(Math.max(0,Math.min(1,edgeFade)));
@@ -850,6 +882,21 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     $("person-view").hidden=true;
     enterVault(targetVault);
   };
+
+  // Movable & tappable Me pill
+  const mePill=$("me-pill");
+  function applyMePos(){
+    if(!store.mePos)return;
+    const x=Math.max(8,Math.min(window.innerWidth-mePill.offsetWidth-8,store.mePos.x));
+    const y=Math.max(8,Math.min(window.innerHeight-mePill.offsetHeight-8,store.mePos.y));
+    mePill.style.left=x+"px";mePill.style.right="auto";mePill.style.top=y+"px";
+  }
+  applyMePos();
+  let mDrag=null,mMoved=false;
+  mePill.onpointerdown=e=>{const r=mePill.getBoundingClientRect();mDrag={x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};mMoved=false;try{mePill.setPointerCapture(e.pointerId)}catch(_){}};
+  mePill.onpointermove=e=>{if(!mDrag)return;const a=e.clientX-mDrag.x,b=e.clientY-mDrag.y;if(Math.hypot(a,b)>6)mMoved=true;if(!mMoved)return;store.mePos={x:mDrag.ox+a,y:mDrag.oy+b};applyMePos()};
+  mePill.onpointerup=()=>{if(!mDrag)return;mDrag=null;if(mMoved){save();return}openSec("me")};
+  addEventListener("resize",applyMePos);
 
   let activeSec=null;
   function openSec(sec){
