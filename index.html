@@ -14,8 +14,10 @@ body{background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;display
 header,form{display:flex;gap:8px;align-items:center}
 h1{font-size:20px;margin:0}
 button,input{font:inherit;color:var(--fg);background:var(--card);border:0;border-radius:14px;padding:12px}
-#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:auto}
-#grid button{padding:24px 8px}
+#grid{display:grid;place-items:center;position:relative;flex:1;min-height:0;overflow:hidden}
+#grid button.vault-item{position:static;width:auto;height:auto;border-radius:16px;padding:12px 18px;background:transparent;box-shadow:none;display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:600;color:#fff;text-shadow:0 2px 14px #0009;opacity:0;transform:scale(.94);transition:opacity .35s ease,transform .35s ease;animation:none;touch-action:manipulation;cursor:pointer}
+#grid button.vault-item .v-ico{font-size:30px;line-height:1}
+#grid button.vault-item.show{opacity:1;transform:scale(1)}
 #river{flex:1;position:relative;overflow:hidden;min-height:0}
 .post{position:absolute;left:50%;top:50%;width:150px;height:180px;padding:6px;font-size:14px;overflow:hidden;box-shadow:0 4px 14px #0003;user-select:none;-webkit-user-select:none}
 #river{touch-action:none}
@@ -33,16 +35,11 @@ form button{background:var(--ac);color:var(--bg)}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:.45;pointer-events:none}
 #bg div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px;padding:30px;animation:pass 8s linear both}
 @keyframes pass{from{transform:translateY(100%)}to{transform:translateY(-100%)}}
-#grid button{animation:bob 3s ease-in-out infinite alternate;background:color-mix(in srgb,var(--card) 80%,transparent)}
-#grid button:nth-child(even){animation-delay:-1.5s}
-@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
-@media (prefers-reduced-motion:reduce){#bg{display:none}#grid button{animation:none}}
+@media (prefers-reduced-motion:reduce){#bg{display:none}}
 #splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5b3fd1;color:#fff;animation:gone .5s 2s forwards}
 #splash svg{width:120px;height:120px}
 #splash b{font-size:32px;margin-top:16px}
 @keyframes gone{to{opacity:0;visibility:hidden}}
-#grid{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
-#grid button{position:absolute;left:0;top:0;width:84px;height:84px;border-radius:50%;padding:4px;font-size:13px;animation:none;touch-action:manipulation}
 </style>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#fff"/><g fill="none" stroke="#5b3fd1" stroke-width="7" stroke-linecap="round"><path d="M22 38q14-12 28 0t28 0"/><path d="M22 56q14-12 28 0t28 0"/></g><circle cx="50" cy="76" r="7" fill="#5b3fd1"/></svg><b>Air Social</b><span>Easy social</span></div>
 <div id="bg" aria-hidden="true"></div>
@@ -87,7 +84,7 @@ $("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const m=new Image
 const heart=()=>$("like").textContent=store.liked[current]?"❤️ Kept":"🤍 Keep";
 function view(v){
  vault=v;$("grid").hidden=!!v;$("river").hidden=$("back").hidden=$("form").hidden=!v;
- $("title").textContent=v||"Air Social";if(v)float();
+ $("title").textContent=v||"Air Social";if(v){clearTimeout(vTimer);clearTimeout(vFadeTimer);float()}else{cycleVaults()}
 }
 const river=$("river"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let last=null,dx=0,dy=0,moved=0;
@@ -135,33 +132,41 @@ function backdrop(){
  $("bg").append(d);setTimeout(()=>d.remove(),8000);
 }
 backdrop();setInterval(()=>{if(!document.hidden)backdrop()},4000);
-$("grid").append(...Object.keys(data).map(v=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>view(v);return b}));
+const vaultList=Object.keys(data);
+let vIdx=0,vTimer=null,vFadeTimer=null;
+const vaultBtns=vaultList.map(v=>{
+ const b=document.createElement("button");
+ b.type="button";
+ b.className="vault-item";
+ b.hidden=true;
+ const parts=v.split(" ");
+ const ico=document.createElement("span");
+ ico.className="v-ico";
+ ico.textContent=parts.shift()||"✨";
+ const lbl=document.createElement("span");
+ lbl.textContent=parts.join(" ")||v;
+ b.append(ico,lbl);
+ b.onclick=()=>view(v);
+ return b;
+});
+$("grid").replaceChildren(...vaultBtns);
+function cycleVaults(){
+ clearTimeout(vTimer);
+ clearTimeout(vFadeTimer);
+ vaultBtns.forEach(el=>{el.classList.remove("show");el.hidden=true});
+ if($("grid").hidden||!vaultBtns.length)return;
+ const cur=vaultBtns[vIdx%vaultBtns.length];
+ vIdx=(vIdx+1)%vaultBtns.length;
+ cur.hidden=false;
+ requestAnimationFrame(()=>cur.classList.add("show"));
+ vFadeTimer=setTimeout(()=>cur.classList.remove("show"),1650);
+ vTimer=setTimeout(()=>{cur.hidden=true;cycleVaults()},2000);
+}
+cycleVaults();
 $("back").onclick=()=>view();
 $("close").onclick=()=>{$("open").hidden=true;$("full").style.opacity=1};
 $("like").onclick=()=>{store.liked[current]=!store.liked[current];save();heart()};
 $("form").onsubmit=e=>{e.preventDefault();const t=$("text").value.trim();if(!t)return;(store.mine[vault]=store.mine[vault]||[]).unshift(t);$("text").value="";save();float(t)};
-const balls=[...$("grid").children].map((el,i)=>({el,i,x:null,y:0,vx:(Math.random()<.5?-1:1)*(.3+Math.random()*.4),vy:(Math.random()<.5?-1:1)*(.3+Math.random()*.4)}));
-(function bounce(){
- const g=$("grid"),W=g.clientWidth-84,H=g.clientHeight-84,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
- if(!g.hidden&&W>0&&H>0){
-  const cols=Math.max(1,Math.floor(g.clientWidth/90)),rows=Math.ceil(balls.length/cols);
-  for(const b of balls){
-   if(b.x===null){b.x=(b.i%cols)*W/Math.max(1,cols-1);b.y=Math.floor(b.i/cols)*H/Math.max(1,rows-1)}
-   if(!still){b.x+=b.vx;b.y+=b.vy}
-   if(b.x<0||b.x>W){b.vx=b.x<0?Math.abs(b.vx):-Math.abs(b.vx);b.x=Math.max(0,Math.min(W,b.x))}
-   if(b.y<0||b.y>H){b.vy=b.y<0?Math.abs(b.vy):-Math.abs(b.vy);b.y=Math.max(0,Math.min(H,b.y))}
-  }
-  if(!still)for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
-   const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
-   if(d>=84)continue;
-   const nx=dx/d,ny=dy/d,push=(84-d)/2,v=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-   a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
-   if(v>0){a.vx-=v*nx;a.vy-=v*ny;b.vx+=v*nx;b.vy+=v*ny}
-  }
-  for(const b of balls)b.el.style.transform=`translate(${b.x}px,${b.y}px)`;
- }
- requestAnimationFrame(bounce);
-})();
 </script>
 <style>
 body{padding-bottom:76px}
