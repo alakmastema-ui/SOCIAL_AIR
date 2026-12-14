@@ -5,61 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Air Social</title>
 <style>
-:root{--bg:#0b0d14;--fg:#f3f5fb;--card:#161924;--charcoal:#1b1e26;--line:rgba(255,255,255,.16);--ac:#b8a7ff;color-scheme:dark}
+:root{--bg:#06070b;--fg:#f4f6fc;--card:#12151f;--charcoal:#1b1e26;--line:rgba(255,255,255,.15);--ac:#b8a7ff;--mut:#9aa5bd;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-select:text}
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
+
 #bg{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .bg-slide{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;opacity:0;transform:translateY(24%);transition:transform .8s ease,opacity .7s ease}
 .bg-slide.active{opacity:1;transform:translateY(0)}
 .bg-slide.exit{opacity:0;transform:translateY(-24%)}
 .bg-slide .t{font-size:clamp(26px,7.5vw,44px);font-weight:700;line-height:1.15;color:rgba(255,255,255,.9);text-shadow:0 4px 20px rgba(0,0,0,.65);max-width:90%;overflow-wrap:anywhere}
-.bg-slide .v{margin-top:10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.72)}
-#chrome{position:relative;z-index:35;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px}
+.bg-slide .v{margin-top:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+
+#chrome{position:fixed;left:0;right:0;top:0;z-index:45;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.88),rgba(6,7,11,0))}
 header{display:flex;align-items:center;gap:8px}
-h1{margin:0;font-size:20px;font-weight:700}
-.btn{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(24,27,36,.88);cursor:pointer}
+h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(22,26,38,.9);cursor:pointer}
+.btn.pri{border:0;background:var(--ac);color:#11131d;font-weight:600}
 #find{display:flex;gap:8px}
-#find input{position:relative;z-index:40;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(22,25,36,.88);touch-action:manipulation}
+#find input{position:relative;z-index:50;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(18,21,31,.92);touch-action:manipulation}
 #find button{border:0;border-radius:14px;padding:10px 14px;background:var(--ac);color:#11131d;font-weight:600;cursor:pointer}
-#me-mover{position:fixed;left:14px;top:126px;z-index:60;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--charcoal);color:#fff;border:1px solid rgba(255,255,255,.26);box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:grab;touch-action:none}
+
+/* Always-present Me button and foldable charcoal dots */
+#me-mover{position:fixed;left:14px;top:128px;z-index:85;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--charcoal);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px rgba(0,0,0,.55);cursor:grab;touch-action:none}
 #me-mover .dot{width:9px;height:9px;border-radius:50%;background:var(--ac)}
-#section-dots{position:fixed;left:14px;top:170px;z-index:55;display:flex;flex-wrap:wrap;gap:8px;max-width:260px;transition:opacity .2s ease,transform .2s ease}
+#section-dots{position:fixed;left:14px;top:172px;z-index:80;display:flex;flex-wrap:wrap;gap:8px;max-width:260px;transition:opacity .2s ease,transform .2s ease}
 #section-dots.folded{opacity:0;pointer-events:none;transform:translateY(-6px)}
 .sec-dot{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--charcoal);color:#eef1f8;border:1px solid rgba(255,255,255,.16);font-size:12px;cursor:pointer}
 .sec-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#9ca3af}
 .sec-dot.active{border-color:var(--ac);color:#fff}
 .sec-dot.active::before{background:var(--ac)}
-#vault-bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+
+/* Stage 1: Floating posts in all directions inside a vault */
+#river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none}
+.post{position:absolute;left:50%;top:50%;width:156px;height:184px;padding:9px;border:1px solid var(--line);border-radius:16px;background:rgba(18,21,31,.94);box-shadow:0 10px 24px rgba(0,0,0,.55);font-size:13px;text-align:center;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.pic{display:grid;place-items:center;height:102px;border-radius:11px;font-size:38px}
+.post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:11px;pointer-events:none}
+.post-cap{font-size:12px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Stage 2: Single full-screen reel post after selecting one */
+#reel{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;background:rgba(5,6,10,.96)}
+.reel-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(112px + env(safe-area-inset-top,0px)) 16px calc(126px + env(safe-area-inset-bottom,0px));transition:transform .24s ease-out,opacity .2s ease-out}
+.reel-card{width:100%;max-width:440px;height:100%;max-height:600px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.reel-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+.reel-author{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
+.reel-visual{flex:1;min-height:150px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:18px;overflow:hidden}
+.reel-visual img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.reel-emoji{font-size:56px;line-height:1;margin-bottom:10px}
+.reel-title{margin:0;font-size:22px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.reel-hint{font-size:12px;color:var(--mut);text-align:center}
+.reel-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.reel-act{border:1px solid var(--line);border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.05);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.reel-act.on{border-color:var(--ac);background:rgba(184,167,255,.16);color:#fff}
+
+#vault-bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
 #vault-bar::-webkit-scrollbar{display:none}
-.v-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(27,30,38,.9);color:#f3f5fb;font-size:12px;cursor:pointer}
-#river{position:fixed;inset:0;z-index:25;overflow:hidden;touch-action:none}
-.post{position:absolute;left:50%;top:50%;width:154px;height:180px;padding:8px;border:1px solid var(--line);border-radius:16px;background:rgba(22,25,36,.92);box-shadow:0 8px 20px rgba(0,0,0,.45);font-size:13px;text-align:center;overflow:hidden;cursor:pointer}
-.pic{display:grid;place-items:center;height:102px;border-radius:10px;font-size:38px;margin-bottom:6px}
-.post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;pointer-events:none}
-#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(28,31,42,.92);border:1px solid rgba(255,255,255,.12)}
+.v-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(27,30,38,.92);color:#f3f5fb;font-size:12px;cursor:pointer}
+.v-chip.active{border-color:var(--ac);background:rgba(184,167,255,.2)}
+
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:75;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(28,31,42,.94);border:1px solid rgba(255,255,255,.14)}
 #dock button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:17px;display:grid;place-items:center;cursor:pointer}
 #dock #dot-toggle{background:var(--ac);color:#11131d;font-weight:700}
 #dock.away button:not(#dot-toggle){display:none}
-#open,#sheet{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.78);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(86px + env(safe-area-inset-bottom,0px));overflow-y:auto}
-#open{display:grid;place-items:center;z-index:120}
-#card,.sheet-card{width:100%;max-width:420px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px}
-#full{margin:0;font-size:20px;overflow-wrap:anywhere}
-#full img{max-width:100%;max-height:50vh;border-radius:12px}
-#full .pic{height:180px;font-size:70px;margin:0 auto 10px}
-.sheet-card input,.sheet-card textarea,.sheet-card select{width:100%;background:#0d1018;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0d1018;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
 
-/* Dark full-screen person profile */
-#person-view{position:fixed;inset:0;z-index:130;background:#050609;color:#f3f5fb;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+#sheet{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.82);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(86px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.sheet-card{width:100%;max-width:440px;margin:12px auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.sheet-card input,.sheet-card textarea,.sheet-card select{width:100%;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
+.comment-item{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:13px}
+.comment-item small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
+
+#person-view{position:fixed;inset:0;z-index:130;background:#050609;color:var(--fg);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;display:flex;flex-direction:column;gap:18px}
 .pv-top{display:flex;align-items:center;justify-content:space-between}
-.pv-tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9ea7bc}
+.pv-tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .pv-body{width:100%;max-width:440px;margin:8px auto 0;display:flex;flex-direction:column;gap:14px}
 .pv-avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;background:#151924;border:1px solid rgba(255,255,255,.18);color:var(--ac)}
 .pv-name{margin:0;font-size:26px;font-weight:700}
-.pv-bio{margin:0;color:#a8b2c7;font-size:14px}
+.pv-bio{margin:0;color:#b2bdd4;font-size:14px}
 .pv-moments{display:flex;flex-direction:column;gap:10px}
 .pv-card{background:#0d1018;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px;text-align:left;cursor:pointer}
 .pv-card small{display:block;color:#8f9bb3;font-size:12px;margin-bottom:4px}
@@ -68,13 +92,14 @@ h1{margin:0;font-size:20px;font-weight:700}
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div>
+
 <div id="chrome">
   <header>
-    <button id="back" class="btn" type="button" hidden>← Vaults</button>
+    <button id="back" class="btn" type="button" hidden>← Back</button>
     <h1 id="title">Air Social</h1>
   </header>
   <form id="find">
-    <input id="who" placeholder="Fly to a person: Meera, Kabir, Zoya" aria-label="Find a person">
+    <input id="who" placeholder="Fly to a person: Meera, Kabir, Zoya, SpaceX" aria-label="Find a person or entity">
     <button type="submit">Fly</button>
   </form>
 </div>
@@ -88,7 +113,8 @@ h1{margin:0;font-size:20px;font-weight:700}
   <button class="sec-dot" type="button" data-sec="me">Me</button>
 </nav>
 
-<div id="river" hidden></div>
+<div id="river" hidden aria-label="Floating posts"></div>
+<div id="reel" hidden aria-label="Full screen post"></div>
 <div id="vault-bar" aria-label="Vaults"></div>
 
 <nav id="dock" aria-label="Quick actions">
@@ -101,21 +127,10 @@ h1{margin:0;font-size:20px;font-weight:700}
 
 <section id="sheet" hidden></section>
 
-<div id="open" hidden>
-  <div id="card" role="dialog" aria-modal="true">
-    <p id="full"></p>
-    <div>
-      <button id="like" class="btn" type="button"></button>
-      <button id="older" class="btn" type="button" hidden>Further back</button>
-      <button id="close" class="btn" type="button">Let it float</button>
-    </div>
-  </div>
-</div>
-
-<section id="person-view" hidden aria-label="Person profile">
+<section id="person-view" hidden aria-label="Profile view">
   <div class="pv-top">
     <button id="pv-back" class="btn" type="button">← Back</button>
-    <span class="pv-tag">Person Profile</span>
+    <span id="pv-tag" class="pv-tag">Profile</span>
   </div>
   <div class="pv-body">
     <div id="pv-avatar" class="pv-avatar"></div>
@@ -125,61 +140,159 @@ h1{margin:0;font-size:20px;font-weight:700}
     <div class="pv-actions">
       <button id="pv-prev" class="btn" type="button">← Earlier</button>
       <button id="pv-next" class="btn" type="button">Next moment →</button>
+      <button id="pv-more" class="btn pri" type="button">More like this</button>
     </div>
   </div>
 </section>
 
 <script>
 (function(){
-  const data={
-    "🎬 Entertainment":["A scene with no dialogue","Street play at the corner","One-minute short film"],
-    "👗 Fashion":["Pheran, styled new","Thrift find of the week","Colour of the day"],
-    "🤝 Social":["Who made your day?","Ask your neighbour","A small kindness"],
-    "🧗 Adventure":["Trek before sunrise","A road with no plan","First snow walk"],
-    "🐅 Wildlife":["Tiger at the water","Birds on the lake","A very bold monkey"],
-    "🚀 Space":["Junk circling overhead","Night sky diary","Draw your own rocket"],
-    "🤖 AI":["The king is dumb today","Show your AI short","One honest prompt"],
-    "💡 Latest tech":["Gadget that surprised you","Built on a phone","Gestures without touch"],
-    "📈 Economics":["The price of chai","Barter story","A small shop’s trick"],
-    "🔬 Science":["Why is the night dark?","Kitchen experiment","Ask a silly question"],
+  const catalog={
+    "🎬 Entertainment":[
+      {author:"Kabir",text:"A scene with no dialogue",tag:"Cinema"},
+      {author:"Meera",text:"Street play at the corner",tag:"Live"},
+      {author:"Zoya",text:"One-minute short film",tag:"Indie"},
+      {author:"Kabir",text:"Soundtrack recorded on a rainy balcony",tag:"Audio"},
+      {author:"Meera",text:"Single take at dusk before the lights come on",tag:"Film"}
+    ],
+    "👗 Fashion":[
+      {author:"Meera",text:"Pheran, styled new",tag:"Heritage"},
+      {author:"Zoya",text:"Thrift find of the week",tag:"Street"},
+      {author:"Kabir",text:"Colour of the day: charcoal & raw wool",tag:"Palette"},
+      {author:"Meera",text:"Heavy cotton weave in cold wind",tag:"Textile"}
+    ],
+    "🤝 Social":[
+      {author:"Zoya",text:"Who made your day?",tag:"Prompt"},
+      {author:"Meera",text:"Ask your neighbour what they are reading",tag:"Circle"},
+      {author:"Kabir",text:"A small kindness with zero announcement",tag:"Note"}
+    ],
+    "🧗 Adventure":[
+      {author:"Zoya",text:"Trek before sunrise",tag:"Ridge"},
+      {author:"Kabir",text:"A road with no plan",tag:"Detour"},
+      {author:"Meera",text:"First snow walk",tag:"Winter"},
+      {author:"Zoya",text:"Camp stove boiling water above the tree line",tag:"Highland"}
+    ],
+    "🐅 Wildlife":[
+      {author:"Zoya",text:"Tiger at the water",tag:"Habitat"},
+      {author:"Meera",text:"Birds on the lake at first light",tag:"Dawn"},
+      {author:"Kabir",text:"A very bold monkey guarding the trail",tag:"Field"},
+      {author:"Zoya",text:"Tracks in soft mud after monsoon rain",tag:"Spoor"}
+    ],
+    "🚀 Space":[
+      {author:"SpaceX",text:"Starship booster catch telemetry & launch tower update",tag:"Launch"},
+      {author:"SpaceX",text:"Orbital propellant transfer & heatshield tile test",tag:"Deep Space"},
+      {author:"Orbital Lab",text:"Junk circling overhead — tracking low-Earth debris",tag:"Orbit"},
+      {author:"Night Sky",text:"Night sky diary: Jupiter & moons through binoculars",tag:"Skywatch"},
+      {author:"Orbital Lab",text:"Reusable fairing descent profile over the ocean",tag:"Recovery"}
+    ],
+    "🤖 AI":[
+      {author:"Kabir",text:"The king is dumb today",tag:"Satire"},
+      {author:"Meera",text:"Show your AI short with real pacing",tag:"Cinema"},
+      {author:"Zoya",text:"One honest prompt — no buzzwords",tag:"Craft"},
+      {author:"Kabir",text:"Where local tools beat cloud latency",tag:"Systems"}
+    ],
+    "💡 Latest tech":[
+      {author:"Kabir",text:"Gadget that surprised you this week",tag:"Hardware"},
+      {author:"Meera",text:"Built on a phone from scratch",tag:"Mobile"},
+      {author:"Zoya",text:"Gestures without touch on near-field sensors",tag:"Interface"}
+    ],
+    "📈 Economics":[
+      {author:"Meera",text:"The price of chai and how margins shift",tag:"Micro"},
+      {author:"Kabir",text:"Barter story from an old market lane",tag:"Trade"},
+      {author:"Zoya",text:"A small shop’s trick that keeps regulars coming",tag:"Retail"}
+    ],
+    "🔬 Science":[
+      {author:"Zoya",text:"Why is the night dark? Olbers' paradox in plain words",tag:"Cosmology"},
+      {author:"Meera",text:"Kitchen experiment: surface tension & heat",tag:"Physics"},
+      {author:"Kabir",text:"Ask a silly question until the real law shows up",tag:"Inquiry"}
+    ],
     "🎲 Random":[]
   };
+
   const people={
-    meera:[["3 hours ago","Meera: first snow on my window"],["5 days ago","Meera: tried a new kahwa"],["2 years ago","Meera: my first sketch"]],
-    kabir:[["1 day ago","Kabir: street play tonight"],["3 months ago","Kabir: rehearsal chaos"]],
-    zoya:[["20 minutes ago","Zoya: a monkey took my lunch"],["1 year ago","Zoya: trek photos"]]
+    meera:{bio:"Quiet mornings, first snow, and warm kahwa.",vault:"👗 Fashion",moments:[["3 hours ago","First snow on my window"],["5 days ago","Tried a new kahwa"],["2 years ago","My first charcoal sketch"]]},
+    kabir:{bio:"Street theatre, late rehearsals, and open corners.",vault:"🎬 Entertainment",moments:[["1 day ago","Street play tonight at the corner"],["3 months ago","Rehearsal chaos before opening night"]]},
+    zoya:{bio:"Trail notes, mountain light, and high-altitude trails.",vault:"🧗 Adventure",moments:[["20 minutes ago","Spotted movement along the upper ridge"],["1 year ago","Trek photos from the pass"]]},
+    spacex:{bio:"Orbital rockets, rapid reusability, and deep-space missions.",vault:"🚀 Space",moments:[["Live window","Booster catch & orbital flight milestone"],["Telemetry","Super Heavy static fire & thermal check"],["Manifest","Next payload integration on the pad"]]}
   };
-  const personBios={
-    meera:"Quiet mornings, first snow, and warm kahwa.",
-    kabir:"Street theatre, late rehearsals, and open corners.",
-    zoya:"Trail notes, mountain light, and unexpected encounters."
-  };
+
   const $=id=>document.getElementById(id);
-  let store={mine:{},liked:{},me:{name:"Alak",bio:""},friends:["Meera","Kabir","Zoya"],messages:[{from:"Meera",text:"First snow on my window today."},{from:"Kabir",text:"Street play tonight near the corner."}],notifications:[{text:"Zoya kept a post in Wildlife",time:"5m ago"},{text:"New prompt added to Entertainment",time:"22m ago"}],dotsFolded:false,mePos:null};
+  let store={
+    mine:{},liked:{},comments:{},
+    me:{name:"Alak",bio:""},
+    friends:["Meera","Kabir","Zoya","SpaceX"],
+    messages:[{from:"Meera",text:"First snow on my window today."},{from:"Kabir",text:"Street play tonight near the corner."}],
+    notifications:[{text:"Zoya kept a post in Wildlife",time:"5m ago"},{text:"New SpaceX post added in Space",time:"18m ago"}],
+    dotsFolded:false,mePos:null
+  };
+
   try{
     const s=JSON.parse(localStorage.getItem("vaults")||"{}");
-    if(s&&typeof s==="object")store=Object.assign(store,s,{mine:Object.assign({},store.mine,s.mine||{}),liked:Object.assign({},store.liked,s.liked||{}),me:Object.assign({},store.me,s.me||{})});
+    if(s&&typeof s==="object"){
+      store=Object.assign(store,s,{
+        mine:Object.assign({},store.mine,s.mine||{}),
+        liked:Object.assign({},store.liked,s.liked||{}),
+        comments:Object.assign({},store.comments,s.comments||{}),
+        me:Object.assign({},store.me,s.me||{})
+      });
+    }
   }catch(_){}
+
   const save=()=>{try{localStorage.setItem("vaults",JSON.stringify(store))}catch(_){}};
-  const postsFor=v=>v==="🎲 Random"?Object.keys(data).filter(k=>k!=="🎲 Random").flatMap(k=>[...(store.mine[k]||[]),...(data[k]||[])]):[...(store.mine[v]||[]),...(data[v]||[])];
-  let vault=null,current="",swipe=null,slideIdx=0,activePerson=null,pvIndex=0;
+
+  function normalizeItem(raw,v){
+    if(raw&&typeof raw==="object"&&raw.text)return{author:raw.author||"Alak",text:raw.text,tag:raw.tag||v,vault:v};
+    return{author:store.me.name||"Alak",text:String(raw),tag:v,vault:v};
+  }
+
+  function postsFor(v){
+    if(!v||v==="🎲 Random"){
+      return Object.keys(catalog)
+        .filter(k=>k!=="🎲 Random")
+        .flatMap(k=>[...(store.mine[k]||[]),...(catalog[k]||[])].map(x=>normalizeItem(x,k)));
+    }
+    return [...(store.mine[v]||[]),...(catalog[v]||[])].map(x=>normalizeItem(x,v));
+  }
+
+  // mode: "home" | "floating" | "single"
+  let mode="home",vault=null,selectedPost=null,slideIdx=0,activePerson=null,pvIndex=0,recentKeys=[];
+
+  function postKey(p){return `${p.vault}::${p.author}::${typeof p.text==="string"&&p.text.startsWith("data:image/")?p.text.slice(0,48):p.text}`}
+
+  function recordSeen(p){
+    const k=postKey(p);
+    recentKeys=[...recentKeys.filter(x=>x!==k),k].slice(-12);
+  }
+
+  function pickNextPost(v){
+    const list=postsFor(v);
+    if(!list.length)return null;
+    const cooldown=Math.min(Math.max(1,list.length-1),4);
+    const blocked=new Set(recentKeys.slice(-cooldown));
+    let candidates=list.filter(p=>!blocked.has(postKey(p)));
+    if(!candidates.length)candidates=list.filter(p=>!selectedPost||postKey(p)!==postKey(selectedPost));
+    if(!candidates.length)candidates=list;
+    const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+    recordSeen(chosen);
+    return chosen;
+  }
 
   function stepSlide(){
     const bg=$("bg");
-    const list=vault?postsFor(vault).map(t=>({t,v:vault})):Object.keys(data).flatMap(v=>postsFor(v).map(t=>({t,v})));
+    const list=postsFor(vault);
     if(!list.length)return;
     const item=list[slideIdx%list.length];
     slideIdx=(slideIdx+1)%list.length;
     const el=document.createElement("div");
     el.className="bg-slide";
-    if(typeof item.t==="string"&&item.t.startsWith("data:image/")){
-      const img=new Image();img.src=item.t;img.style.cssText="width:100%;height:100%;object-fit:cover;opacity:.55";el.append(img);
+    if(typeof item.text==="string"&&item.text.startsWith("data:image/")){
+      const img=new Image();img.src=item.text;img.style.cssText="width:100%;height:100%;object-fit:cover;opacity:.55";el.append(img);
     }else{
-      const h=[...String(item.t)].reduce((a,c)=>a+c.charCodeAt(0),0)*19%360;
+      const h=[...String(item.text)].reduce((a,c)=>a+c.charCodeAt(0),0)*19%360;
       el.style.background=`linear-gradient(155deg,hsl(${h} 42% 24%),hsl(${(h+65)%360} 48% 13%))`;
       el.innerHTML=`<div><div class="t"></div><div class="v"></div></div>`;
-      el.querySelector(".t").textContent=item.t;
-      el.querySelector(".v").textContent=item.v;
+      el.querySelector(".t").textContent=item.text;
+      el.querySelector(".v").textContent=item.vault;
     }
     bg.append(el);
     requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("active")));
@@ -188,45 +301,189 @@ h1{margin:0;font-size:20px;font-weight:700}
   stepSlide();
   setInterval(()=>{if(!document.hidden)stepSlide()},3600);
 
-  function paint(el,t){
-    if(typeof t==="string"&&t.startsWith("data:image/")){const m=new Image();m.src=t;m.alt="Photo post";el.replaceChildren(m);return}
-    const p=document.createElement("span");p.className="pic";
-    const h=[...String(t)].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
-    p.style.background=`linear-gradient(135deg,hsl(${h} 70% 65%),hsl(${(h+70)%360} 70% 40%))`;
-    p.textContent=(vault||"✨").split(" ")[0];
-    el.replaceChildren(p,t);
+  function paintFloatingCard(el,post){
+    const h=[...String(post.text+post.author)].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
+    if(typeof post.text==="string"&&post.text.startsWith("data:image/")){
+      const pic=document.createElement("span");pic.className="pic";
+      const m=new Image();m.src=post.text;m.alt="Photo";pic.append(m);
+      const cap=document.createElement("span");cap.className="post-cap";cap.textContent=`@${post.author}`;
+      el.replaceChildren(pic,cap);return;
+    }
+    const pic=document.createElement("span");pic.className="pic";
+    pic.style.background=`linear-gradient(135deg,hsl(${h} 70% 65%),hsl(${(h+70)%360} 70% 40%))`;
+    pic.textContent=(post.vault||"✨").split(" ")[0];
+    const cap=document.createElement("span");cap.className="post-cap";cap.textContent=post.text;
+    el.replaceChildren(pic,cap);
   }
-  const heart=()=>$("like").textContent=store.liked[current]?"❤️ Kept":"🤍 Keep";
 
-  function floatPosts(first){
-    let all=postsFor(vault).slice().sort(()=>Math.random()-.5).slice(0,6);
-    if(first)all=[first,...all.filter(t=>t!==first).slice(0,5)];
-    const ox=[-.7,.7,0,-.5,.5,0],oy=[-.6,-.3,.1,.5,.7,-.8];
-    $("river").replaceChildren(...all.map((t,i)=>{
-      const b=document.createElement("button");b.type="button";b.className="post";b.t=t;paint(b,t);
+  function floatPosts(seedPost){
+    const pool=postsFor(vault).slice().sort(()=>Math.random()-.5);
+    const chosen=seedPost?[seedPost,...pool.filter(p=>postKey(p)!==postKey(seedPost))].slice(0,6):pool.slice(0,6);
+    const ox=[-.72,.72,0,-.52,.52,0],oy=[-.58,-.28,.12,.48,.68,-.76];
+    $("river").replaceChildren(...chosen.map((post,i)=>{
+      const b=document.createElement("button");
+      b.type="button";b.className="post";b.postData=post;
+      paintFloatingCard(b,post);
       b.ox=ox[i%6];b.oy=oy[i%6];b.z=i/6;
-      b.onclick=()=>{current=b.t;paint($("full"),current);$("older").hidden=true;heart();$("open").hidden=false};
+      b.onclick=()=>enterSinglePost(b.postData);
       return b;
     }));
   }
 
-  function openVault(v){
-    vault=v||null;$("back").hidden=!vault;$("river").hidden=!vault;$("title").textContent=vault||"Air Social";
-    slideIdx=0;stepSlide();if(vault)floatPosts();
-  }
-  $("back").onclick=()=>openVault(null);
-  $("vault-bar").replaceChildren(...Object.keys(data).map(v=>{const b=document.createElement("button");b.type="button";b.className="v-chip";b.textContent=v;b.onclick=()=>openVault(v);return b}));
+  function renderSinglePost(post,enterX=0,enterY=0){
+    if(!post)return;
+    selectedPost=post;
+    recordSeen(post);
+    const key=postKey(post);
+    const liked=!!store.liked[key];
+    const cmts=store.comments[key]||[];
+    const h=[...String(post.text+post.author)].reduce((a,c)=>a+c.charCodeAt(0),0)*13%360;
+    const isImg=typeof post.text==="string"&&post.text.startsWith("data:image/");
 
+    const stage=document.createElement("div");
+    stage.className="reel-stage";
+    stage.style.transition="none";
+    stage.style.opacity=enterX||enterY?"0":"1";
+    stage.style.transform=`translate(${enterX}px,${enterY}px) scale(${enterX||enterY?.96:1})`;
+
+    const card=document.createElement("article");
+    card.className="reel-card";
+
+    const meta=document.createElement("div");
+    meta.className="reel-meta";
+    const authorBtn=document.createElement("button");
+    authorBtn.type="button";authorBtn.className="reel-author";
+    authorBtn.textContent=`@${post.author}`;
+    authorBtn.onclick=(e)=>{e.stopPropagation();flyToPerson(post.author)};
+    const tagSpan=document.createElement("span");
+    tagSpan.textContent=`${post.vault} · ${post.tag}`;
+    meta.append(authorBtn,tagSpan);
+
+    const visual=document.createElement("div");
+    visual.className="reel-visual";
+    if(isImg){
+      const img=new Image();img.src=post.text;img.alt="Post media";
+      visual.append(img);
+    }else{
+      visual.style.background=`linear-gradient(145deg,hsl(${h} 58% 26%),hsl(${(h+68)%360} 62% 14%))`;
+      visual.style.border="1px solid rgba(255,255,255,.12)";
+      const box=document.createElement("div");
+      const em=document.createElement("div");em.className="reel-emoji";em.textContent=(post.vault||"✨").split(" ")[0];
+      const ti=document.createElement("h2");ti.className="reel-title";ti.textContent=post.text;
+      box.append(em,ti);visual.append(box);
+    }
+
+    const bar=document.createElement("div");
+    bar.className="reel-bar";
+
+    const likeBtn=document.createElement("button");
+    likeBtn.type="button";likeBtn.className="reel-act"+(liked?" on":"");
+    likeBtn.innerHTML=`<span>${liked?"❤️":"🤍"}</span><span>${liked?"Liked":"Like"}</span>`;
+    likeBtn.onclick=(e)=>{e.stopPropagation();store.liked[key]=!store.liked[key];save();renderSinglePost(post)};
+
+    const cmtBtn=document.createElement("button");
+    cmtBtn.type="button";cmtBtn.className="reel-act";
+    cmtBtn.innerHTML=`<span>💬</span><span>${cmts.length?cmts.length+" Cmt":"Comment"}</span>`;
+    cmtBtn.onclick=(e)=>{e.stopPropagation();openCommentsSheet(post)};
+
+    const shrBtn=document.createElement("button");
+    shrBtn.type="button";shrBtn.className="reel-act";
+    shrBtn.innerHTML=`<span>↗</span><span>Share</span>`;
+    shrBtn.onclick=(e)=>{
+      e.stopPropagation();
+      const shareText=`${post.author} in ${post.vault}: ${isImg?"Photo post":post.text}`;
+      if(navigator.share){navigator.share({title:"Air Social",text:shareText,url:location.href}).catch(()=>{})}
+      else if(navigator.clipboard){navigator.clipboard.writeText(shareText).catch(()=>{})}
+    };
+
+    const profBtn=document.createElement("button");
+    profBtn.type="button";profBtn.className="reel-act";
+    profBtn.innerHTML=`<span>👤</span><span>Profile</span>`;
+    profBtn.onclick=(e)=>{e.stopPropagation();flyToPerson(post.author)};
+
+    bar.append(likeBtn,cmtBtn,shrBtn,profBtn);
+
+    const hint=document.createElement("div");
+    hint.className="reel-hint";
+    hint.textContent="Scroll or swipe in any direction · ← Back to return to floating posts";
+
+    card.append(meta,visual,bar,hint);
+    stage.append(card);
+    $("reel").replaceChildren(stage);
+
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      stage.style.transition="transform .24s ease-out,opacity .2s ease-out";
+      stage.style.opacity="1";
+      stage.style.transform="translate(0,0) scale(1)";
+    }));
+  }
+
+  function syncMode(){
+    $("back").hidden=mode==="home";
+    $("river").hidden=mode!=="floating";
+    $("reel").hidden=mode!=="single";
+    if(mode==="home"){
+      $("title").textContent="Air Social";
+      selectedPost=null;
+    }else if(mode==="floating"){
+      $("title").textContent=vault||"Air Social";
+      selectedPost=null;
+    }else if(mode==="single"){
+      $("title").textContent=vault||"Air Social";
+    }
+    document.querySelectorAll(".v-chip").forEach(c=>c.classList.toggle("active",c.dataset.v===vault));
+  }
+
+  function enterVault(v,seedPost){
+    vault=v||null;
+    recentKeys=[];
+    slideIdx=0;
+    stepSlide();
+    if(!vault){
+      mode="home";
+      syncMode();
+      return;
+    }
+    mode="floating";
+    syncMode();
+    floatPosts(seedPost);
+  }
+
+  function enterSinglePost(post){
+    if(!post)return;
+    mode="single";
+    syncMode();
+    renderSinglePost(post);
+  }
+
+  $("back").onclick=()=>{
+    if(mode==="single"){
+      mode="floating";
+      syncMode();
+      floatPosts(selectedPost);
+    }else if(mode==="floating"){
+      enterVault(null);
+    }
+  };
+
+  $("vault-bar").replaceChildren(...Object.keys(catalog).map(v=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="v-chip";b.textContent=v;b.dataset.v=v;
+    b.onclick=()=>enterVault(v);
+    return b;
+  }));
+
+  // Floating posts motion in all directions
   const river=$("river"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   let last=null,dx=0,dy=0,moved=0;
-  river.onpointerdown=e=>{last=[e.clientX,e.clientY];dx=dy=moved=0};
+  river.onpointerdown=e=>{if(e.target.closest("button"))return;last=[e.clientX,e.clientY];dx=dy=moved=0};
   addEventListener("pointermove",e=>{if(!last)return;dx=e.clientX-last[0];dy=last[1]-e.clientY;moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY]});
   addEventListener("pointerup",()=>last=null);
   addEventListener("pointercancel",()=>last=null);
   river.addEventListener("click",e=>{if(moved>10&&e.detail){e.stopPropagation();e.preventDefault()}},true);
 
   (function tick(){
-    if($("open").hidden&&!river.hidden){
+    if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth,h=river.clientHeight;
       for(const b of river.children){
         b.z=(b.z+(last||calm?0:.0012))%1;
@@ -234,7 +491,8 @@ h1{margin:0;font-size:20px;font-weight:700}
         if(Math.abs(b.ox)>1||Math.abs(b.oy)>1){
           if(Math.abs(b.ox)>1)b.ox-=2*Math.sign(b.ox);
           if(Math.abs(b.oy)>1)b.oy-=2*Math.sign(b.oy);
-          const all=postsFor(vault);if(all.length){b.t=all[Math.random()*all.length|0];paint(b,b.t)}
+          const next=pickNextPost(vault);
+          if(next){b.postData=next;paintFloatingCard(b,next)}
         }
         const k=.3+b.z*.9;
         b.style.transform=`translate(-50%,-50%) translate(${b.ox*w*.45*k}px,${b.oy*h*.35*k}px) scale(${k})`;
@@ -246,16 +504,74 @@ h1{margin:0;font-size:20px;font-weight:700}
     requestAnimationFrame(tick);
   })();
 
+  // Single-post directional swipe / scroll
+  let swipeStart=null;
+  $("reel").addEventListener("pointerdown",e=>{
+    if(e.target.closest("button"))return;
+    swipeStart={x:e.clientX,y:e.clientY};
+  });
+  $("reel").addEventListener("pointerup",e=>{
+    if(!swipeStart)return;
+    const sx=e.clientX-swipeStart.x,sy=e.clientY-swipeStart.y;
+    swipeStart=null;
+    if(mode!=="single"||Math.hypot(sx,sy)<36)return;
+    const next=pickNextPost(vault);
+    if(!next)return;
+    const inX=Math.abs(sx)>=Math.abs(sy)?(sx>0?-64:64):0;
+    const inY=Math.abs(sy)>Math.abs(sx)?(sy>0?-64:64):0;
+    renderSinglePost(next,inX,inY);
+  });
+  $("reel").addEventListener("pointercancel",()=>swipeStart=null);
+
+  function openCommentsSheet(post){
+    const key=postKey(post);
+    const sh=$("sheet");sh.hidden=false;
+    const close=document.createElement("button");close.type="button";close.className="btn";close.textContent="✕ Close";
+    close.onclick=()=>{sh.hidden=true};
+    const c=document.createElement("div");c.className="sheet-card";
+    const h=document.createElement("h2");h.style.margin="0";h.textContent=`Comments · @${post.author}`;
+    const sub=document.createElement("div");sub.style.cssText="font-size:13px;color:var(--mut)";
+    sub.textContent=typeof post.text==="string"&&post.text.startsWith("data:image/")?"Photo post":post.text;
+    c.append(h,sub);
+
+    const list=store.comments[key]||[];
+    if(!list.length){
+      const empty=document.createElement("div");empty.className="comment-item";empty.textContent="No comments yet. Add the first note.";
+      c.append(empty);
+    }else{
+      list.forEach(item=>{
+        const row=document.createElement("div");row.className="comment-item";
+        const sm=document.createElement("small");sm.textContent=`@${item.user} · ${item.time}`;
+        const tx=document.createElement("div");tx.textContent=item.text;
+        row.append(sm,tx);c.append(row);
+      });
+    }
+
+    const inp=document.createElement("input");inp.placeholder="Write a comment...";
+    const send=document.createElement("button");send.type="button";send.className="btn pri";send.textContent="Post Comment";
+    send.onclick=()=>{
+      const val=inp.value.trim();if(!val)return;
+      store.comments[key]=[...(store.comments[key]||[]),{user:store.me.name||"Alak",text:val,time:"Just now"}];
+      save();openCommentsSheet(post);
+      if(mode==="single"&&selectedPost&&postKey(selectedPost)===key)renderSinglePost(selectedPost);
+    };
+    c.append(inp,send);
+    sh.replaceChildren(close,c);
+  }
+
   function findPersonProfile(query){
     const q=String(query||"").trim().toLowerCase();
     if(!q)return null;
     const matchKey=Object.keys(people).find(k=>k===q||k.startsWith(q));
     if(matchKey){
-      return{name:matchKey[0].toUpperCase()+matchKey.slice(1),bio:personBios[matchKey]||"In Air Social",moments:people[matchKey]};
+      const p=people[matchKey];
+      return{name:matchKey[0].toUpperCase()+matchKey.slice(1),bio:p.bio,vault:p.vault,moments:p.moments};
     }
     const matchFriend=(store.friends||[]).find(f=>String(f).trim().toLowerCase()===q||String(f).trim().toLowerCase().startsWith(q));
     if(matchFriend){
-      return{name:String(matchFriend),bio:"Connected in your Air Social circle",moments:[["Recent",`${matchFriend} is in your friends list`],["Vaults",`Exploring ${vault||"open spaces"}`]]};
+      const fname=String(matchFriend);
+      const v=vault||"🚀 Space";
+      return{name:fname,bio:"Active in your Air Social circle",vault:v,moments:[["Recent",`${fname} shared a new update`],["Topic",`Exploring ${v}`]]};
     }
     return null;
   }
@@ -281,8 +597,8 @@ h1{margin:0;font-size:20px;font-weight:700}
 
   function flyToPerson(query){
     const profile=findPersonProfile(query);
-    if(!profile){$("who").value="";$("who").placeholder="Try Meera, Kabir, Zoya";return}
-    $("sheet").hidden=true;$("open").hidden=true;
+    if(!profile){$("who").value="";$("who").placeholder="Try Meera, Kabir, Zoya, SpaceX";return}
+    $("sheet").hidden=true;
     activePerson=profile;pvIndex=0;renderPersonProfile();
   }
 
@@ -290,15 +606,11 @@ h1{margin:0;font-size:20px;font-weight:700}
   $("pv-back").onclick=()=>{$("person-view").hidden=true;activePerson=null};
   $("pv-prev").onclick=()=>{if(!activePerson||pvIndex<=0)return;pvIndex-=1;renderPersonProfile()};
   $("pv-next").onclick=()=>{if(!activePerson||pvIndex>=activePerson.moments.length-1)return;pvIndex+=1;renderPersonProfile()};
-
-  $("close").onclick=()=>{$("open").hidden=true;$("full").style.opacity="1"};
-  $("like").onclick=()=>{store.liked[current]=!store.liked[current];save();heart()};
-  $("open").onpointerdown=e=>swipe=[e.clientX,e.clientY];
-  $("open").onpointercancel=()=>swipe=null;
-  $("open").onpointerup=e=>{
-    if(!swipe)return;const d=Math.hypot(e.clientX-swipe[0],e.clientY-swipe[1]);swipe=null;if(d<50)return;
-    const pool=postsFor(vault||"🎲 Random").filter(t=>t!==current);if(!pool.length)return;
-    current=pool[Math.random()*pool.length|0];paint($("full"),current);heart();
+  $("pv-more").onclick=()=>{
+    if(!activePerson)return;
+    const targetVault=activePerson.vault||"🚀 Space";
+    $("person-view").hidden=true;
+    enterVault(targetVault);
   };
 
   const meMover=$("me-mover"),dotsWrap=$("section-dots");
@@ -327,23 +639,24 @@ h1{margin:0;font-size:20px;font-weight:700}
     close.onclick=()=>{activeSec=null;sh.hidden=true;document.querySelectorAll(".sec-dot").forEach(d=>d.classList.remove("active"))};
     const c=document.createElement("div");c.className="sheet-card";
     const h=document.createElement("h2");h.style.margin="0";c.append(h);
+
     if(sec==="msg"){
       h.textContent="Messages";
       store.messages.forEach(m=>{const r=document.createElement("div");r.className="row";r.textContent=`${m.from}: ${m.text}`;c.append(r)});
       const inp=document.createElement("input");inp.placeholder="Write a message";
-      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Send";
+      const b=document.createElement("button");b.type="button";b.className="btn pri";b.textContent="Send";
       b.onclick=()=>{if(!inp.value.trim())return;store.messages.push({from:store.me.name||"Me",text:inp.value.trim()});save();openSec("msg")};
       c.append(inp,b);
     }else if(sec==="notification"){
       h.textContent="Notifications";
       store.notifications.forEach(n=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<span></span><small></small>`;r.firstChild.textContent=n.text;r.lastChild.textContent=n.time;c.append(r)});
     }else if(sec==="people"){
-      h.textContent="People";
-      Object.keys(people).forEach(k=>{const r=document.createElement("div");r.className="row";const s=document.createElement("span");s.textContent=k[0].toUpperCase()+k.slice(1);const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Fly";b.onclick=()=>{close.click();flyToPerson(k)};r.append(s,b);c.append(r)});
+      h.textContent="People & Channels";
+      Object.keys(people).forEach(k=>{const r=document.createElement("div");r.className="row";const s=document.createElement("span");s.textContent=k[0].toUpperCase()+k.slice(1);const b=document.createElement("button");b.type="button";b.className="btn pri";b.textContent="Fly";b.onclick=()=>{close.click();flyToPerson(k)};r.append(s,b);c.append(r)});
     }else if(sec==="friends"){
       h.textContent="Friends";
-      const inp=document.createElement("input");inp.placeholder="Add friend";
-      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Add";
+      const inp=document.createElement("input");inp.placeholder="Add friend or handle";
+      const b=document.createElement("button");b.type="button";b.className="btn pri";b.textContent="Add";
       b.onclick=()=>{if(!inp.value.trim())return;store.friends.unshift(inp.value.trim());save();openSec("friends")};
       c.append(inp,b);
       store.friends.forEach((f,i)=>{const r=document.createElement("div");r.className="row";const s=document.createElement("span");s.textContent=f;const rm=document.createElement("button");rm.type="button";rm.className="btn";rm.textContent="Remove";rm.onclick=()=>{store.friends.splice(i,1);save();openSec("friends")};r.append(s,rm);c.append(r)});
@@ -351,20 +664,35 @@ h1{margin:0;font-size:20px;font-weight:700}
       h.textContent="Me";
       const nIn=document.createElement("input");nIn.placeholder="Name";nIn.value=store.me.name||"";
       const bIn=document.createElement("textarea");bIn.rows=3;bIn.placeholder="Bio";bIn.value=store.me.bio||"";
-      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Save";
+      const b=document.createElement("button");b.type="button";b.className="btn pri";b.textContent="Save";
       b.onclick=()=>{store.me.name=nIn.value.trim();store.me.bio=bIn.value.trim();save();close.click()};
       c.append(nIn,bIn,b);
     }else if(sec==="post"){
       h.textContent="New Post";
       const sel=document.createElement("select");
-      Object.keys(data).filter(k=>k!=="🎲 Random").forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;if(k===vault)o.selected=true;sel.append(o)});
+      Object.keys(catalog).filter(k=>k!=="🎲 Random").forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;if(k===vault)o.selected=true;sel.append(o)});
       const tIn=document.createElement("textarea");tIn.rows=3;tIn.maxLength=140;tIn.placeholder="Drop a post";
       const fIn=document.createElement("input");fIn.type="file";fIn.accept="image/*";
-      const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Drop";
+      const b=document.createElement("button");b.type="button";b.className="btn pri";b.textContent="Drop";
       b.onclick=()=>{
         const tv=sel.value,tx=tIn.value.trim(),file=fIn.files&&fIn.files[0];
-        if(file){const img=new Image();img.onload=()=>{const k=Math.min(1,700/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=img.width*k;cv.height=img.height*k;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);const u=cv.toDataURL("image/jpeg",.8);(store.mine[tv]=store.mine[tv]||[]).unshift(u);save();URL.revokeObjectURL(img.src);close.click();openVault(tv);floatPosts(u)};img.src=URL.createObjectURL(file);return}
-        if(!tx)return;(store.mine[tv]=store.mine[tv]||[]).unshift(tx);save();close.click();openVault(tv);floatPosts(tx);
+        const author=store.me.name||"Alak";
+        if(file){
+          const img=new Image();
+          img.onload=()=>{
+            const k=Math.min(1,700/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+            cv.width=img.width*k;cv.height=img.height*k;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+            const u=cv.toDataURL("image/jpeg",.8);
+            const entry={author,text:u,tag:"Photo"};
+            (store.mine[tv]=store.mine[tv]||[]).unshift(entry);save();URL.revokeObjectURL(img.src);
+            close.click();enterVault(tv,normalizeItem(entry,tv));
+          };
+          img.src=URL.createObjectURL(file);return;
+        }
+        if(!tx)return;
+        const entry={author,text:tx,tag:"Note"};
+        (store.mine[tv]=store.mine[tv]||[]).unshift(entry);save();
+        close.click();enterVault(tv,normalizeItem(entry,tv));
       };
       c.append(sel,tIn,fIn,b);
     }else{
