@@ -12,39 +12,46 @@ input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-sel
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
 
-/* Smooth upward-drifting background feed on home screen */
-#bg{position:fixed;inset:0;z-index:10;overflow:hidden;background:radial-gradient(circle at 50% 20%,rgba(184,167,255,.14),transparent 50%),var(--bg)}
-.bg-drift{position:absolute;left:50%;transform:translate3d(-50%,110vh,0);width:min(88vw,380px);border:1px solid var(--line);border-radius:20px;padding:14px 16px;background:rgba(18,21,31,.82);box-shadow:0 12px 32px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:8px;text-align:left}
-.bg-drift .t{font-size:18px;font-weight:700;line-height:1.25;color:rgba(244,246,252,.94);overflow-wrap:anywhere}
-.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);display:flex;justify-content:space-between;gap:8px}
-.bg-drift img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;display:block}
+/* Initial home background: quiet upward ambient drift, interactive */
+#bg{position:fixed;inset:0;z-index:25;overflow:hidden;background:var(--bg);cursor:pointer;touch-action:manipulation}
+.bg-drift{position:absolute;left:50%;transform:translate3d(-50%,110vh,0);width:min(86vw,368px);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:13px 15px;background:rgba(15,18,27,.46);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:7px;text-align:left;z-index:26;transition:background .18s ease,border-color .18s ease}
+.bg-drift:hover,.bg-drift:active{background:rgba(18,21,31,.72);border-color:rgba(184,167,255,.22)}
+.bg-drift .t{font-size:17px;font-weight:600;line-height:1.25;color:rgba(244,246,252,.64);overflow-wrap:anywhere}
+.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(184,167,255,.62);display:flex;justify-content:space-between;gap:8px}
+.bg-drift img{width:100%;max-height:168px;object-fit:cover;border-radius:12px;display:block;opacity:.66}
 
-#chrome{position:fixed;left:0;right:0;top:0;z-index:45;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.9),rgba(6,7,11,0));pointer-events:none}
+#chrome{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.92),rgba(6,7,11,0));pointer-events:none}
 #chrome>*{pointer-events:auto}
 header{display:flex;align-items:center;gap:8px}
-h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .btn{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(22,26,38,.92);cursor:pointer;touch-action:manipulation}
 .btn.pri{border:0;background:var(--ac);color:#11131d;font-weight:600}
+.btn.jump{border-color:rgba(184,167,255,.45);background:rgba(184,167,255,.16);color:#fff;font-size:12px;font-weight:700;padding:7px 11px}
 #find{display:flex;gap:8px}
-#find input{position:relative;z-index:50;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(18,21,31,.94);touch-action:manipulation}
+#find input{position:relative;z-index:60;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(18,21,31,.94);touch-action:manipulation}
 #find button{border:0;border-radius:14px;padding:10px 14px;background:var(--ac);color:#11131d;font-weight:600;cursor:pointer;touch-action:manipulation}
 
-#me-mover{position:fixed;left:14px;top:128px;z-index:85;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--charcoal);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 20px rgba(0,0,0,.55);cursor:grab;touch-action:none}
-#me-mover .dot{width:9px;height:9px;border-radius:50%;background:var(--ac)}
-#section-dots{position:fixed;left:14px;top:172px;z-index:80;display:flex;flex-wrap:wrap;gap:8px;max-width:260px;transition:opacity .2s ease,transform .2s ease}
+/* Minimal collapsible/draggable Me pill — folded by default so screen stays open */
+#me-mover{position:fixed;right:12px;top:calc(62px + env(safe-area-inset-top,0px));z-index:85;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(27,30,38,.92);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:grab;touch-action:none;font-size:12px;font-weight:600}
+#me-mover .dot{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+#section-dots{position:fixed;right:12px;top:calc(104px + env(safe-area-inset-top,0px));z-index:80;display:flex;flex-direction:column;gap:6px;transition:opacity .18s ease,transform .18s ease}
 #section-dots.folded{opacity:0;pointer-events:none;transform:translateY(-6px)}
 .sec-dot{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--charcoal);color:#eef1f8;border:1px solid rgba(255,255,255,.16);font-size:12px;cursor:pointer;touch-action:manipulation}
 .sec-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#9ca3af}
 .sec-dot.active{border-color:var(--ac);color:#fff}
 .sec-dot.active::before{background:var(--ac)}
 
-#river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none}
-.post{position:absolute;left:50%;top:50%;width:158px;height:186px;padding:9px;border:1px solid var(--line);border-radius:16px;background:rgba(18,21,31,.95);box-shadow:0 10px 24px rgba(0,0,0,.55);font-size:13px;text-align:center;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity;touch-action:manipulation}
-.pic{display:grid;place-items:center;height:102px;border-radius:11px;font-size:38px;pointer-events:none}
+/* Plain, quiet focus surface once a post is opened or a vault is entered */
+#river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
+.jump-hud{position:fixed;left:50%;top:calc(124px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:48;pointer-events:none;background:rgba(18,21,31,.9);border:1px solid rgba(184,167,255,.45);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .22s ease}
+.jump-hud.show{opacity:1}
+
+.post{position:absolute;left:50%;top:50%;width:162px;height:190px;padding:9px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 10px 24px rgba(0,0,0,.55);font-size:13px;text-align:center;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity;touch-action:manipulation}
+.pic{display:grid;place-items:center;height:106px;border-radius:11px;font-size:38px;pointer-events:none}
 .post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:11px;pointer-events:none}
 .post-cap{font-size:12px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
 
-#reel{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;background:rgba(5,6,10,.96)}
+#reel{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;background:var(--bg)}
 .reel-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(108px + env(safe-area-inset-top,0px)) 16px calc(122px + env(safe-area-inset-bottom,0px));transition:transform .2s ease-out,opacity .18s ease-out;will-change:transform,opacity}
 .reel-card{width:100%;max-width:440px;height:100%;max-height:630px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
 .reel-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
@@ -72,7 +79,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 .reel-act.on{border-color:var(--ac);background:rgba(184,167,255,.16);color:#fff}
 .reel-hint{font-size:11px;color:var(--mut);text-align:center}
 
-#vault-bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0;-webkit-overflow-scrolling:touch}
+#vault-bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0;-webkit-overflow-scrolling:touch}
 #vault-bar::-webkit-scrollbar{display:none}
 .v-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(27,30,38,.92);color:#f3f5fb;font-size:12px;cursor:pointer;touch-action:manipulation}
 .v-chip.active{border-color:var(--ac);background:rgba(184,167,255,.2)}
@@ -82,25 +89,25 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #dock #dot-toggle{background:var(--ac);color:#11131d;font-weight:700}
 #dock.away button:not(#dot-toggle){display:none}
 
-#sheet{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.82);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(86px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sheet{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.85);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(86px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sheet-card{width:100%;max-width:440px;margin:12px auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .sheet-card input,.sheet-card textarea,.sheet-card select{width:100%;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
 .comment-item{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:13px}
 .comment-item small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
 
-#person-view{position:fixed;inset:0;z-index:130;background:radial-gradient(circle at top,rgba(184,167,255,.14),transparent 42%),#050609;color:var(--fg);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(32px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:18px}
+#person-view{position:fixed;inset:0;z-index:130;background:var(--bg);color:var(--fg);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(32px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:18px}
 .pv-top{display:flex;align-items:center;justify-content:space-between}
 .pv-tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.3);padding:5px 10px;border-radius:999px}
 .pv-body{width:100%;max-width:450px;margin:4px auto 0;display:flex;flex-direction:column;gap:16px}
-.pv-hero{background:linear-gradient(145deg,#121624,#0a0c13);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.pv-hero{background:var(--card);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .pv-head{display:flex;align-items:center;gap:14px}
-.pv-avatar{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:28px;font-weight:800;background:linear-gradient(135deg,rgba(184,167,255,.28),rgba(255,255,255,.06));border:1px solid rgba(184,167,255,.45);color:#fff;flex:none}
+.pv-avatar{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:28px;font-weight:800;background:rgba(184,167,255,.18);border:1px solid rgba(184,167,255,.45);color:#fff;flex:none}
 .pv-name{margin:0;font-size:25px;font-weight:800;letter-spacing:-.01em}
 .pv-handle{font-size:12px;color:var(--mut)}
 .pv-bio{margin:0;color:#c7d0e2;font-size:14px}
 .pv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pv-stat{background:rgba(6,7,11,.7);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.pv-stat{background:#0a0c12;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .pv-stat strong{display:block;font-size:16px;color:#fff}
 .pv-stat span{font-size:11px;color:var(--mut)}
 .pv-sec-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:2px 2px 0}
@@ -118,6 +125,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   <header>
     <button id="back" class="btn" type="button" hidden>← Back</button>
     <h1 id="title">Air Social</h1>
+    <button id="jump-200" class="btn jump" type="button" hidden>+200</button>
   </header>
   <form id="find">
     <input id="who" placeholder="Fly to a person: Meera, Kabir, Zoya, SpaceX" aria-label="Find a person or entity">
@@ -125,8 +133,10 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   </form>
 </div>
 
+<div id="jump-hud" class="jump-hud" aria-live="polite"></div>
+
 <button id="me-mover" type="button" aria-label="Move or toggle Me menu"><span class="dot"></span><span>Me</span></button>
-<nav id="section-dots" aria-label="Sections">
+<nav id="section-dots" class="folded" aria-label="Sections">
   <button class="sec-dot" type="button" data-sec="msg">Msg</button>
   <button class="sec-dot" type="button" data-sec="notification">Notification</button>
   <button class="sec-dot" type="button" data-sec="people">People</button>
@@ -270,7 +280,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     friends:["Meera","Kabir","Zoya","SpaceX"],
     messages:[{from:"Meera",text:"First snow on my window today."},{from:"Kabir",text:"Street play tonight near the corner."}],
     notifications:[{text:"Zoya kept a post in Wildlife",time:"5m ago"},{text:"New SpaceX post added in Space",time:"18m ago"}],
-    dotsFolded:false,mePos:null
+    dotsFolded:true,mePos:null
   };
 
   try{
@@ -310,6 +320,25 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
 
   let mode="home",vault=null,selectedPost=null,activePerson=null,pvIndex=0,recentKeys=[];
+  let streamCursor=0,hudTimer=null;
+
+  function showJumpHud(msg){
+    const hud=$("jump-hud");
+    hud.textContent=msg;
+    hud.classList.add("show");
+    clearTimeout(hudTimer);
+    hudTimer=setTimeout(()=>hud.classList.remove("show"),1100);
+  }
+
+  function stepPoolPost(v,step=1){
+    const list=postsFor(v);
+    if(!list.length)return null;
+    const len=list.length;
+    streamCursor=((streamCursor+step)%len+len)%len;
+    const chosen=list[streamCursor];
+    recordSeen(chosen);
+    return chosen;
+  }
 
   function postKey(p){return `${p.vault}::${p.author}::${typeof p.text==="string"&&p.text.startsWith("data:image/")?p.text.slice(0,48):p.text}`}
   function lookClassFor(key){
@@ -335,7 +364,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return chosen;
   }
 
-  // Smooth upward-drifting background stream (no jumping)
+  // Initial home background: quiet upward ambient drift, interactive
   const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   const driftSlots=[];
   let driftCursor=0;
@@ -368,12 +397,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       el.append(t);
     }
 
-    let dX=0,dY=0,moved=0;
-    el.addEventListener("pointerdown",e=>{dX=e.clientX;dY=e.clientY;moved=0;e.stopPropagation()});
-    el.addEventListener("pointermove",e=>{moved+=Math.hypot(e.clientX-dX,e.clientY-dY);dX=e.clientX;dY=e.clientY});
-    el.addEventListener("pointerup",e=>{
+    el.addEventListener("click",e=>{
       e.stopPropagation();
-      if(moved<16)enterSinglePost(el.postData);
+      if(mode==="home")enterSinglePost(el.postData);
     });
     return{el,progress};
   }
@@ -392,17 +418,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
   seedDriftStream();
 
-  // Tapping empty background space takes you to the Random vault
-  let bgDown=null;
-  bg.addEventListener("pointerdown",e=>{
+  bg.addEventListener("click",e=>{
     if(e.target.closest(".bg-drift"))return;
-    bgDown={x:e.clientX,y:e.clientY};
-  });
-  bg.addEventListener("pointerup",e=>{
-    if(!bgDown||e.target.closest(".bg-drift"))return;
-    const dist=Math.hypot(e.clientX-bgDown.x,e.clientY-bgDown.y);
-    bgDown=null;
-    if(dist<16&&mode==="home")enterVault("🎲 Random");
+    if(mode==="home")enterVault("🎲 Random");
   });
 
   function paintFloatingCard(el,post){
@@ -422,8 +440,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
 
   function floatPosts(seedPost){
-    const pool=postsFor(vault).slice().sort(()=>Math.random()-.5);
-    const chosen=seedPost?[seedPost,...pool.filter(p=>postKey(p)!==postKey(seedPost))].slice(0,6):pool.slice(0,6);
+    const pool=postsFor(vault);
+    const ordered=pool.length?pool.map((_,i)=>pool[(streamCursor+i)%pool.length]):[];
+    const chosen=seedPost?[seedPost,...ordered.filter(p=>postKey(p)!==postKey(seedPost))].slice(0,6):ordered.slice(0,6);
     const ox=[-.72,.72,0,-.52,.52,0],oy=[-.58,-.28,.12,.48,.68,-.76];
     $("river").replaceChildren(...chosen.map((post,i)=>{
       const b=document.createElement("button");
@@ -437,6 +456,16 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       return b;
     }));
   }
+
+  function jumpAhead200(dir=1){
+    if(mode!=="floating"||!vault)return;
+    const total=postsFor(vault).length;
+    stepPoolPost(vault,dir*200);
+    floatPosts();
+    showJumpHud(`Jumped ${dir>=0?"+200":"-200"} · ${total} in pool`);
+  }
+
+  $("jump-200").onclick=()=>jumpAhead200(1);
 
   function renderSinglePost(post,enterX=0,enterY=0){
     if(!post)return;
@@ -545,19 +574,21 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
 
   function syncMode(){
-    $("back").hidden=mode==="home"&&!selectedPost;
-    $("bg").hidden=mode!=="home";
+    const isHome=mode==="home";
+    $("back").hidden=isHome;
+    $("jump-200").hidden=mode!=="floating";
+    $("bg").hidden=!isHome;
     $("river").hidden=mode!=="floating";
     $("reel").hidden=mode!=="single";
-    $("title").textContent=mode==="home"?"Air Social":(vault||"Air Social");
+    $("title").textContent=isHome?"Air Social":(vault||"Air Social");
     if(mode==="floating")selectedPost=null;
     document.querySelectorAll(".v-chip").forEach(c=>c.classList.toggle("active",c.dataset.v===vault));
   }
 
   function enterVault(v,seedPost){
-    vault=v||null;recentKeys=[];
+    vault=v||null;recentKeys=[];streamCursor=0;
     if(!vault){
-      mode="home";selectedPost=null;syncMode();seedDriftStream();return;
+      mode="home";selectedPost=null;$("river").replaceChildren();syncMode();seedDriftStream();return;
     }
     mode="floating";syncMode();floatPosts(seedPost);
   }
@@ -565,11 +596,12 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   function enterSinglePost(post){
     if(!post)return;
     if(!vault)vault=post.vault||"🎲 Random";
+    $("river").replaceChildren();
     mode="single";syncMode();renderSinglePost(post);
   }
 
   $("back").onclick=()=>{
-    if(mode==="single"&&vault==="🎲 Random"&&$("river").hidden){
+    if(mode==="single"&&$("river").children.length===0){
       enterVault(null);
     }else if(mode==="single"){
       mode="floating";syncMode();floatPosts(selectedPost);
@@ -585,12 +617,24 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
+  // Continuous self-moving stream + big 200-post jump on swipe
   const river=$("river");
-  let last=null,dx=0,dy=0;
-  river.addEventListener("pointerdown",e=>{if(e.target.closest(".post"))return;last=[e.clientX,e.clientY];dx=dy=0});
-  addEventListener("pointermove",e=>{if(!last)return;dx=e.clientX-last[0];dy=last[1]-e.clientY;last=[e.clientX,e.clientY]});
-  addEventListener("pointerup",()=>{last=null});
-  addEventListener("pointercancel",()=>{last=null});
+  let riverSwipe=null,autoStepTimer=0;
+
+  river.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".post"))return;
+    riverSwipe={x:e.clientX,y:e.clientY};
+  });
+  river.addEventListener("pointerup",e=>{
+    if(!riverSwipe)return;
+    const sx=e.clientX-riverSwipe.x,sy=e.clientY-riverSwipe.y;
+    riverSwipe=null;
+    if(Math.hypot(sx,sy)>=42){
+      const dir=(sx+sy)>=0?1:-1;
+      jumpAhead200(dir);
+    }
+  });
+  river.addEventListener("pointercancel",()=>{riverSwipe=null});
 
   let prevTs=0;
   (function tick(ts){
@@ -615,27 +659,36 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
         const fadeIn=Math.min(1,s.progress*7);
         const fadeOut=Math.min(1,(1-s.progress)*6);
         s.el.style.transform=`translate3d(-50%,${y.toFixed(1)}px,0)`;
-        s.el.style.opacity=String(Math.max(0,Math.min(1,fadeIn*fadeOut)));
+        s.el.style.opacity=String(Math.max(0,Math.min(1,fadeIn*fadeOut*0.78)));
       }
     }
 
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth,h=river.clientHeight;
-      for(const b of river.children){
-        b.z=(b.z+(last||calm?0:.0011))%1;
-        b.ox+=dx/210;b.oy-=dy/210;
-        if(Math.abs(b.ox)>1||Math.abs(b.oy)>1){
-          if(Math.abs(b.ox)>1)b.ox-=2*Math.sign(b.ox);
-          if(Math.abs(b.oy)>1)b.oy-=2*Math.sign(b.oy);
-          const next=pickNextPost(vault);
-          if(next){b.postData=next;paintFloatingCard(b,next)}
+      if(!calm){
+        autoStepTimer+=dt;
+        if(autoStepTimer>=1800){
+          autoStepTimer=0;
+          const next=stepPoolPost(vault,1);
+          const cards=[...river.children];
+          if(next&&cards.length){
+            const oldest=cards[0];
+            oldest.postData=next;
+            paintFloatingCard(oldest,next);
+            oldest.z=0.02;
+            river.append(oldest);
+          }
         }
-        const k=.3+b.z*.9;
-        b.style.transform=`translate(-50%,-50%) translate(${b.ox*w*.45*k}px,${b.oy*h*.35*k}px) scale(${k})`;
-        b.style.opacity=Math.min(1,b.z*4,(1-b.z)*6);
-        b.style.zIndex=Math.round(b.z*100);
       }
-      dx=last?0:dx*.92;dy=last?0:dy*.92;
+      const n=river.children.length||1;
+      for(let i=0;i<n;i++){
+        const b=river.children[i];
+        b.z=(b.z+(calm?0:dt*0.00028))%1;
+        const k=.35+b.z*.85;
+        b.style.transform=`translate(-50%,-50%) translate(${b.ox*w*.44*k}px,${b.oy*h*.34*k}px) scale(${k})`;
+        b.style.opacity=String(Math.min(1,b.z*4,(1-b.z)*5));
+        b.style.zIndex=String(Math.round(b.z*100));
+      }
     }
     requestAnimationFrame(tick);
   })();
@@ -764,8 +817,11 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     if(!store.mePos)return;
     const x=Math.max(8,Math.min(window.innerWidth-meMover.offsetWidth-8,store.mePos.x));
     const y=Math.max(8,Math.min(window.innerHeight-meMover.offsetHeight-8,store.mePos.y));
-    meMover.style.left=x+"px";meMover.style.top=y+"px";
-    dotsWrap.style.left=x+"px";dotsWrap.style.top=Math.min(window.innerHeight-130,y+meMover.offsetHeight+8)+"px";
+    meMover.style.left=x+"px";meMover.style.right="auto";meMover.style.top=y+"px";
+    const menuW=dotsWrap.offsetWidth||130;
+    const menuLeft=Math.max(8,Math.min(window.innerWidth-menuW-8,x+meMover.offsetWidth-menuW));
+    dotsWrap.style.left=menuLeft+"px";dotsWrap.style.right="auto";
+    dotsWrap.style.top=Math.min(window.innerHeight-220,y+meMover.offsetHeight+6)+"px";
   }
   function applyFold(){dotsWrap.classList.toggle("folded",!!store.dotsFolded)}
   applyMePos();applyFold();
