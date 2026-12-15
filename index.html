@@ -47,12 +47,12 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 44px),calc(-50% + 92px)) scale(1)}
 #me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 14px),calc(-50% + 86px)) scale(1)}
 
-/* Bigger, spaced-out, unhurried directional vault stream */
+/* Cohesive, non-overlapping directional vault stream */
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
-.post{position:absolute;left:0;top:0;width:min(78vw,268px);padding:12px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:8px;will-change:transform,opacity;touch-action:manipulation}
-.pic{position:relative;display:grid;place-items:center;height:126px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
+.post{position:absolute;left:0;top:0;width:min(78vw,272px);padding:12px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:7px;will-change:transform,opacity;touch-action:manipulation}
+.pic{position:relative;display:grid;place-items:center;height:112px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
 .pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.post-cap{font-size:14px;font-weight:700;line-height:1.26;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
+.post-cap{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
 .post-meta{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 .post-dir{font-size:11px;color:var(--ac);opacity:.9;flex:none}
 
@@ -233,7 +233,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     ctx.fillStyle=grad;
     ctx.fillRect(0,0,640,360);
 
-    // Distinct geometric motif per slot index so every card looks different
     ctx.save();
     ctx.strokeStyle=c3;
     ctx.globalAlpha=0.28;
@@ -257,7 +256,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     }
     ctx.restore();
 
-    // Accent glow orb
     const orb=ctx.createRadialGradient(515,105,8,515,105,150);
     orb.addColorStop(0,c3);
     orb.addColorStop(1,"transparent");
@@ -266,19 +264,16 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     ctx.fillRect(0,0,640,360);
     ctx.globalAlpha=1;
 
-    // Vault & Tag pill
     ctx.fillStyle="rgba(6,7,11,0.58)";
     ctx.fillRect(28,28,310,36);
     ctx.fillStyle=c3;
     ctx.font="700 16px system-ui,-apple-system,sans-serif";
     ctx.fillText(`${vault} · ${(tag||"").toUpperCase()}`,40,52);
 
-    // Author / Giant name
     ctx.fillStyle="#ffffff";
     ctx.font="800 38px system-ui,-apple-system,sans-serif";
     ctx.fillText(author,28,225);
 
-    // Subtle index marker
     ctx.fillStyle="rgba(255,255,255,0.68)";
     ctx.font="600 18px system-ui,-apple-system,sans-serif";
     ctx.fillText(`#0${idx+1} · Live Stream`,28,265);
@@ -570,7 +565,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     driftSlots.length=0;
     driftDeck=uploadedOrFeedPosts();
     driftCursor=0;
-    const count=4;
+    const count=3;
     for(let i=0;i<count;i++){
       const item=nextDriftItem();
       if(!item)break;
@@ -629,9 +624,22 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     nudgeDrift(e.deltaY*0.0008);
   },{passive:false});
 
-  // Spaced-out directional stream (left, right, down, up) with 3 staggered cards
-  const dirLabels={right:"→ L to R",left:"← R to L",down:"↓ Top to Bot",up:"↑ Bot to Top"};
-  const sequenceDirs=["left","right","down","up"];
+  // Cohesive, non-overlapping directional vault stream
+  const dirLabels={right:"→ Slide L→R",left:"← Slide R→L"};
+  let vaultDir="left";
+
+  function pickDistinctPost(pool,avoidBtn){
+    if(!pool.length)return null;
+    const otherKey=Array.from(river.children)
+      .filter(el=>el!==avoidBtn&&el.postData)
+      .map(el=>postKey(el.postData));
+    for(let attempt=0;attempt<pool.length;attempt++){
+      streamCursor=(streamCursor+1)%pool.length;
+      const cand=pool[streamCursor];
+      if(!otherKey.includes(postKey(cand)))return cand;
+    }
+    return pool[streamCursor];
+  }
 
   function paintFloatingCard(el,post,dir,idx=0){
     const grade=lookClassFor(postKey(post));
@@ -658,21 +666,27 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const pool=activePool.length?activePool:postsFor(vault);
     activePool=pool;
     if(!pool.length){$("river").replaceChildren();return}
-    const count=Math.min(3,pool.length);
+    vaultDir=vault&&[...vault].reduce((a,c)=>a+c.charCodeAt(0),0)%2===0?"right":"left";
+    const count=Math.min(2,pool.length);
     const chosen=[];
-    for(let i=0;i<count;i++){
-      const item=i===0&&seedPost?seedPost:pool[(streamCursor+i)%pool.length];
-      chosen.push(item);
+    if(seedPost){
+      chosen.push(seedPost);
+      const second=pool.find(p=>postKey(p)!==postKey(seedPost))||pool[0];
+      if(count>1)chosen.push(second);
+    }else{
+      for(let i=0;i<count;i++){
+        chosen.push(pool[i%pool.length]);
+      }
     }
+    streamCursor=chosen.length%pool.length;
+
     $("river").replaceChildren(...chosen.map((post,i)=>{
-      const dir=sequenceDirs[(streamCursor+i)%sequenceDirs.length];
       const b=document.createElement("button");
       b.type="button";b.className="post";b.postData=post;
-      paintFloatingCard(b,post,dir,i);
-      b.dir=dir;
+      paintFloatingCard(b,post,vaultDir,i);
+      b.dir=vaultDir;
       b.slotIndex=i;
-      b.t=[0.12,0.45,0.78][i%3];
-      b.ox=0;b.oy=0;
+      b.t=i===0?0.22:0.68;
       let startX=0,startY=0,dragged=false;
       b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;dragged=false});
       b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)dragged=true});
@@ -850,38 +864,32 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
-  // Omni-directional + fast-scroll vault stream with spaced-out non-overlapping passes
+  // Cohesive horizontal sliding lanes with clear vertical separation (no card overlap)
   const river=$("river");
-  let riverDrag=null,riverVelX=0,riverVelY=0,lastPointerTs=0;
+  let riverDrag=null,riverVel=0,lastPointerTs=0;
 
-  function cycleRiverCard(b,delta){
+  function cycleRiverCard(b){
     const pool=activePool.length?activePool:postsFor(vault);
     if(!pool.length)return;
-    const len=pool.length;
-    streamCursor=((streamCursor+delta)%len+len)%len;
-    const p=pool[streamCursor];
-    const nextDir=sequenceDirs[(streamCursor+(b.slotIndex||0))%sequenceDirs.length];
-    b.dir=nextDir;
+    const p=pickDistinctPost(pool,b);
+    if(!p)return;
     b.postData=p;
-    b.ox=0;b.oy=0;
-    paintFloatingCard(b,p,nextDir,streamCursor);
+    b.dir=vaultDir;
+    paintFloatingCard(b,p,vaultDir,streamCursor);
   }
 
-  function applyRiverStep(dxPx,dyPx){
-    const w=river.clientWidth||390,h=river.clientHeight||844;
+  function applyRiverSlide(dxPx){
+    const w=river.clientWidth||390;
+    const sign=vaultDir==="right"?1:-1;
+    const deltaT=(dxPx*sign)/Math.max(220,w*0.85);
     for(const b of river.children){
-      b.ox+=dxPx*1.35;
-      b.oy+=dyPx*1.35;
-      if(Math.abs(b.ox)>w*0.62||Math.abs(b.oy)>h*0.52){
-        const shift=(dxPx+dyPx)<0?1:-1;
-        cycleRiverCard(b,shift);
-        continue;
-      }
-      const along=(b.dir==="down"?dyPx:b.dir==="up"?-dyPx:b.dir==="left"?-dxPx:dxPx)*0.0018;
-      const nextT=b.t+along;
-      if(nextT>=1||nextT<0){
-        b.t=wrapProgress(nextT);
-        cycleRiverCard(b,nextT>=1?1:-1);
+      const nextT=b.t+deltaT;
+      if(nextT>=1){
+        b.t=nextT-1;
+        cycleRiverCard(b);
+      }else if(nextT<0){
+        b.t=nextT+1;
+        cycleRiverCard(b);
       }else{
         b.t=nextT;
       }
@@ -891,32 +899,28 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   river.addEventListener("pointerdown",e=>{
     if(mode!=="floating")return;
     closeMeHub();
-    riverDrag={x:e.clientX,y:e.clientY};
+    riverDrag={x:e.clientX};
     lastPointerTs=performance.now();
-    riverVelX=0;riverVelY=0;
+    riverVel=0;
   });
   river.addEventListener("pointermove",e=>{
     if(!riverDrag||mode!=="floating")return;
     const now=performance.now();
     const dt=Math.max(8,now-lastPointerTs);
     lastPointerTs=now;
-    const dx=e.clientX-riverDrag.x,dy=e.clientY-riverDrag.y;
-    riverDrag={x:e.clientX,y:e.clientY};
-    const boost=Math.min(3.2,1+Math.hypot(dx,dy)/28);
-    const sx=dx*boost,sy=dy*boost;
-    riverVelX=(sx/dt)*16;
-    riverVelY=(sy/dt)*16;
-    applyRiverStep(sx,sy);
+    const dx=e.clientX-riverDrag.x;
+    riverDrag={x:e.clientX};
+    riverVel=(dx/dt)*16;
+    applyRiverSlide(dx*1.15);
   });
   river.addEventListener("pointerup",()=>{riverDrag=null});
   river.addEventListener("pointercancel",()=>{riverDrag=null});
   river.addEventListener("wheel",e=>{
     if(mode!=="floating")return;
     e.preventDefault();
-    const sx=-e.deltaX*1.5,sy=-e.deltaY*1.5;
-    riverVelX=sx*0.4;
-    riverVelY=sy*0.4;
-    applyRiverStep(sx,sy);
+    const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?-e.deltaX:-e.deltaY;
+    riverVel=dx*0.35;
+    applyRiverSlide(dx);
   },{passive:false});
 
   let prevTs=0;
@@ -941,45 +945,32 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth||390,h=river.clientHeight||844;
-      const autoDelta=calm?0:dt*0.000034;
-      if(!riverDrag&&(Math.abs(riverVelX)>0.2||Math.abs(riverVelY)>0.2)){
-        applyRiverStep(riverVelX,riverVelY);
-        riverVelX*=0.9;
-        riverVelY*=0.9;
+      if(!riverDrag&&Math.abs(riverVel)>0.2){
+        applyRiverSlide(riverVel);
+        riverVel*=0.9;
       }
+      const autoT=calm?0:dt*0.000075;
       for(const b of river.children){
-        if(autoDelta){
-          const nextT=b.t+autoDelta;
+        if(autoT){
+          const nextT=b.t+autoT;
           if(nextT>=1){
-            b.t=0;
-            cycleRiverCard(b,1);
+            b.t=nextT-1;
+            cycleRiverCard(b);
           }else{
             b.t=nextT;
           }
         }
-        const cw=b.offsetWidth||268,ch=b.offsetHeight||200;
-        const bandFrac=[0.16,0.44,0.68][b.slotIndex%3];
-        const zoneY=Math.max(118,Math.min(h-ch-168,h*bandFrac));
-        const laneX=[w*0.36,w*0.52,w*0.44][b.slotIndex%3];
+        const cw=b.offsetWidth||272,ch=b.offsetHeight||186;
+        const laneY=b.slotIndex===0
+          ? Math.max(122,h*0.18)
+          : Math.max(122+ch+26,Math.min(h-ch-148,h*0.52));
 
-        let baseX=0,baseY=0;
-        if(b.dir==="left"){
-          baseX=(w+24) - b.t*(w+cw+48);
-          baseY=zoneY;
-        }else if(b.dir==="right"){
-          baseX=-cw - 24 + b.t*(w+cw+48);
-          baseY=zoneY;
-        }else if(b.dir==="down"){
-          baseX=Math.max(12,Math.min(w-cw-12,laneX - cw/2));
-          baseY=108 + b.t*(Math.max(200,h-ch-280));
-        }else{
-          baseX=Math.max(12,Math.min(w-cw-12,laneX - cw/2));
-          baseY=(h-ch-164) - b.t*(Math.max(200,h-ch-280));
-        }
-        const x=baseX+b.ox;
-        const y=baseY+b.oy;
-        const edgeFade=Math.min(1,b.t*9,(1-b.t)*9);
-        b.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+        const x=b.dir==="right"
+          ? (-cw - 20) + b.t*(w + cw + 40)
+          : (w + 20) - b.t*(w + cw + 40);
+
+        const edgeFade=Math.min(1,b.t*8,(1-b.t)*8);
+        b.style.transform=`translate3d(${x.toFixed(1)}px,${laneY.toFixed(1)}px,0)`;
         b.style.opacity=String(Math.max(0,Math.min(1,edgeFade)));
       }
     }
