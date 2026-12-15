@@ -50,16 +50,16 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #me-pill .badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--ac);color:#11131d;font-size:10px;font-weight:800;display:grid;place-items:center}
 .me-orb{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 11px;background:rgba(20,24,35,.96);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.65);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .24s cubic-bezier(.22,.9,.32,1.15),opacity .18s ease}
 #me-hub.open .me-orb{opacity:1;pointer-events:auto}
-#me-hub.open .me-orb[data-orb="notifications"]{transform:translate(calc(-50% - 88px),calc(-50% - 46px)) scale(1)}
-#me-hub.open .me-orb[data-orb="requests"]{transform:translate(calc(-50% - 108px),calc(-50% + 2px)) scale(1)}
-#me-hub.open .me-orb[data-orb="activity"]{transform:translate(calc(-50% - 92px),calc(-50% + 50px)) scale(1)}
-#me-hub.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% - 44px),calc(-50% + 92px)) scale(1)}
-#me-hub.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% + 14px),calc(-50% + 86px)) scale(1)}
-#me-hub.flip-right.open .me-orb[data-orb="notifications"]{transform:translate(calc(-50% + 88px),calc(-50% - 46px)) scale(1)}
-#me-hub.flip-right.open .me-orb[data-orb="requests"]{transform:translate(calc(-50% + 108px),calc(-50% + 2px)) scale(1)}
-#me-hub.flip-right.open .me-orb[data-orb="activity"]{transform:translate(calc(-50% + 92px),calc(-50% + 50px)) scale(1)}
-#me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 44px),calc(-50% + 92px)) scale(1)}
-#me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 14px),calc(-50% + 86px)) scale(1)}
+#me-hub.open .me-orb[data-orb="notifications"]{transform:translate(calc(-50% - 96px),calc(-50% - 62px)) scale(1)}
+#me-hub.open .me-orb[data-orb="requests"]{transform:translate(calc(-50% - 122px),calc(-50% - 12px)) scale(1)}
+#me-hub.open .me-orb[data-orb="activity"]{transform:translate(calc(-50% - 114px),calc(-50% + 40px)) scale(1)}
+#me-hub.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% - 118px),calc(-50% + 92px)) scale(1)}
+#me-hub.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% + 10px),calc(-50% + 92px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="notifications"]{transform:translate(calc(-50% + 96px),calc(-50% - 62px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="requests"]{transform:translate(calc(-50% + 122px),calc(-50% - 12px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="activity"]{transform:translate(calc(-50% + 114px),calc(-50% + 40px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 128px),calc(-50% + 92px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 10px),calc(-50% + 92px)) scale(1)}
 
 /* Free-gliding omni-directional vault stream */
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
@@ -217,7 +217,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
 <script>
 (function(){
-  // App icons from repo: icon-512.png and icon-192.png with canvas fallbacks
   const fallbackIcons={};
   function getFallbackIcon(size){
     if(fallbackIcons[size])return fallbackIcons[size];
@@ -319,7 +318,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     ctx.fillRect(0,0,640,360);
     ctx.globalAlpha=1;
 
-    // Badge pill with safe padding and width clamping
     const pillText=`${vault} · ${(tag||"").toUpperCase()}`;
     ctx.font="700 15px system-ui,-apple-system,sans-serif";
     const pillW=Math.min(584,ctx.measureText(pillText).width+28);
@@ -330,7 +328,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     ctx.textBaseline="middle";
     ctx.fillText(pillText,42,44,pillW-24);
 
-    // Auto-fit author title so long names like "A. R. Rahman" never clip
     let titleSize=38;
     ctx.font=`800 ${titleSize}px system-ui,-apple-system,sans-serif`;
     const maxTitleW=584;
@@ -572,7 +569,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return chosen;
   }
 
-  // Starting home background: full-screen vertical feed scroll with continuous auto-scroll + thumb scroll
   const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   let bgTouching=false,bgPauseUntil=0,bgScrollDir=1;
 
@@ -640,7 +636,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     bgPauseUntil=performance.now()+900;
   },{passive:true});
 
-  // Free-gliding vault stream: push or glide in any direction (up, down, left, right, diagonal)
   const dirLabels={glide:"↕↔ Free Glide"};
 
   function pickDistinctPost(pool,avoidBtn){
@@ -880,7 +875,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
-  // Omni-directional glide + drag in open vaults with gentle anti-overlap separation
   const river=$("river");
   let riverDrag=null,lastRiverTs=0;
 
@@ -1003,7 +997,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     requestAnimationFrame(tick);
   })();
 
-  // Single screen moving to another single on swipe
   let swipeStart=null;
   $("reel").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;swipeStart={x:e.clientX,y:e.clientY}});
   $("reel").addEventListener("pointerup",e=>{
@@ -1280,7 +1273,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   $("find").onsubmit=e=>{e.preventDefault();flyToPerson($("who").value)};
   $("pv-back").onclick=()=>{$("person-view").hidden=true;activePerson=null;isMeFullPage=false};
 
-  // Movable Me hub: touching Me fans out Notifications, Requests, Activity, Active Companions, and Profile
   const meHub=$("me-hub"),mePill=$("me-pill");
   function closeMeHub(){meHub.classList.remove("open")}
   function applyMePos(){
