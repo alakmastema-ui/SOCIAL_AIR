@@ -57,27 +57,14 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 44px),calc(-50% + 92px)) scale(1)}
 #me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 14px),calc(-50% + 86px)) scale(1)}
 
-/* Full-screen vault stage: Upper, Middle, and Lower zones, stable until slid */
-#river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(184,167,255,.07),rgba(6,7,11,0) 68%),var(--bg)}
-.post{position:absolute;left:0;top:0;padding:11px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 14px 32px rgba(0,0,0,.62);font-size:13px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:6px;will-change:transform,opacity;touch-action:manipulation}
-.post.band-upper{width:min(88vw,356px)}
-.post.band-middle{width:min(92vw,378px)}
-.post.band-lower{width:min(88vw,356px)}
-.pic{position:relative;display:grid;place-items:center;height:94px;border-radius:12px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
-.post.band-middle .pic{height:112px}
-.pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.post-cap{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
-.post-meta{font-size:11px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-.post-dir{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ac);opacity:.95;flex:none}
-
-/* Single screen moving to another single */
+/* Full-screen single reel post view (one post per screen, multi-directional scroll/swipe) */
 #reel{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;background:var(--bg)}
-.reel-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(108px + env(safe-area-inset-top,0px)) 16px calc(128px + env(safe-area-inset-bottom,0px));transition:transform .24s cubic-bezier(.22,.8,.36,1),opacity .2s ease;will-change:transform,opacity}
-.reel-card{width:100%;max-width:440px;height:100%;max-height:600px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.reel-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(104px + env(safe-area-inset-top,0px)) 14px calc(124px + env(safe-area-inset-bottom,0px));transition:transform .24s cubic-bezier(.22,.8,.36,1),opacity .2s ease;will-change:transform,opacity}
+.reel-card{width:100%;max-width:460px;height:100%;max-height:660px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:15px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.75)}
 .reel-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
 .reel-author{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;touch-action:manipulation}
-.reel-visual{flex:1;min-height:120px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:10px;overflow:hidden;position:relative}
-.reel-visual img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.reel-visual{flex:1;min-height:140px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:8px;overflow:hidden;position:relative;background:#0a0c12}
+.reel-visual img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
 .reel-title{margin:0;font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 
 .look-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-overflow-scrolling:touch}
@@ -170,8 +157,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   <button type="button" class="me-orb" data-orb="profile">👤 Profile</button>
 </div>
 
-<div id="river" hidden aria-label="Full screen vault posts"></div>
-<div id="reel" hidden aria-label="Full screen single post"></div>
+<div id="reel" hidden aria-label="Full screen single post reel"></div>
 
 <nav id="dock" aria-label="Quick actions">
   <button type="button" data-sec="post" aria-label="New post">＋</button>
@@ -638,118 +624,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     bgPauseUntil=performance.now()+900;
   },{passive:true});
 
-  // Full-screen vault layout: Upper, Middle, and Lower zones, stable until slid
-  const river=$("river");
-  const zoneLabels={upper:"Upper",middle:"Middle",lower:"Lower"};
-
-  function pickDistinctPost(pool,avoidBtn){
-    if(!pool.length)return null;
-    const activeKeys=Array.from(river.children)
-      .filter(el=>el!==avoidBtn&&el.postData)
-      .map(el=>postKey(el.postData));
-    for(let attempt=0;attempt<pool.length;attempt++){
-      streamCursor=(streamCursor+1)%pool.length;
-      const cand=pool[streamCursor];
-      if(!activeKeys.includes(postKey(cand)))return cand;
-    }
-    return pool[streamCursor];
-  }
-
-  function paintVaultCard(b,post,idx=0){
-    const zone=b.zone||"middle";
-    b.className=`post band-${zone}`;
-    const grade=lookClassFor(postKey(post));
-    const meta=document.createElement("div");
-    meta.className="post-meta";
-    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${zoneLabels[zone]||"Slide"}</span>`;
-
-    const pic=document.createElement("span");
-    pic.className="pic "+grade;
-    attachSurfacedImage(pic,post,idx);
-
-    const isPhotoOnly=typeof post.text==="string"&&post.text.startsWith("data:image/");
-    if(isPhotoOnly){
-      b.replaceChildren(meta,pic);
-      return;
-    }
-    const cap=document.createElement("span");
-    cap.className="post-cap";
-    cap.textContent=post.text;
-    b.replaceChildren(meta,pic,cap);
-  }
-
-  function computeVaultAnchors(count){
-    const w=river.clientWidth||390;
-    const h=river.clientHeight||844;
-    const topSafe=112;
-    const bottomSafe=128;
-    const usableH=Math.max(360,h-topSafe-bottomSafe);
-    const cardW=Math.min(w-24,366);
-    const cx=Math.max(12,(w-cardW)*0.5);
-
-    const upperY=topSafe+4;
-    const middleY=topSafe+Math.round(usableH*0.35);
-    const lowerY=Math.max(middleY+154,h-bottomSafe-168);
-
-    const slots=[
-      {zone:"upper",x:cx,y:upperY},
-      {zone:"middle",x:cx,y:middleY},
-      {zone:"lower",x:cx,y:lowerY}
-    ];
-    if(count>3){
-      slots.splice(1,0,{zone:"upper",x:cx,y:upperY+Math.round(usableH*0.17)});
-    }
-    return slots.slice(0,Math.max(1,count));
-  }
-
-  function applyVaultTransforms(){
-    for(const b of river.children){
-      b.style.transform=`translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
-      b.style.opacity="1";
-    }
-  }
-
-  function floatPosts(seedPost){
-    const pool=activePool.length?activePool:postsFor(vault);
-    activePool=pool;
-    if(!pool.length){river.replaceChildren();return}
-    const count=Math.min(3,pool.length);
-    const chosen=[];
-    if(seedPost)chosen.push(seedPost);
-    for(const item of pool){
-      if(chosen.length>=count)break;
-      if(!chosen.some(c=>postKey(c)===postKey(item)))chosen.push(item);
-    }
-    streamCursor=chosen.length%pool.length;
-
-    const anchors=computeVaultAnchors(chosen.length);
-
-    river.replaceChildren(...chosen.map((post,i)=>{
-      const b=document.createElement("button");
-      b.type="button";
-      b.postData=post;
-      b.zone=anchors[i].zone;
-      b.anchorX=anchors[i].x;
-      b.anchorY=anchors[i].y;
-      b.x=anchors[i].x;
-      b.y=anchors[i].y;
-      b.vx=0;
-      b.vy=0;
-      paintVaultCard(b,post,i);
-
-      let startX=0,startY=0,dragged=false;
-      b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;dragged=false});
-      b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)dragged=true});
-      b.addEventListener("click",e=>{
-        e.stopPropagation();
-        if(dragged){dragged=false;return}
-        enterSinglePost(b.postData);
-      });
-      return b;
-    }));
-    applyVaultTransforms();
-  }
-
+  // Single full-screen Instagram-style reel view: one post per screen, multi-directional scroll/swipe
   function renderSinglePost(post,enterX=0,enterY=0){
     if(!post)return;
     selectedPost=post;
@@ -837,7 +712,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
     const nextSingleBtn=document.createElement("button");
     nextSingleBtn.type="button";nextSingleBtn.className="reel-act";
-    nextSingleBtn.innerHTML=`<span>→</span><span>Next Single</span>`;
+    nextSingleBtn.innerHTML=`<span>→</span><span>Next Reel</span>`;
     nextSingleBtn.onclick=(e)=>{
       e.stopPropagation();
       const nxt=stepSinglePost(vault,1);
@@ -853,7 +728,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
     const hint=document.createElement("div");
     hint.className="reel-hint";
-    hint.textContent="Swipe for next single post · ← Back";
+    hint.textContent="Scroll or swipe in any direction for next full-screen reel · ← Back";
 
     card.append(meta,visual,strip,bar,hint);
     stage.append(card);
@@ -870,26 +745,24 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const isHome=mode==="home";
     $("back").hidden=isHome;
     $("bg").hidden=!isHome;
-    river.hidden=mode!=="floating";
-    $("reel").hidden=mode!=="single";
+    $("reel").hidden=mode!=="reel";
     $("title").textContent=isHome?"Air Social":(vault||"Air Social");
-    if(mode==="floating"){
-      selectedPost=null;
-      applyVaultTransforms();
-    }
     document.querySelectorAll(".v-chip").forEach(c=>c.classList.toggle("active",c.dataset.v===vault));
   }
 
+  // Entering any vault immediately shows a single full-screen reel post with no entry space
   function enterVault(v,seedPost){
     vault=v||null;recentKeys=[];streamCursor=0;
     closeMeHub();
     if(!vault){
       activePool=[];
-      mode="home";selectedPost=null;river.replaceChildren();syncMode();seedDriftStream();return;
+      mode="home";selectedPost=null;syncMode();seedDriftStream();return;
     }
     activePool=postsFor(vault);
     logActivity(`Entered ${vault}`);
-    mode="floating";syncMode();floatPosts(seedPost);
+    mode="reel";syncMode();
+    const first=seedPost||activePool[0]||null;
+    if(first)renderSinglePost(first);
   }
 
   function enterSinglePost(post){
@@ -897,18 +770,11 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     closeMeHub();
     if(!vault)vault=post.vault||"🎲 Random";
     if(!activePool.length)activePool=postsFor(vault);
-    river.replaceChildren();
-    mode="single";syncMode();renderSinglePost(post);
+    mode="reel";syncMode();renderSinglePost(post);
   }
 
   $("back").onclick=()=>{
-    if(mode==="single"&&river.children.length===0){
-      enterVault(null);
-    }else if(mode==="single"){
-      mode="floating";syncMode();floatPosts(selectedPost);
-    }else if(mode==="floating"){
-      enterVault(null);
-    }
+    enterVault(null);
   };
 
   $("vault-bar").replaceChildren(...Object.keys(catalog).map(v=>{
@@ -917,107 +783,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     b.onclick=()=>enterVault(v);
     return b;
   }));
-
-  // Controlled slide interaction: cards stay stationary until slid, then glide cleanly and settle
-  let riverDrag=null;
-  let slideImpulseX=0,slideImpulseY=0;
-
-  function cycleRiverCard(b){
-    const pool=activePool.length?activePool:postsFor(vault);
-    if(!pool.length)return;
-    const p=pickDistinctPost(pool,b);
-    if(!p)return;
-    b.postData=p;
-    paintVaultCard(b,p,streamCursor);
-  }
-
-  function slideRiverBy(dx,dy,triggerCycleIfPast=false){
-    const w=river.clientWidth||390;
-    const h=river.clientHeight||844;
-    for(const b of river.children){
-      b.x+=dx;
-      b.y+=dy;
-      if(triggerCycleIfPast){
-        const cw=b.offsetWidth||340;
-        const ch=b.offsetHeight||165;
-        if(b.x<-cw*0.65){
-          cycleRiverCard(b);
-          b.x=w+16;
-        }else if(b.x>w-24){
-          cycleRiverCard(b);
-          b.x=-cw-16;
-        }
-        if(b.y<96){
-          cycleRiverCard(b);
-          b.y=h-120-ch;
-        }else if(b.y>h-104){
-          cycleRiverCard(b);
-          b.y=114;
-        }
-      }
-    }
-    applyVaultTransforms();
-  }
-
-  river.addEventListener("pointerdown",e=>{
-    if(mode!=="floating")return;
-    closeMeHub();
-    riverDrag={x:e.clientX,y:e.clientY,vx:0,vy:0,ts:performance.now()};
-    slideImpulseX=0;
-    slideImpulseY=0;
-  });
-
-  river.addEventListener("pointermove",e=>{
-    if(!riverDrag||mode!=="floating")return;
-    const now=performance.now();
-    const dt=Math.max(8,now-riverDrag.ts);
-    const dx=(e.clientX-riverDrag.x)*0.82;
-    const dy=(e.clientY-riverDrag.y)*0.82;
-    riverDrag.vx=dx/dt;
-    riverDrag.vy=dy/dt;
-    riverDrag.x=e.clientX;
-    riverDrag.y=e.clientY;
-    riverDrag.ts=now;
-    slideRiverBy(dx,dy,false);
-  });
-
-  function finishRiverSlide(){
-    if(!riverDrag)return;
-    const speed=Math.hypot(riverDrag.vx,riverDrag.vy);
-    if(speed>0.22){
-      slideImpulseX=Math.max(-16,Math.min(16,riverDrag.vx*11));
-      slideImpulseY=Math.max(-16,Math.min(16,riverDrag.vy*11));
-    }
-    riverDrag=null;
-  }
-  river.addEventListener("pointerup",finishRiverSlide);
-  river.addEventListener("pointercancel",finishRiverSlide);
-
-  river.addEventListener("wheel",e=>{
-    if(mode!=="floating")return;
-    e.preventDefault();
-    const dx=Math.max(-24,Math.min(24,-e.deltaX*0.65));
-    const dy=Math.max(-24,Math.min(24,-e.deltaY*0.65));
-    slideRiverBy(dx,dy,true);
-    slideImpulseX=dx*0.35;
-    slideImpulseY=dy*0.35;
-  },{passive:false});
-
-  addEventListener("resize",()=>{
-    if(mode==="floating"&&!river.hidden){
-      const anchors=computeVaultAnchors(river.children.length);
-      Array.from(river.children).forEach((b,i)=>{
-        if(!anchors[i])return;
-        b.zone=anchors[i].zone;
-        b.anchorX=anchors[i].x;
-        b.anchorY=anchors[i].y;
-        b.x=anchors[i].x;
-        b.y=anchors[i].y;
-        paintVaultCard(b,b.postData,i);
-      });
-      applyVaultTransforms();
-    }
-  });
 
   let prevTs=0;
   (function tick(ts){
@@ -1038,66 +803,21 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       }
     }
 
-    if(mode==="floating"&&!river.hidden&&!riverDrag){
-      const w=river.clientWidth||390;
-      const h=river.clientHeight||844;
-      let moved=false;
-
-      if(Math.abs(slideImpulseX)>0.15||Math.abs(slideImpulseY)>0.15){
-        moved=true;
-        slideRiverBy(slideImpulseX,slideImpulseY,true);
-        slideImpulseX*=0.86;
-        slideImpulseY*=0.86;
-      }
-
-      for(const b of river.children){
-        const cw=b.offsetWidth||340;
-        const ch=b.offsetHeight||165;
-        if(b.x<-cw*0.55){
-          cycleRiverCard(b);
-          b.x=w+12;
-          moved=true;
-        }else if(b.x>w-20){
-          cycleRiverCard(b);
-          b.x=-cw-12;
-          moved=true;
-        }
-        if(b.y<96){
-          cycleRiverCard(b);
-          b.y=h-120-ch;
-          moved=true;
-        }else if(b.y>h-104){
-          cycleRiverCard(b);
-          b.y=114;
-          moved=true;
-        }
-
-        const dx=b.anchorX-b.x;
-        const dy=b.anchorY-b.y;
-        if(Math.abs(dx)>0.2||Math.abs(dy)>0.2){
-          b.x+=dx*0.18;
-          b.y+=dy*0.18;
-          moved=true;
-        }else if(moved){
-          b.x=b.anchorX;
-          b.y=b.anchorY;
-        }
-      }
-
-      if(moved)applyVaultTransforms();
-    }
-
     requestAnimationFrame(tick);
   })();
 
-  // Single screen moving to another single on swipe
-  let swipeStart=null;
-  $("reel").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;swipeStart={x:e.clientX,y:e.clientY}});
+  // Multi-directional swipe & wheel navigation between full-screen single reel posts
+  let swipeStart=null,wheelLockUntil=0;
+  $("reel").addEventListener("pointerdown",e=>{
+    closeMeHub();
+    if(e.target.closest("button"))return;
+    swipeStart={x:e.clientX,y:e.clientY};
+  });
   $("reel").addEventListener("pointerup",e=>{
     if(!swipeStart)return;
     const sx=e.clientX-swipeStart.x,sy=e.clientY-swipeStart.y;
     swipeStart=null;
-    if(mode!=="single"||Math.hypot(sx,sy)<32)return;
+    if(mode!=="reel"||Math.hypot(sx,sy)<28)return;
     const dir=(sx+sy)<=0?1:-1;
     const next=stepSinglePost(vault,dir);if(!next)return;
     const inX=Math.abs(sx)>=Math.abs(sy)?(sx<0?52:-52):0;
@@ -1105,6 +825,20 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     renderSinglePost(next,inX,inY);
   });
   $("reel").addEventListener("pointercancel",()=>swipeStart=null);
+  $("reel").addEventListener("wheel",e=>{
+    if(mode!=="reel")return;
+    e.preventDefault();
+    const now=performance.now();
+    if(now<wheelLockUntil)return;
+    const mag=Math.abs(e.deltaX)+Math.abs(e.deltaY);
+    if(mag<14)return;
+    wheelLockUntil=now+240;
+    const dir=(e.deltaX+e.deltaY)>=0?1:-1;
+    const next=stepSinglePost(vault,dir);if(!next)return;
+    const inX=Math.abs(e.deltaX)>=Math.abs(e.deltaY)?(e.deltaX>0?52:-52):0;
+    const inY=Math.abs(e.deltaY)>Math.abs(e.deltaX)?(e.deltaY>0?52:-52):0;
+    renderSinglePost(next,inX,inY);
+  },{passive:false});
 
   function openCommentsSheet(post){
     const key=postKey(post);
@@ -1138,7 +872,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       store.comments[key]=[...(store.comments[key]||[]),{user:store.me.name||"Alak",text:val,time:"Just now"}];
       logActivity(`Commented on ${post.author}`);
       save();openCommentsSheet(post);
-      if(mode==="single"&&selectedPost&&postKey(selectedPost)===key)renderSinglePost(selectedPost);
+      if(mode==="reel"&&selectedPost&&postKey(selectedPost)===key)renderSinglePost(selectedPost);
     };
     c.append(inp,send);
     sh.replaceChildren(close,c);
