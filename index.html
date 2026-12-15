@@ -12,12 +12,12 @@ input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-sel
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
 
-/* Quiet home ambient layer — auto-drifts AND responds to drag/scroll */
+/* Quiet home ambient layer — omni-directional glide & drag */
 #bg{position:fixed;inset:0;z-index:25;overflow:hidden;background:var(--bg);cursor:pointer;touch-action:none}
-.bg-drift{position:absolute;left:50%;transform:translate3d(-50%,110vh,0);width:min(86vw,350px);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:12px 14px;background:rgba(15,18,27,.68);box-shadow:0 8px 24px rgba(0,0,0,.32);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:8px;text-align:left;z-index:26}
-.bg-drift .t{font-size:15px;font-weight:600;line-height:1.25;color:rgba(244,246,252,.88);overflow-wrap:anywhere}
-.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(184,167,255,.82);display:flex;justify-content:space-between;gap:8px}
-.bg-drift img{width:100%;height:132px;object-fit:cover;border-radius:12px;display:block;opacity:.9}
+.bg-drift{position:absolute;left:0;top:0;transform:translate3d(0,110vh,0);width:min(82vw,320px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px 14px;background:rgba(15,18,27,.74);box-shadow:0 10px 26px rgba(0,0,0,.36);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:8px;text-align:left;z-index:26}
+.bg-drift .t{font-size:14px;font-weight:600;line-height:1.25;color:rgba(244,246,252,.9);overflow-wrap:anywhere}
+.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(184,167,255,.85);display:flex;justify-content:space-between;gap:8px}
+.bg-drift img{width:100%;height:122px;object-fit:cover;border-radius:12px;display:block;opacity:.92}
 
 #chrome{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.94),rgba(6,7,11,0));pointer-events:none}
 #chrome>*{pointer-events:auto}
@@ -47,10 +47,10 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 44px),calc(-50% + 92px)) scale(1)}
 #me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 14px),calc(-50% + 86px)) scale(1)}
 
-/* Cohesive, non-overlapping directional vault stream */
+/* Free-gliding omni-directional vault stream */
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
-.post{position:absolute;left:0;top:0;width:min(78vw,272px);padding:12px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:7px;will-change:transform,opacity;touch-action:manipulation}
-.pic{position:relative;display:grid;place-items:center;height:112px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
+.post{position:absolute;left:0;top:0;width:min(74vw,248px);padding:11px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:7px;will-change:transform,opacity;touch-action:manipulation}
+.pic{position:relative;display:grid;place-items:center;height:104px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
 .pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .post-cap{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
 .post-meta{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;pointer-events:none}
@@ -511,14 +511,10 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return chosen;
   }
 
-  function wrapProgress(p){
-    return ((p%1)+1)%1;
-  }
-
-  // Opening home background: quiet upward ambient drift + scrollable
+  // Opening home background: free 2D glide in any direction (up, down, left, right, diagonal)
   const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   const driftSlots=[];
-  let driftDeck=[],driftCursor=0,bgDrag=null,bgMoved=false,bgVelocity=0;
+  let driftDeck=[],driftCursor=0,bgDrag=null,bgMoved=false,bgVx=0,bgVy=-0.025,lastBgTs=0;
 
   function nextDriftItem(){
     if(!driftDeck.length)driftDeck=uploadedOrFeedPosts();
@@ -528,7 +524,25 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return item;
   }
 
-  function buildDriftCard(item,progress,idx=0){
+  function wrapFreeCard(slot,w,h){
+    const cw=slot.el.offsetWidth||280,ch=slot.el.offsetHeight||210;
+    const padX=cw+40,padY=ch+50;
+    let wrapped=false;
+    if(slot.x<-padX){slot.x=w+24;wrapped=true}
+    else if(slot.x>w+24){slot.x=-padX;wrapped=true}
+    if(slot.y<-padY){slot.y=Math.max(120,h-ch-120);wrapped=true}
+    else if(slot.y>h-100){slot.y=118;wrapped=true}
+    if(wrapped){
+      const item=nextDriftItem();
+      if(item){
+        const fresh=buildDriftCard(item,slot.x,slot.y,slot.vx,slot.vy,driftCursor);
+        slot.el.replaceWith(fresh.el);
+        slot.el=fresh.el;
+      }
+    }
+  }
+
+  function buildDriftCard(item,x,y,vx,vy,idx=0){
     const el=document.createElement("button");
     el.type="button";
     el.className="bg-drift "+lookClassFor(postKey(item));
@@ -557,7 +571,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       if(bgMoved){bgMoved=false;return}
       if(mode==="home")enterSinglePost(el.postData);
     });
-    return{el,progress};
+    return{el,x,y,vx,vy};
   }
 
   function seedDriftStream(){
@@ -565,48 +579,47 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     driftSlots.length=0;
     driftDeck=uploadedOrFeedPosts();
     driftCursor=0;
-    const count=3;
-    for(let i=0;i<count;i++){
+    const w=window.innerWidth||390,h=window.innerHeight||844;
+    const spots=[
+      [Math.max(16,w*0.14),Math.max(124,h*0.18)],
+      [Math.max(16,w*0.24),Math.max(124,h*0.44)],
+      [Math.max(16,w*0.12),Math.max(124,h*0.68)]
+    ];
+    for(let i=0;i<spots.length;i++){
       const item=nextDriftItem();
       if(!item)break;
-      const slot=buildDriftCard(item,i/count,i);
+      const slot=buildDriftCard(item,spots[i][0],spots[i][1],0,-0.025,i);
       driftSlots.push(slot);
       bg.append(slot.el);
     }
   }
   seedDriftStream();
 
-  function nudgeDrift(deltaProgress){
-    for(let i=0;i<driftSlots.length;i++){
-      const s=driftSlots[i];
-      const nextP=s.progress+deltaProgress;
-      if(nextP>=1||nextP<0){
-        s.progress=wrapProgress(nextP);
-        const item=nextDriftItem();
-        if(item){
-          const fresh=buildDriftCard(item,s.progress,i+driftCursor);
-          s.el.replaceWith(fresh.el);
-          s.el=fresh.el;
-        }
-      }else{
-        s.progress=nextP;
-      }
+  function pushBgDelta(dx,dy){
+    const w=window.innerWidth||390,h=window.innerHeight||844;
+    for(const s of driftSlots){
+      s.x+=dx;
+      s.y+=dy;
+      wrapFreeCard(s,w,h);
     }
   }
 
   bg.addEventListener("pointerdown",e=>{
     if(mode!=="home")return;
     closeMeHub();
-    bgDrag={y:e.clientY};bgMoved=false;bgVelocity=0;
+    bgDrag={x:e.clientX,y:e.clientY};bgMoved=false;lastBgTs=performance.now();
   });
   bg.addEventListener("pointermove",e=>{
     if(!bgDrag||mode!=="home")return;
-    const dy=e.clientY-bgDrag.y;
-    if(Math.abs(dy)>6)bgMoved=true;
-    bgDrag.y=e.clientY;
-    const step=-dy/(window.innerHeight||800)*0.85;
-    bgVelocity=step*0.4;
-    nudgeDrift(step);
+    const now=performance.now();
+    const dt=Math.max(8,now-lastBgTs);
+    lastBgTs=now;
+    const dx=e.clientX-bgDrag.x,dy=e.clientY-bgDrag.y;
+    if(Math.hypot(dx,dy)>6)bgMoved=true;
+    bgDrag={x:e.clientX,y:e.clientY};
+    bgVx=dx/dt;
+    bgVy=dy/dt;
+    pushBgDelta(dx,dy);
   });
   bg.addEventListener("pointerup",e=>{
     const wasDrag=bgMoved;
@@ -621,31 +634,33 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   bg.addEventListener("wheel",e=>{
     if(mode!=="home")return;
     e.preventDefault();
-    nudgeDrift(e.deltaY*0.0008);
+    const dx=-e.deltaX*0.85,dy=-e.deltaY*0.85;
+    bgVx=dx*0.04;
+    bgVy=dy*0.04;
+    pushBgDelta(dx,dy);
   },{passive:false});
 
-  // Cohesive, non-overlapping directional vault stream
-  const dirLabels={right:"→ Slide L→R",left:"← Slide R→L"};
-  let vaultDir="left";
+  // Free-gliding vault stream: push or glide in any direction (up, down, left, right, diagonal)
+  const dirLabels={glide:"↕↔ Free Glide"};
 
   function pickDistinctPost(pool,avoidBtn){
     if(!pool.length)return null;
-    const otherKey=Array.from(river.children)
+    const activeKeys=Array.from(river.children)
       .filter(el=>el!==avoidBtn&&el.postData)
       .map(el=>postKey(el.postData));
     for(let attempt=0;attempt<pool.length;attempt++){
       streamCursor=(streamCursor+1)%pool.length;
       const cand=pool[streamCursor];
-      if(!otherKey.includes(postKey(cand)))return cand;
+      if(!activeKeys.includes(postKey(cand)))return cand;
     }
     return pool[streamCursor];
   }
 
-  function paintFloatingCard(el,post,dir,idx=0){
+  function paintFloatingCard(el,post,idx=0){
     const grade=lookClassFor(postKey(post));
     const meta=document.createElement("div");
     meta.className="post-meta";
-    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${dirLabels[dir]||""}</span>`;
+    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${dirLabels.glide}</span>`;
 
     const pic=document.createElement("span");
     pic.className="pic "+grade;
@@ -666,27 +681,28 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const pool=activePool.length?activePool:postsFor(vault);
     activePool=pool;
     if(!pool.length){$("river").replaceChildren();return}
-    vaultDir=vault&&[...vault].reduce((a,c)=>a+c.charCodeAt(0),0)%2===0?"right":"left";
-    const count=Math.min(2,pool.length);
+    const w=river.clientWidth||390,h=river.clientHeight||844;
+    const count=Math.min(3,pool.length);
     const chosen=[];
-    if(seedPost){
-      chosen.push(seedPost);
-      const second=pool.find(p=>postKey(p)!==postKey(seedPost))||pool[0];
-      if(count>1)chosen.push(second);
-    }else{
-      for(let i=0;i<count;i++){
-        chosen.push(pool[i%pool.length]);
-      }
+    if(seedPost)chosen.push(seedPost);
+    for(const item of pool){
+      if(chosen.length>=count)break;
+      if(!chosen.some(c=>postKey(c)===postKey(item)))chosen.push(item);
     }
     streamCursor=chosen.length%pool.length;
+
+    const starts=[
+      {x:Math.max(14,w*0.08),y:Math.max(122,h*0.16),vx:-0.045,vy:-0.015},
+      {x:Math.max(14,w*0.30),y:Math.max(122,h*0.42),vx:-0.045,vy:0.012},
+      {x:Math.max(14,w*0.12),y:Math.max(122,h*0.66),vx:-0.045,vy:-0.012}
+    ];
 
     $("river").replaceChildren(...chosen.map((post,i)=>{
       const b=document.createElement("button");
       b.type="button";b.className="post";b.postData=post;
-      paintFloatingCard(b,post,vaultDir,i);
-      b.dir=vaultDir;
-      b.slotIndex=i;
-      b.t=i===0?0.22:0.68;
+      paintFloatingCard(b,post,i);
+      const st=starts[i%starts.length];
+      b.x=st.x;b.y=st.y;b.vx=st.vx;b.vy=st.vy;
       let startX=0,startY=0,dragged=false;
       b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;dragged=false});
       b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)dragged=true});
@@ -864,9 +880,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
-  // Cohesive horizontal sliding lanes with clear vertical separation (no card overlap)
+  // Omni-directional glide + drag in open vaults with gentle anti-overlap separation
   const river=$("river");
-  let riverDrag=null,riverVel=0,lastPointerTs=0;
+  let riverDrag=null,lastRiverTs=0;
 
   function cycleRiverCard(b){
     const pool=activePool.length?activePool:postsFor(vault);
@@ -874,53 +890,48 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const p=pickDistinctPost(pool,b);
     if(!p)return;
     b.postData=p;
-    b.dir=vaultDir;
-    paintFloatingCard(b,p,vaultDir,streamCursor);
+    paintFloatingCard(b,p,streamCursor);
   }
 
-  function applyRiverSlide(dxPx){
-    const w=river.clientWidth||390;
-    const sign=vaultDir==="right"?1:-1;
-    const deltaT=(dxPx*sign)/Math.max(220,w*0.85);
+  function pushRiverDelta(dx,dy,vxInst,vyInst){
+    const w=river.clientWidth||390,h=river.clientHeight||844;
     for(const b of river.children){
-      const nextT=b.t+deltaT;
-      if(nextT>=1){
-        b.t=nextT-1;
-        cycleRiverCard(b);
-      }else if(nextT<0){
-        b.t=nextT+1;
-        cycleRiverCard(b);
-      }else{
-        b.t=nextT;
+      b.x+=dx;
+      b.y+=dy;
+      if(typeof vxInst==="number"){
+        b.vx=b.vx*0.55+vxInst*0.45;
+        b.vy=b.vy*0.55+vyInst*0.45;
       }
+      const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
+      if(b.x<-cw-36){b.x=w+28;cycleRiverCard(b)}
+      else if(b.x>w+36){b.x=-cw-28;cycleRiverCard(b)}
+      if(b.y<108-ch){b.y=Math.max(122,h-ch-130);cycleRiverCard(b)}
+      else if(b.y>h-96){b.y=120;cycleRiverCard(b)}
     }
   }
 
   river.addEventListener("pointerdown",e=>{
     if(mode!=="floating")return;
     closeMeHub();
-    riverDrag={x:e.clientX};
-    lastPointerTs=performance.now();
-    riverVel=0;
+    riverDrag={x:e.clientX,y:e.clientY};
+    lastRiverTs=performance.now();
   });
   river.addEventListener("pointermove",e=>{
     if(!riverDrag||mode!=="floating")return;
     const now=performance.now();
-    const dt=Math.max(8,now-lastPointerTs);
-    lastPointerTs=now;
-    const dx=e.clientX-riverDrag.x;
-    riverDrag={x:e.clientX};
-    riverVel=(dx/dt)*16;
-    applyRiverSlide(dx*1.15);
+    const dt=Math.max(8,now-lastRiverTs);
+    lastRiverTs=now;
+    const dx=e.clientX-riverDrag.x,dy=e.clientY-riverDrag.y;
+    riverDrag={x:e.clientX,y:e.clientY};
+    pushRiverDelta(dx*1.1,dy*1.1,dx/dt,dy/dt);
   });
   river.addEventListener("pointerup",()=>{riverDrag=null});
   river.addEventListener("pointercancel",()=>{riverDrag=null});
   river.addEventListener("wheel",e=>{
     if(mode!=="floating")return;
     e.preventDefault();
-    const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?-e.deltaX:-e.deltaY;
-    riverVel=dx*0.35;
-    applyRiverSlide(dx);
+    const dx=-e.deltaX*0.9,dy=-e.deltaY*0.9;
+    pushRiverDelta(dx,dy,dx*0.035,dy*0.035);
   },{passive:false});
 
   let prevTs=0;
@@ -929,49 +940,68 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     prevTs=ts;
 
     if(mode==="home"&&!bg.hidden&&!calm){
-      const vh=window.innerHeight||800;
-      const step=dt*0.000035+(bgDrag?0:bgVelocity);
-      if(!bgDrag)bgVelocity*=0.9;
-      nudgeDrift(step);
-      for(let i=0;i<driftSlots.length;i++){
-        const s=driftSlots[i];
-        const y=(1.04 - s.progress*1.32)*vh;
-        const fadeIn=Math.min(1,s.progress*7);
-        const fadeOut=Math.min(1,(1-s.progress)*6);
-        s.el.style.transform=`translate3d(-50%,${y.toFixed(1)}px,0)`;
-        s.el.style.opacity=String(Math.max(0,Math.min(1,fadeIn*fadeOut*0.86)));
+      const w=window.innerWidth||390,h=window.innerHeight||844;
+      if(!bgDrag){
+        bgVx*=0.94;
+        bgVy=bgVy*0.94+(-0.025)*0.06;
+        pushBgDelta(bgVx*dt,bgVy*dt);
+      }
+      for(const s of driftSlots){
+        const cw=s.el.offsetWidth||280,ch=s.el.offsetHeight||210;
+        const fx=Math.min(1,(s.x+cw*0.5)/90,(w-(s.x+cw*0.5))/90);
+        const fy=Math.min(1,(s.y+ch*0.5-100)/90,(h-100-(s.y+ch*0.5))/90);
+        const op=Math.max(0.15,Math.min(0.88,Math.min(fx,fy)));
+        s.el.style.transform=`translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0)`;
+        s.el.style.opacity=op.toFixed(2);
       }
     }
 
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth||390,h=river.clientHeight||844;
-      if(!riverDrag&&Math.abs(riverVel)>0.2){
-        applyRiverSlide(riverVel);
-        riverVel*=0.9;
-      }
-      const autoT=calm?0:dt*0.000075;
-      for(const b of river.children){
-        if(autoT){
-          const nextT=b.t+autoT;
-          if(nextT>=1){
-            b.t=nextT-1;
-            cycleRiverCard(b);
-          }else{
-            b.t=nextT;
+      const cards=Array.from(river.children);
+      for(const b of cards){
+        if(!riverDrag){
+          b.x+=b.vx*dt;
+          b.y+=b.vy*dt;
+          b.vx*=0.96;
+          b.vy*=0.96;
+          if(Math.hypot(b.vx,b.vy)<0.03){
+            b.vx+=(b.vx>=0?0.004:-0.004);
           }
         }
-        const cw=b.offsetWidth||272,ch=b.offsetHeight||186;
-        const laneY=b.slotIndex===0
-          ? Math.max(122,h*0.18)
-          : Math.max(122+ch+26,Math.min(h-ch-148,h*0.52));
+        const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
+        if(b.x<-cw-36){b.x=w+28;cycleRiverCard(b)}
+        else if(b.x>w+36){b.x=-cw-28;cycleRiverCard(b)}
+        if(b.y<108-ch){b.y=Math.max(122,h-ch-130);cycleRiverCard(b)}
+        else if(b.y>h-96){b.y=120;cycleRiverCard(b)}
+      }
 
-        const x=b.dir==="right"
-          ? (-cw - 20) + b.t*(w + cw + 40)
-          : (w + 20) - b.t*(w + cw + 40);
+      // Soft anti-overlap nudge so cards gliding in any direction stay readable
+      for(let i=0;i<cards.length;i++){
+        for(let j=i+1;j<cards.length;j++){
+          const a=cards[i],b=cards[j];
+          const aw=a.offsetWidth||248,ah=a.offsetHeight||176;
+          const bw=b.offsetWidth||248,bh=b.offsetHeight||176;
+          const ax=a.x+aw*0.5,ay=a.y+ah*0.5;
+          const bx=b.x+bw*0.5,by=b.y+bh*0.5;
+          const dx=bx-ax,dy=by-ay;
+          const minX=(aw+bw)*0.54,minY=(ah+bh)*0.54;
+          if(Math.abs(dx)<minX&&Math.abs(dy)<minY){
+            const pushY=(dy>=0?1:-1)*0.65;
+            const pushX=(dx>=0?1:-1)*0.45;
+            a.x-=pushX;a.y-=pushY;
+            b.x+=pushX;b.y+=pushY;
+          }
+        }
+      }
 
-        const edgeFade=Math.min(1,b.t*8,(1-b.t)*8);
-        b.style.transform=`translate3d(${x.toFixed(1)}px,${laneY.toFixed(1)}px,0)`;
-        b.style.opacity=String(Math.max(0,Math.min(1,edgeFade)));
+      for(const b of cards){
+        const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
+        const fx=Math.min(1,(b.x+cw*0.5)/75,(w-(b.x+cw*0.5))/75);
+        const fy=Math.min(1,(b.y+ch*0.5-104)/75,(h-112-(b.y+ch*0.5))/75);
+        const op=Math.max(0.2,Math.min(1,Math.min(fx,fy)));
+        b.style.transform=`translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
+        b.style.opacity=op.toFixed(2);
       }
     }
     requestAnimationFrame(tick);
