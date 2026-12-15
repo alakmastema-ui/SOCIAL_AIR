@@ -12,12 +12,17 @@ input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-sel
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
 
-/* Quiet home ambient layer — omni-directional glide & drag */
-#bg{position:fixed;inset:0;z-index:25;overflow:hidden;background:var(--bg);cursor:pointer;touch-action:none}
-.bg-drift{position:absolute;left:0;top:0;transform:translate3d(0,110vh,0);width:min(82vw,320px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px 14px;background:rgba(15,18,27,.74);box-shadow:0 10px 26px rgba(0,0,0,.36);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:8px;text-align:left;z-index:26}
-.bg-drift .t{font-size:14px;font-weight:600;line-height:1.25;color:rgba(244,246,252,.9);overflow-wrap:anywhere}
-.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(184,167,255,.85);display:flex;justify-content:space-between;gap:8px}
-.bg-drift img{width:100%;height:122px;object-fit:cover;border-radius:12px;display:block;opacity:.92}
+/* Starting home background: full-screen vertical feed scroll like Instagram */
+#bg{position:fixed;inset:0;z-index:25;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--bg);padding:calc(108px + env(safe-area-inset-top,0px)) 0 calc(134px + env(safe-area-inset-bottom,0px))}
+#bg::-webkit-scrollbar{display:none}
+.ig-feed{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:0 12px}
+.ig-post{width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.55);cursor:pointer;text-align:left}
+.ig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:13px}
+.ig-author{font-weight:700;color:var(--fg)}
+.ig-vault{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.28);padding:3px 8px;border-radius:999px}
+.ig-media{width:100%;aspect-ratio:4/3;max-height:62vh;overflow:hidden;background:#0a0c12}
+.ig-media img{width:100%;height:100%;object-fit:cover;display:block}
+.ig-cap{padding:11px 14px 13px;font-size:14px;font-weight:600;line-height:1.35;color:var(--fg);overflow-wrap:anywhere}
 
 #chrome{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.94),rgba(6,7,11,0));pointer-events:none}
 #chrome>*{pointer-events:auto}
@@ -132,7 +137,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 </style>
 </head>
 <body>
-<div id="bg" aria-label="Drifting background posts"></div>
+<div id="bg" aria-label="Full screen vertical feed"></div>
 
 <div id="chrome">
   <header>
@@ -467,14 +472,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       .flatMap(k=>[...(store.mine[k]||[]),...(catalog[k]||[])].map((x,idx)=>normalizeItem(x,k,idx)));
   }
 
-  function uploadedOrFeedPosts(){
-    const mineAll=Object.keys(catalog)
-      .filter(k=>k!=="🎲 Random")
-      .flatMap(k=>(store.mine[k]||[]).map((x,idx)=>normalizeItem(x,k,idx)));
-    if(mineAll.length)return shuffleArray(mineAll);
-    return shuffleArray(allFeedPosts());
-  }
-
   let mode="home",vault=null,selectedPost=null,activePerson=null,isMeFullPage=false,meSectionTab="profile",pvIndex=0,recentKeys=[],streamCursor=0,activePool=[];
 
   function postKey(p){return `${p.vault}::${p.author}::${typeof p.text==="string"&&p.text.startsWith("data:image/")?p.text.slice(0,48):p.text}`}
@@ -511,134 +508,49 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return chosen;
   }
 
-  // Opening home background: free 2D glide in any direction (up, down, left, right, diagonal)
+  // Starting home background: full-screen vertical feed scroll like Instagram
   const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const driftSlots=[];
-  let driftDeck=[],driftCursor=0,bgDrag=null,bgMoved=false,bgVx=0,bgVy=-0.025,lastBgTs=0;
-
-  function nextDriftItem(){
-    if(!driftDeck.length)driftDeck=uploadedOrFeedPosts();
-    if(!driftDeck.length)return null;
-    const item=driftDeck[driftCursor%driftDeck.length];
-    driftCursor=(driftCursor+1)%driftDeck.length;
-    return item;
-  }
-
-  function wrapFreeCard(slot,w,h){
-    const cw=slot.el.offsetWidth||280,ch=slot.el.offsetHeight||210;
-    const padX=cw+40,padY=ch+50;
-    let wrapped=false;
-    if(slot.x<-padX){slot.x=w+24;wrapped=true}
-    else if(slot.x>w+24){slot.x=-padX;wrapped=true}
-    if(slot.y<-padY){slot.y=Math.max(120,h-ch-120);wrapped=true}
-    else if(slot.y>h-100){slot.y=118;wrapped=true}
-    if(wrapped){
-      const item=nextDriftItem();
-      if(item){
-        const fresh=buildDriftCard(item,slot.x,slot.y,slot.vx,slot.vy,driftCursor);
-        slot.el.replaceWith(fresh.el);
-        slot.el=fresh.el;
-      }
-    }
-  }
-
-  function buildDriftCard(item,x,y,vx,vy,idx=0){
-    const el=document.createElement("button");
-    el.type="button";
-    el.className="bg-drift "+lookClassFor(postKey(item));
-    el.postData=item;
-    const topMeta=document.createElement("div");
-    topMeta.className="v";
-    const s1=document.createElement("span");s1.textContent=item.vault;
-    const s2=document.createElement("span");s2.textContent=item.author;
-    topMeta.append(s1,s2);
-    el.append(topMeta);
-
-    const imgSrc=(typeof item.text==="string"&&item.text.startsWith("data:image/"))?item.text:(item.img||makeGenreArtwork(item.author,item.tag,item.vault,idx));
-    const img=new Image();
-    img.src=imgSrc;
-    img.alt=item.author;
-    img.onerror=()=>{img.src=makeGenreArtwork(item.author,item.tag,item.vault,idx)};
-    el.append(img);
-
-    const t=document.createElement("div");
-    t.className="t";
-    t.textContent=(typeof item.text==="string"&&item.text.startsWith("data:image/"))?`${item.author} · ${item.tag}`:`${item.author}: ${item.text}`;
-    el.append(t);
-
-    el.addEventListener("click",e=>{
-      e.stopPropagation();
-      if(bgMoved){bgMoved=false;return}
-      if(mode==="home")enterSinglePost(el.postData);
-    });
-    return{el,x,y,vx,vy};
-  }
 
   function seedDriftStream(){
     bg.replaceChildren();
-    driftSlots.length=0;
-    driftDeck=uploadedOrFeedPosts();
-    driftCursor=0;
-    const w=window.innerWidth||390,h=window.innerHeight||844;
-    const spots=[
-      [Math.max(16,w*0.14),Math.max(124,h*0.18)],
-      [Math.max(16,w*0.24),Math.max(124,h*0.44)],
-      [Math.max(16,w*0.12),Math.max(124,h*0.68)]
-    ];
-    for(let i=0;i<spots.length;i++){
-      const item=nextDriftItem();
-      if(!item)break;
-      const slot=buildDriftCard(item,spots[i][0],spots[i][1],0,-0.025,i);
-      driftSlots.push(slot);
-      bg.append(slot.el);
-    }
+    const feed=document.createElement("div");
+    feed.className="ig-feed";
+    const items=allFeedPosts();
+    items.forEach((item,idx)=>{
+      const card=document.createElement("article");
+      card.className="ig-post "+lookClassFor(postKey(item));
+
+      const head=document.createElement("div");
+      head.className="ig-head";
+      const au=document.createElement("span");au.className="ig-author";au.textContent=item.author;
+      const vl=document.createElement("span");vl.className="ig-vault";vl.textContent=item.vault;
+      head.append(au,vl);
+
+      const media=document.createElement("div");
+      media.className="ig-media";
+      attachSurfacedImage(media,item,idx);
+
+      const isPhotoOnly=typeof item.text==="string"&&item.text.startsWith("data:image/");
+      card.append(head,media);
+      if(!isPhotoOnly){
+        const cap=document.createElement("div");
+        cap.className="ig-cap";
+        cap.textContent=item.text;
+        card.append(cap);
+      }
+
+      card.addEventListener("click",e=>{
+        e.stopPropagation();
+        if(mode==="home")enterSinglePost(item);
+      });
+      feed.append(card);
+    });
+    bg.append(feed);
+    bg.scrollTop=0;
   }
   seedDriftStream();
 
-  function pushBgDelta(dx,dy){
-    const w=window.innerWidth||390,h=window.innerHeight||844;
-    for(const s of driftSlots){
-      s.x+=dx;
-      s.y+=dy;
-      wrapFreeCard(s,w,h);
-    }
-  }
-
-  bg.addEventListener("pointerdown",e=>{
-    if(mode!=="home")return;
-    closeMeHub();
-    bgDrag={x:e.clientX,y:e.clientY};bgMoved=false;lastBgTs=performance.now();
-  });
-  bg.addEventListener("pointermove",e=>{
-    if(!bgDrag||mode!=="home")return;
-    const now=performance.now();
-    const dt=Math.max(8,now-lastBgTs);
-    lastBgTs=now;
-    const dx=e.clientX-bgDrag.x,dy=e.clientY-bgDrag.y;
-    if(Math.hypot(dx,dy)>6)bgMoved=true;
-    bgDrag={x:e.clientX,y:e.clientY};
-    bgVx=dx/dt;
-    bgVy=dy/dt;
-    pushBgDelta(dx,dy);
-  });
-  bg.addEventListener("pointerup",e=>{
-    const wasDrag=bgMoved;
-    bgDrag=null;
-    if(wasDrag){
-      setTimeout(()=>{bgMoved=false},0);
-      return;
-    }
-    if(!e.target.closest(".bg-drift")&&mode==="home")enterVault("🎲 Random");
-  });
-  bg.addEventListener("pointercancel",()=>{bgDrag=null;bgMoved=false});
-  bg.addEventListener("wheel",e=>{
-    if(mode!=="home")return;
-    e.preventDefault();
-    const dx=-e.deltaX*0.85,dy=-e.deltaY*0.85;
-    bgVx=dx*0.04;
-    bgVy=dy*0.04;
-    pushBgDelta(dx,dy);
-  },{passive:false});
+  bg.addEventListener("pointerdown",()=>closeMeHub());
 
   // Free-gliding vault stream: push or glide in any direction (up, down, left, right, diagonal)
   const dirLabels={glide:"↕↔ Free Glide"};
@@ -939,28 +851,11 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const dt=prevTs?Math.min(50,ts-prevTs):16;
     prevTs=ts;
 
-    if(mode==="home"&&!bg.hidden&&!calm){
-      const w=window.innerWidth||390,h=window.innerHeight||844;
-      if(!bgDrag){
-        bgVx*=0.94;
-        bgVy=bgVy*0.94+(-0.025)*0.06;
-        pushBgDelta(bgVx*dt,bgVy*dt);
-      }
-      for(const s of driftSlots){
-        const cw=s.el.offsetWidth||280,ch=s.el.offsetHeight||210;
-        const fx=Math.min(1,(s.x+cw*0.5)/90,(w-(s.x+cw*0.5))/90);
-        const fy=Math.min(1,(s.y+ch*0.5-100)/90,(h-100-(s.y+ch*0.5))/90);
-        const op=Math.max(0.15,Math.min(0.88,Math.min(fx,fy)));
-        s.el.style.transform=`translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0)`;
-        s.el.style.opacity=op.toFixed(2);
-      }
-    }
-
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth||390,h=river.clientHeight||844;
       const cards=Array.from(river.children);
       for(const b of cards){
-        if(!riverDrag){
+        if(!riverDrag&&!calm){
           b.x+=b.vx*dt;
           b.y+=b.vy*dt;
           b.vx*=0.96;
@@ -976,7 +871,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
         else if(b.y>h-96){b.y=120;cycleRiverCard(b)}
       }
 
-      // Soft anti-overlap nudge so cards gliding in any direction stay readable
       for(let i=0;i<cards.length;i++){
         for(let j=i+1;j<cards.length;j++){
           const a=cards[i],b=cards[j];
