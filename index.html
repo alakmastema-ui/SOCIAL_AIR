@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="512x512" href="icon 512.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon 512.png">
 <title>Air Social</title>
 <style>
 :root{--bg:#06070b;--fg:#f4f6fc;--card:#12151f;--line:rgba(255,255,255,.15);--ac:#b8a7ff;--mut:#9aa5bd;color-scheme:dark}
@@ -18,8 +20,10 @@ button,input,textarea,select{font:inherit;color:var(--fg)}
 .ig-feed{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:0 12px}
 .ig-post{width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.55);cursor:pointer;text-align:left}
 .ig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:13px}
-.ig-author{font-weight:700;color:var(--fg)}
-.ig-vault{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.28);padding:3px 8px;border-radius:999px}
+.ig-brand-wrap{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.ig-icon512{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.18)}
+.ig-author{font-weight:700;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-vault{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.28);padding:3px 8px;border-radius:999px;flex:none}
 .ig-media{width:100%;aspect-ratio:4/3;max-height:62vh;overflow:hidden;background:#0a0c12}
 .ig-media img{width:100%;height:100%;object-fit:cover;display:block}
 .ig-cap{padding:11px 14px 13px;font-size:14px;font-weight:600;line-height:1.35;color:var(--fg);overflow-wrap:anywhere}
@@ -27,6 +31,7 @@ button,input,textarea,select{font:inherit;color:var(--fg)}
 #chrome{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.94),rgba(6,7,11,0));pointer-events:none}
 #chrome>*{pointer-events:auto}
 header{display:flex;align-items:center;gap:8px}
+.app-mark{width:26px;height:26px;border-radius:8px;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.2)}
 h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .btn{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(22,26,38,.92);cursor:pointer;touch-action:manipulation}
 .btn.pri{border:0;background:var(--ac);color:#11131d;font-weight:600}
@@ -52,14 +57,18 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 44px),calc(-50% + 92px)) scale(1)}
 #me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 14px),calc(-50% + 86px)) scale(1)}
 
-/* Free-gliding omni-directional vault stream */
-#river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
-.post{position:absolute;left:0;top:0;width:min(74vw,248px);padding:11px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:7px;will-change:transform,opacity;touch-action:manipulation}
-.pic{position:relative;display:grid;place-items:center;height:104px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
+/* Full-screen vault stage: Upper, Middle, and Lower zones, stable until slid */
+#river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(184,167,255,.07),rgba(6,7,11,0) 68%),var(--bg)}
+.post{position:absolute;left:0;top:0;padding:11px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 14px 32px rgba(0,0,0,.62);font-size:13px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:6px;will-change:transform,opacity;touch-action:manipulation}
+.post.band-upper{width:min(88vw,356px)}
+.post.band-middle{width:min(92vw,378px)}
+.post.band-lower{width:min(88vw,356px)}
+.pic{position:relative;display:grid;place-items:center;height:94px;border-radius:12px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
+.post.band-middle .pic{height:112px}
 .pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .post-cap{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
-.post-meta{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.post-dir{font-size:11px;color:var(--ac);opacity:.9;flex:none}
+.post-meta{font-size:11px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.post-dir{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ac);opacity:.95;flex:none}
 
 /* Single screen moving to another single */
 #reel{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;background:var(--bg)}
@@ -142,6 +151,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 <div id="chrome">
   <header>
     <button id="back" class="btn" type="button" hidden>← Back</button>
+    <img id="header-icon512" class="app-mark" alt="Air Social icon">
     <h1 id="title">Air Social</h1>
   </header>
   <form id="find">
@@ -160,7 +170,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   <button type="button" class="me-orb" data-orb="profile">👤 Profile</button>
 </div>
 
-<div id="river" hidden aria-label="Directional floating posts"></div>
+<div id="river" hidden aria-label="Full screen vault posts"></div>
 <div id="reel" hidden aria-label="Full screen single post"></div>
 
 <nav id="dock" aria-label="Quick actions">
@@ -207,6 +217,52 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
 <script>
 (function(){
+  const $=id=>document.getElementById(id);
+
+  // 512x512 startup icon helper: uses "icon 512.png" first, with a 512x512 canvas fallback
+  let fallbackIcon512Url="";
+  function getFallbackIcon512(){
+    if(fallbackIcon512Url)return fallbackIcon512Url;
+    const cv=document.createElement("canvas");
+    cv.width=512;cv.height=512;
+    const ctx=cv.getContext("2d");
+    const g=ctx.createLinearGradient(0,0,512,512);
+    g.addColorStop(0,"#1c1538");
+    g.addColorStop(0.55,"#4c378c");
+    g.addColorStop(1,"#080a10");
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,512,512);
+
+    ctx.strokeStyle="#b8a7ff";
+    ctx.globalAlpha=0.35;
+    ctx.lineWidth=6;
+    ctx.beginPath();ctx.arc(256,256,178,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=1;
+
+    ctx.fillStyle="#ffffff";
+    ctx.font="800 132px system-ui,-apple-system,sans-serif";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText("AS",256,246);
+
+    ctx.fillStyle="#b8a7ff";
+    ctx.font="700 32px system-ui,-apple-system,sans-serif";
+    ctx.fillText("AIR SOCIAL",256,348);
+
+    fallbackIcon512Url=cv.toDataURL("image/png");
+    return fallbackIcon512Url;
+  }
+
+  function applyIcon512(imgEl){
+    if(!imgEl)return;
+    imgEl.src="icon 512.png";
+    imgEl.onerror=()=>{
+      imgEl.onerror=null;
+      imgEl.src=getFallbackIcon512();
+    };
+  }
+  applyIcon512($("header-icon512"));
+
   const artCache={};
   function makeGenreArtwork(author,tag,vault,idx){
     const key=`${vault}::${author}::${idx}`;
@@ -388,7 +444,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     "cern":{role:"Particle Physics Lab",bio:"High-energy particle physics and collider experiments.",vault:"🔬 Science",flyby:890,online:true,status:"Collider · 🔬 Science",moments:[["Physics","Detector data & particle collisions"]]}
   };
 
-  const $=id=>document.getElementById(id);
   let store={
     mine:{},liked:{},comments:{},looks:{},flyby:{},
     me:{name:"Alak",role:"Creator & Director",bio:"Building visual stories & spaces.",avatar:""},
@@ -523,9 +578,23 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
       const head=document.createElement("div");
       head.className="ig-head";
-      const au=document.createElement("span");au.className="ig-author";au.textContent=item.author;
-      const vl=document.createElement("span");vl.className="ig-vault";vl.textContent=item.vault;
-      head.append(au,vl);
+
+      const brandWrap=document.createElement("span");
+      brandWrap.className="ig-brand-wrap";
+      const iconImg=document.createElement("img");
+      iconImg.className="ig-icon512";
+      iconImg.alt="icon 512";
+      applyIcon512(iconImg);
+
+      const au=document.createElement("span");
+      au.className="ig-author";
+      au.textContent=item.author;
+      brandWrap.append(iconImg,au);
+
+      const vl=document.createElement("span");
+      vl.className="ig-vault";
+      vl.textContent=item.vault;
+      head.append(brandWrap,vl);
 
       const media=document.createElement("div");
       media.className="ig-media";
@@ -569,8 +638,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     bgPauseUntil=performance.now()+900;
   },{passive:true});
 
-  // Free-gliding vault stream: push or glide in any direction (up, down, left, right, diagonal)
-  const dirLabels={glide:"↕↔ Free Glide"};
+  // Full-screen vault layout: Upper, Middle, and Lower zones, stable until slid
+  const river=$("river");
+  const zoneLabels={upper:"Upper",middle:"Middle",lower:"Lower"};
 
   function pickDistinctPost(pool,avoidBtn){
     if(!pool.length)return null;
@@ -585,11 +655,13 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return pool[streamCursor];
   }
 
-  function paintFloatingCard(el,post,idx=0){
+  function paintVaultCard(b,post,idx=0){
+    const zone=b.zone||"middle";
+    b.className=`post band-${zone}`;
     const grade=lookClassFor(postKey(post));
     const meta=document.createElement("div");
     meta.className="post-meta";
-    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${dirLabels.glide}</span>`;
+    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${zoneLabels[zone]||"Slide"}</span>`;
 
     const pic=document.createElement("span");
     pic.className="pic "+grade;
@@ -597,20 +669,50 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
     const isPhotoOnly=typeof post.text==="string"&&post.text.startsWith("data:image/");
     if(isPhotoOnly){
-      el.replaceChildren(meta,pic);
+      b.replaceChildren(meta,pic);
       return;
     }
     const cap=document.createElement("span");
     cap.className="post-cap";
     cap.textContent=post.text;
-    el.replaceChildren(meta,pic,cap);
+    b.replaceChildren(meta,pic,cap);
+  }
+
+  function computeVaultAnchors(count){
+    const w=river.clientWidth||390;
+    const h=river.clientHeight||844;
+    const topSafe=112;
+    const bottomSafe=128;
+    const usableH=Math.max(360,h-topSafe-bottomSafe);
+    const cardW=Math.min(w-24,366);
+    const cx=Math.max(12,(w-cardW)*0.5);
+
+    const upperY=topSafe+4;
+    const middleY=topSafe+Math.round(usableH*0.35);
+    const lowerY=Math.max(middleY+154,h-bottomSafe-168);
+
+    const slots=[
+      {zone:"upper",x:cx,y:upperY},
+      {zone:"middle",x:cx,y:middleY},
+      {zone:"lower",x:cx,y:lowerY}
+    ];
+    if(count>3){
+      slots.splice(1,0,{zone:"upper",x:cx,y:upperY+Math.round(usableH*0.17)});
+    }
+    return slots.slice(0,Math.max(1,count));
+  }
+
+  function applyVaultTransforms(){
+    for(const b of river.children){
+      b.style.transform=`translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
+      b.style.opacity="1";
+    }
   }
 
   function floatPosts(seedPost){
     const pool=activePool.length?activePool:postsFor(vault);
     activePool=pool;
-    if(!pool.length){$("river").replaceChildren();return}
-    const w=river.clientWidth||390,h=river.clientHeight||844;
+    if(!pool.length){river.replaceChildren();return}
     const count=Math.min(3,pool.length);
     const chosen=[];
     if(seedPost)chosen.push(seedPost);
@@ -620,18 +722,21 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     }
     streamCursor=chosen.length%pool.length;
 
-    const starts=[
-      {x:Math.max(14,w*0.08),y:Math.max(122,h*0.16),vx:-0.045,vy:-0.015},
-      {x:Math.max(14,w*0.30),y:Math.max(122,h*0.42),vx:-0.045,vy:0.012},
-      {x:Math.max(14,w*0.12),y:Math.max(122,h*0.66),vx:-0.045,vy:-0.012}
-    ];
+    const anchors=computeVaultAnchors(chosen.length);
 
-    $("river").replaceChildren(...chosen.map((post,i)=>{
+    river.replaceChildren(...chosen.map((post,i)=>{
       const b=document.createElement("button");
-      b.type="button";b.className="post";b.postData=post;
-      paintFloatingCard(b,post,i);
-      const st=starts[i%starts.length];
-      b.x=st.x;b.y=st.y;b.vx=st.vx;b.vy=st.vy;
+      b.type="button";
+      b.postData=post;
+      b.zone=anchors[i].zone;
+      b.anchorX=anchors[i].x;
+      b.anchorY=anchors[i].y;
+      b.x=anchors[i].x;
+      b.y=anchors[i].y;
+      b.vx=0;
+      b.vy=0;
+      paintVaultCard(b,post,i);
+
       let startX=0,startY=0,dragged=false;
       b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;dragged=false});
       b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)dragged=true});
@@ -642,6 +747,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       });
       return b;
     }));
+    applyVaultTransforms();
   }
 
   function renderSinglePost(post,enterX=0,enterY=0){
@@ -764,10 +870,13 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const isHome=mode==="home";
     $("back").hidden=isHome;
     $("bg").hidden=!isHome;
-    $("river").hidden=mode!=="floating";
+    river.hidden=mode!=="floating";
     $("reel").hidden=mode!=="single";
     $("title").textContent=isHome?"Air Social":(vault||"Air Social");
-    if(mode==="floating")selectedPost=null;
+    if(mode==="floating"){
+      selectedPost=null;
+      applyVaultTransforms();
+    }
     document.querySelectorAll(".v-chip").forEach(c=>c.classList.toggle("active",c.dataset.v===vault));
   }
 
@@ -776,7 +885,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     closeMeHub();
     if(!vault){
       activePool=[];
-      mode="home";selectedPost=null;$("river").replaceChildren();syncMode();seedDriftStream();return;
+      mode="home";selectedPost=null;river.replaceChildren();syncMode();seedDriftStream();return;
     }
     activePool=postsFor(vault);
     logActivity(`Entered ${vault}`);
@@ -788,12 +897,12 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     closeMeHub();
     if(!vault)vault=post.vault||"🎲 Random";
     if(!activePool.length)activePool=postsFor(vault);
-    $("river").replaceChildren();
+    river.replaceChildren();
     mode="single";syncMode();renderSinglePost(post);
   }
 
   $("back").onclick=()=>{
-    if(mode==="single"&&$("river").children.length===0){
+    if(mode==="single"&&river.children.length===0){
       enterVault(null);
     }else if(mode==="single"){
       mode="floating";syncMode();floatPosts(selectedPost);
@@ -809,9 +918,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
-  // Omni-directional glide + drag in open vaults with gentle anti-overlap separation
-  const river=$("river");
-  let riverDrag=null,lastRiverTs=0;
+  // Controlled slide interaction: cards stay stationary until slid, then glide cleanly and settle
+  let riverDrag=null;
+  let slideImpulseX=0,slideImpulseY=0;
 
   function cycleRiverCard(b){
     const pool=activePool.length?activePool:postsFor(vault);
@@ -819,49 +928,96 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const p=pickDistinctPost(pool,b);
     if(!p)return;
     b.postData=p;
-    paintFloatingCard(b,p,streamCursor);
+    paintVaultCard(b,p,streamCursor);
   }
 
-  function pushRiverDelta(dx,dy,vxInst,vyInst){
-    const w=river.clientWidth||390,h=river.clientHeight||844;
+  function slideRiverBy(dx,dy,triggerCycleIfPast=false){
+    const w=river.clientWidth||390;
+    const h=river.clientHeight||844;
     for(const b of river.children){
       b.x+=dx;
       b.y+=dy;
-      if(typeof vxInst==="number"){
-        b.vx=b.vx*0.55+vxInst*0.45;
-        b.vy=b.vy*0.55+vyInst*0.45;
+      if(triggerCycleIfPast){
+        const cw=b.offsetWidth||340;
+        const ch=b.offsetHeight||165;
+        if(b.x<-cw*0.65){
+          cycleRiverCard(b);
+          b.x=w+16;
+        }else if(b.x>w-24){
+          cycleRiverCard(b);
+          b.x=-cw-16;
+        }
+        if(b.y<96){
+          cycleRiverCard(b);
+          b.y=h-120-ch;
+        }else if(b.y>h-104){
+          cycleRiverCard(b);
+          b.y=114;
+        }
       }
-      const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
-      if(b.x<-cw-36){b.x=w+28;cycleRiverCard(b)}
-      else if(b.x>w+36){b.x=-cw-28;cycleRiverCard(b)}
-      if(b.y<108-ch){b.y=Math.max(122,h-ch-130);cycleRiverCard(b)}
-      else if(b.y>h-96){b.y=120;cycleRiverCard(b)}
     }
+    applyVaultTransforms();
   }
 
   river.addEventListener("pointerdown",e=>{
     if(mode!=="floating")return;
     closeMeHub();
-    riverDrag={x:e.clientX,y:e.clientY};
-    lastRiverTs=performance.now();
+    riverDrag={x:e.clientX,y:e.clientY,vx:0,vy:0,ts:performance.now()};
+    slideImpulseX=0;
+    slideImpulseY=0;
   });
+
   river.addEventListener("pointermove",e=>{
     if(!riverDrag||mode!=="floating")return;
     const now=performance.now();
-    const dt=Math.max(8,now-lastRiverTs);
-    lastRiverTs=now;
-    const dx=e.clientX-riverDrag.x,dy=e.clientY-riverDrag.y;
-    riverDrag={x:e.clientX,y:e.clientY};
-    pushRiverDelta(dx*1.1,dy*1.1,dx/dt,dy/dt);
+    const dt=Math.max(8,now-riverDrag.ts);
+    const dx=(e.clientX-riverDrag.x)*0.82;
+    const dy=(e.clientY-riverDrag.y)*0.82;
+    riverDrag.vx=dx/dt;
+    riverDrag.vy=dy/dt;
+    riverDrag.x=e.clientX;
+    riverDrag.y=e.clientY;
+    riverDrag.ts=now;
+    slideRiverBy(dx,dy,false);
   });
-  river.addEventListener("pointerup",()=>{riverDrag=null});
-  river.addEventListener("pointercancel",()=>{riverDrag=null});
+
+  function finishRiverSlide(){
+    if(!riverDrag)return;
+    const speed=Math.hypot(riverDrag.vx,riverDrag.vy);
+    if(speed>0.22){
+      slideImpulseX=Math.max(-16,Math.min(16,riverDrag.vx*11));
+      slideImpulseY=Math.max(-16,Math.min(16,riverDrag.vy*11));
+    }
+    riverDrag=null;
+  }
+  river.addEventListener("pointerup",finishRiverSlide);
+  river.addEventListener("pointercancel",finishRiverSlide);
+
   river.addEventListener("wheel",e=>{
     if(mode!=="floating")return;
     e.preventDefault();
-    const dx=-e.deltaX*0.9,dy=-e.deltaY*0.9;
-    pushRiverDelta(dx,dy,dx*0.035,dy*0.035);
+    const dx=Math.max(-24,Math.min(24,-e.deltaX*0.65));
+    const dy=Math.max(-24,Math.min(24,-e.deltaY*0.65));
+    slideRiverBy(dx,dy,true);
+    slideImpulseX=dx*0.35;
+    slideImpulseY=dy*0.35;
   },{passive:false});
+
+  addEventListener("resize",()=>{
+    if(mode==="floating"&&!river.hidden){
+      const anchors=computeVaultAnchors(river.children.length);
+      Array.from(river.children).forEach((b,i)=>{
+        if(!anchors[i])return;
+        b.zone=anchors[i].zone;
+        b.anchorX=anchors[i].x;
+        b.anchorY=anchors[i].y;
+        b.x=anchors[i].x;
+        b.y=anchors[i].y;
+        paintVaultCard(b,b.postData,i);
+      });
+      applyVaultTransforms();
+    }
+  });
 
   let prevTs=0;
   (function tick(ts){
@@ -882,53 +1038,55 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       }
     }
 
-    if(mode==="floating"&&!river.hidden){
-      const w=river.clientWidth||390,h=river.clientHeight||844;
-      const cards=Array.from(river.children);
-      for(const b of cards){
-        if(!riverDrag&&!calm){
-          b.x+=b.vx*dt;
-          b.y+=b.vy*dt;
-          b.vx*=0.96;
-          b.vy*=0.96;
-          if(Math.hypot(b.vx,b.vy)<0.03){
-            b.vx+=(b.vx>=0?0.004:-0.004);
-          }
-        }
-        const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
-        if(b.x<-cw-36){b.x=w+28;cycleRiverCard(b)}
-        else if(b.x>w+36){b.x=-cw-28;cycleRiverCard(b)}
-        if(b.y<108-ch){b.y=Math.max(122,h-ch-130);cycleRiverCard(b)}
-        else if(b.y>h-96){b.y=120;cycleRiverCard(b)}
+    if(mode==="floating"&&!river.hidden&&!riverDrag){
+      const w=river.clientWidth||390;
+      const h=river.clientHeight||844;
+      let moved=false;
+
+      if(Math.abs(slideImpulseX)>0.15||Math.abs(slideImpulseY)>0.15){
+        moved=true;
+        slideRiverBy(slideImpulseX,slideImpulseY,true);
+        slideImpulseX*=0.86;
+        slideImpulseY*=0.86;
       }
 
-      for(let i=0;i<cards.length;i++){
-        for(let j=i+1;j<cards.length;j++){
-          const a=cards[i],b=cards[j];
-          const aw=a.offsetWidth||248,ah=a.offsetHeight||176;
-          const bw=b.offsetWidth||248,bh=b.offsetHeight||176;
-          const ax=a.x+aw*0.5,ay=a.y+ah*0.5;
-          const bx=b.x+bw*0.5,by=b.y+bh*0.5;
-          const dx=bx-ax,dy=by-ay;
-          const minX=(aw+bw)*0.54,minY=(ah+bh)*0.54;
-          if(Math.abs(dx)<minX&&Math.abs(dy)<minY){
-            const pushY=(dy>=0?1:-1)*0.65;
-            const pushX=(dx>=0?1:-1)*0.45;
-            a.x-=pushX;a.y-=pushY;
-            b.x+=pushX;b.y+=pushY;
-          }
+      for(const b of river.children){
+        const cw=b.offsetWidth||340;
+        const ch=b.offsetHeight||165;
+        if(b.x<-cw*0.55){
+          cycleRiverCard(b);
+          b.x=w+12;
+          moved=true;
+        }else if(b.x>w-20){
+          cycleRiverCard(b);
+          b.x=-cw-12;
+          moved=true;
+        }
+        if(b.y<96){
+          cycleRiverCard(b);
+          b.y=h-120-ch;
+          moved=true;
+        }else if(b.y>h-104){
+          cycleRiverCard(b);
+          b.y=114;
+          moved=true;
+        }
+
+        const dx=b.anchorX-b.x;
+        const dy=b.anchorY-b.y;
+        if(Math.abs(dx)>0.2||Math.abs(dy)>0.2){
+          b.x+=dx*0.18;
+          b.y+=dy*0.18;
+          moved=true;
+        }else if(moved){
+          b.x=b.anchorX;
+          b.y=b.anchorY;
         }
       }
 
-      for(const b of cards){
-        const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
-        const fx=Math.min(1,(b.x+cw*0.5)/75,(w-(b.x+cw*0.5))/75);
-        const fy=Math.min(1,(b.y+ch*0.5-104)/75,(h-112-(b.y+ch*0.5))/75);
-        const op=Math.max(0.2,Math.min(1,Math.min(fx,fy)));
-        b.style.transform=`translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
-        b.style.opacity=op.toFixed(2);
-      }
+      if(moved)applyVaultTransforms();
     }
+
     requestAnimationFrame(tick);
   })();
 
