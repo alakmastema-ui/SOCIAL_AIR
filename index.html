@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<meta name="theme-color" content="#06070b">
 <title>Air Social</title>
 <style>
 :root{--bg:#06070b;--fg:#f4f6fc;--card:#12151f;--line:rgba(255,255,255,.15);--ac:#b8a7ff;--mut:#9aa5bd;color-scheme:dark}
@@ -18,8 +24,10 @@ button,input,textarea,select{font:inherit;color:var(--fg)}
 .ig-feed{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:0 12px}
 .ig-post{width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.55);cursor:pointer;text-align:left}
 .ig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:13px}
-.ig-author{font-weight:700;color:var(--fg)}
-.ig-vault{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.28);padding:3px 8px;border-radius:999px}
+.ig-brand-wrap{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.ig-app-icon{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.18)}
+.ig-author{font-weight:700;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-vault{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.28);padding:3px 8px;border-radius:999px;flex:none}
 .ig-media{width:100%;aspect-ratio:4/3;max-height:62vh;overflow:hidden;background:#0a0c12}
 .ig-media img{width:100%;height:100%;object-fit:cover;display:block}
 .ig-cap{padding:11px 14px 13px;font-size:14px;font-weight:600;line-height:1.35;color:var(--fg);overflow-wrap:anywhere}
@@ -27,6 +35,7 @@ button,input,textarea,select{font:inherit;color:var(--fg)}
 #chrome{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.94),rgba(6,7,11,0));pointer-events:none}
 #chrome>*{pointer-events:auto}
 header{display:flex;align-items:center;gap:8px}
+.app-mark{width:26px;height:26px;border-radius:8px;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.2)}
 h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .btn{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:rgba(22,26,38,.92);cursor:pointer;touch-action:manipulation}
 .btn.pri{border:0;background:var(--ac);color:#11131d;font-weight:600}
@@ -142,6 +151,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 <div id="chrome">
   <header>
     <button id="back" class="btn" type="button" hidden>← Back</button>
+    <img id="header-icon512" class="app-mark" alt="Air Social 512 icon">
     <h1 id="title">Air Social</h1>
   </header>
   <form id="find">
@@ -207,6 +217,46 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
 <script>
 (function(){
+  // App icons from repo: icon-512.png and icon-192.png with canvas fallbacks
+  const fallbackIcons={};
+  function getFallbackIcon(size){
+    if(fallbackIcons[size])return fallbackIcons[size];
+    const cv=document.createElement("canvas");
+    cv.width=size;cv.height=size;
+    const ctx=cv.getContext("2d");
+    const g=ctx.createLinearGradient(0,0,size,size);
+    g.addColorStop(0,"#1c1538");
+    g.addColorStop(0.55,"#4c378c");
+    g.addColorStop(1,"#080a10");
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,size,size);
+
+    ctx.fillStyle="#ffffff";
+    ctx.font=`800 ${Math.round(size*0.26)}px system-ui,-apple-system,sans-serif`;
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText("AS",size*0.5,size*0.48);
+
+    const url=cv.toDataURL("image/png");
+    fallbackIcons[size]=url;
+    return url;
+  }
+
+  function applyAppIcon(imgEl,size=512){
+    if(!imgEl)return;
+    const primary=size===192?"icon-192.png":"icon-512.png";
+    const secondary=size===192?"icon-512.png":"icon-192.png";
+    imgEl.src=primary;
+    imgEl.onerror=()=>{
+      imgEl.onerror=()=>{
+        imgEl.onerror=null;
+        imgEl.src=getFallbackIcon(size);
+      };
+      imgEl.src=secondary;
+    };
+  }
+  applyAppIcon(document.getElementById("header-icon512"),512);
+
   const artCache={};
   function makeGenreArtwork(author,tag,vault,idx){
     const key=`${vault}::${author}::${idx}`;
@@ -269,19 +319,33 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     ctx.fillRect(0,0,640,360);
     ctx.globalAlpha=1;
 
-    ctx.fillStyle="rgba(6,7,11,0.58)";
-    ctx.fillRect(28,28,310,36);
+    // Badge pill with safe padding and width clamping
+    const pillText=`${vault} · ${(tag||"").toUpperCase()}`;
+    ctx.font="700 15px system-ui,-apple-system,sans-serif";
+    const pillW=Math.min(584,ctx.measureText(pillText).width+28);
+    ctx.fillStyle="rgba(6,7,11,0.65)";
+    ctx.fillRect(28,26,pillW,36);
     ctx.fillStyle=c3;
-    ctx.font="700 16px system-ui,-apple-system,sans-serif";
-    ctx.fillText(`${vault} · ${(tag||"").toUpperCase()}`,40,52);
+    ctx.textAlign="left";
+    ctx.textBaseline="middle";
+    ctx.fillText(pillText,42,44,pillW-24);
 
+    // Auto-fit author title so long names like "A. R. Rahman" never clip
+    let titleSize=38;
+    ctx.font=`800 ${titleSize}px system-ui,-apple-system,sans-serif`;
+    const maxTitleW=584;
+    while(titleSize>22&&ctx.measureText(author).width>maxTitleW){
+      titleSize-=2;
+      ctx.font=`800 ${titleSize}px system-ui,-apple-system,sans-serif`;
+    }
     ctx.fillStyle="#ffffff";
-    ctx.font="800 38px system-ui,-apple-system,sans-serif";
-    ctx.fillText(author,28,225);
+    ctx.textAlign="left";
+    ctx.textBaseline="alphabetic";
+    ctx.fillText(author,28,228,maxTitleW);
 
-    ctx.fillStyle="rgba(255,255,255,0.68)";
+    ctx.fillStyle="rgba(255,255,255,0.72)";
     ctx.font="600 18px system-ui,-apple-system,sans-serif";
-    ctx.fillText(`#0${idx+1} · Live Stream`,28,265);
+    ctx.fillText(`#0${idx+1} · Live Stream`,28,268,maxTitleW);
 
     const url=cv.toDataURL("image/jpeg",0.84);
     artCache[key]=url;
@@ -523,9 +587,16 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
       const head=document.createElement("div");
       head.className="ig-head";
+      const brandWrap=document.createElement("span");
+      brandWrap.className="ig-brand-wrap";
+      const appIcon=document.createElement("img");
+      appIcon.className="ig-app-icon";
+      appIcon.alt="Air Social icon";
+      applyAppIcon(appIcon,192);
       const au=document.createElement("span");au.className="ig-author";au.textContent=item.author;
+      brandWrap.append(appIcon,au);
       const vl=document.createElement("span");vl.className="ig-vault";vl.textContent=item.vault;
-      head.append(au,vl);
+      head.append(brandWrap,vl);
 
       const media=document.createElement("div");
       media.className="ig-media";
