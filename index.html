@@ -14,10 +14,10 @@ button,input,textarea,select{font:inherit;color:var(--fg)}
 
 /* Quiet home ambient layer — auto-drifts AND responds to drag/scroll */
 #bg{position:fixed;inset:0;z-index:25;overflow:hidden;background:var(--bg);cursor:pointer;touch-action:none}
-.bg-drift{position:absolute;left:50%;transform:translate3d(-50%,110vh,0);width:min(86vw,360px);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:13px 15px;background:rgba(15,18,27,.44);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:7px;text-align:left;z-index:26}
-.bg-drift .t{font-size:17px;font-weight:600;line-height:1.25;color:rgba(244,246,252,.62);overflow-wrap:anywhere}
-.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(184,167,255,.6);display:flex;justify-content:space-between;gap:8px}
-.bg-drift img{width:100%;max-height:164px;object-fit:cover;border-radius:12px;display:block;opacity:.64}
+.bg-drift{position:absolute;left:50%;transform:translate3d(-50%,110vh,0);width:min(86vw,360px);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:12px 14px;background:rgba(15,18,27,.56);box-shadow:0 8px 24px rgba(0,0,0,.26);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:8px;text-align:left;z-index:26}
+.bg-drift .t{font-size:16px;font-weight:600;line-height:1.25;color:rgba(244,246,252,.78);overflow-wrap:anywhere}
+.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(184,167,255,.72);display:flex;justify-content:space-between;gap:8px}
+.bg-drift img{width:100%;height:142px;object-fit:cover;border-radius:12px;display:block;opacity:.76}
 
 #chrome{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.94),rgba(6,7,11,0));pointer-events:none}
 #chrome>*{pointer-events:auto}
@@ -49,12 +49,15 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
 /* Bigger, spaced-out, unhurried directional vault stream */
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
-.post{position:absolute;left:0;top:0;width:min(84vw,300px);padding:15px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.62);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:10px;will-change:transform,opacity;touch-action:manipulation}
-.pic{display:grid;place-items:center;height:132px;border-radius:14px;font-size:44px;pointer-events:none}
-.post img{display:block;width:100%;height:100%;object-fit:cover;border-radius:14px;pointer-events:none}
-.post-cap{font-size:16px;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
+.post{position:absolute;left:0;top:0;width:min(84vw,300px);padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.62);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:9px;will-change:transform,opacity;touch-action:manipulation}
+.pic{position:relative;display:grid;place-items:center;height:142px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pic-plate{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center}
+.pic-em{font-size:32px;line-height:1}
+.pic-sub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.post-cap{font-size:15px;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
 .post-meta{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.post-dir{font-size:11px;color:var(--ac);opacity:.85}
+.post-dir{font-size:11px;color:var(--ac);opacity:.9}
 
 /* Single screen moving to another single */
 #reel{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;background:var(--bg)}
@@ -62,10 +65,10 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 .reel-card{width:100%;max-width:440px;height:100%;max-height:600px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
 .reel-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
 .reel-author{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;touch-action:manipulation}
-.reel-visual{flex:1;min-height:120px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:16px;overflow:hidden;position:relative}
+.reel-visual{flex:1;min-height:120px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:14px;overflow:hidden;position:relative}
 .reel-visual img{width:100%;height:100%;object-fit:cover;border-radius:14px}
-.reel-emoji{font-size:50px;line-height:1;margin-bottom:8px}
-.reel-title{margin:0;font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.reel-emoji{font-size:44px;line-height:1;margin-bottom:8px}
+.reel-title{margin:0;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 
 .look-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-overflow-scrolling:touch}
 .look-strip::-webkit-scrollbar{display:none}
@@ -141,14 +144,14 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     <h1 id="title">Air Social</h1>
   </header>
   <form id="find">
-    <input id="who" placeholder="Fly to a person: Meera, Kabir, Zoya, SpaceX" aria-label="Find a person or entity">
+    <input id="who" placeholder="Fly to a figure or giant: Nolan, Ronaldo, SpaceX, LVMH" aria-label="Find a figure, artist, leader, or company">
     <button type="submit">Fly</button>
   </form>
 </div>
 
 <!-- Touching Me fans out Notification, Request, Activity, Active Companions, and Profile -->
 <div id="me-hub">
-  <button id="me-pill" type="button" aria-label="Me menu">Me<span id="me-badge" class="badge">3</span></button>
+  <button id="me-pill" type="button" aria-label="Me menu">Me<span id="me-badge" class="badge">5</span></button>
   <button type="button" class="me-orb" data-orb="notifications">🔔 Notifications</button>
   <button type="button" class="me-orb" data-orb="requests">📩 Requests</button>
   <button type="button" class="me-orb" data-orb="activity">⚡ Activity</button>
@@ -203,64 +206,68 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
 <script>
 (function(){
+  const WIKI=(file)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=640`;
+
   const catalog={
     "🎬 Entertainment":[
-      {author:"Kabir",text:"A scene with no dialogue",tag:"Cinema"},
-      {author:"Meera",text:"Street play at the corner",tag:"Live"},
-      {author:"Zoya",text:"One-minute short film",tag:"Indie"},
-      {author:"Kabir",text:"Soundtrack recorded on a rainy balcony",tag:"Audio"},
-      {author:"Meera",text:"Single take at dusk before the lights come on",tag:"Film"}
+      {author:"Christopher Nolan",text:"Practical IMAX framing & theatrical scale on set",tag:"Cinema",img:WIKI("Fashion show backstage.jpg")},
+      {author:"A. R. Rahman",text:"Layered score & live ensemble session notes",tag:"Music",img:WIKI("Fashion show backstage.jpg")},
+      {author:"A24",text:"Director-driven festival cinema & indie distribution",tag:"Studio",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Hayao Miyazaki",text:"Hand-painted background frames & quiet pacing",tag:"Animation",img:WIKI("Fashion show backstage.jpg")}
     ],
     "👗 Fashion":[
-      {author:"Meera",text:"Pheran, styled new",tag:"Heritage"},
-      {author:"Zoya",text:"Thrift find of the week",tag:"Street"},
-      {author:"Kabir",text:"Colour of the day: charcoal & raw wool",tag:"Palette"},
-      {author:"Meera",text:"Heavy cotton weave in cold wind",tag:"Textile"}
+      {author:"LVMH",text:"Maison heritage craft & global runway house",tag:"Luxury House",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Sabyasachi",text:"Handloom embroidery, zardozi & bridal archive",tag:"Couture",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Zendaya",text:"Sculptural red-carpet tailoring & archive pulls",tag:"Style Icon",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Rick Owens",text:"Monochrome silhouette study & raw drape proportions",tag:"Avant-Garde",img:WIKI("Fashion show backstage.jpg")}
     ],
     "🤝 Social":[
-      {author:"Zoya",text:"Who made your day?",tag:"Prompt"},
-      {author:"Meera",text:"Ask your neighbour what they are reading",tag:"Circle"},
-      {author:"Kabir",text:"A small kindness with zero announcement",tag:"Note"}
+      {author:"Cristiano Ronaldo",text:"Global stadium discipline, training & match focus",tag:"Sports Icon",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Virat Kohli",text:"Chase mindset, footwork & high-pressure innings",tag:"Cricket",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Narendra Modi",text:"Public address, civic outreach & statecraft",tag:"Political Figure",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Malala Yousafzai",text:"Girls' education advocacy & global youth forum",tag:"Changemaker",img:WIKI("Fashion show backstage.jpg")}
     ],
     "🧗 Adventure":[
-      {author:"Zoya",text:"Trek before sunrise",tag:"Ridge"},
-      {author:"Kabir",text:"A road with no plan",tag:"Detour"},
-      {author:"Meera",text:"First snow walk",tag:"Winter"},
-      {author:"Zoya",text:"Camp stove boiling water above the tree line",tag:"Highland"}
+      {author:"Reinhold Messner",text:"High-altitude 8,000m ridge traverse without oxygen",tag:"Mountaineer",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Bachendri Pal",text:"Summit discipline & Himalayan expedition leadership",tag:"Expedition",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Alex Honnold",text:"Free-solo granite wall movement & route precision",tag:"Climbing",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Patagonia",text:"Alpine gear durability & wildland stewardship",tag:"Outdoor Giant",img:WIKI("Fashion show backstage.jpg")}
     ],
     "🐅 Wildlife":[
-      {author:"Zoya",text:"Tiger at the water",tag:"Habitat"},
-      {author:"Meera",text:"Birds on the lake at first light",tag:"Dawn"},
-      {author:"Kabir",text:"A very bold monkey guarding the trail",tag:"Field"},
-      {author:"Zoya",text:"Tracks in soft mud after monsoon rain",tag:"Spoor"}
+      {author:"Project Tiger",text:"Corridor habitat protection & big-cat census",tag:"Conservation",img:WIKI("YVJ tiger 2.jpg")},
+      {author:"David Attenborough",text:"Natural history storytelling across fragile biomes",tag:"Naturalist",img:WIKI("YVJ tiger revival.jpg")},
+      {author:"WWF",text:"Cross-border wildlife corridors & anti-poaching",tag:"Global Body",img:WIKI("YVJ tiger 2.jpg")},
+      {author:"Valmik Thapar",text:"Ranthambhore field observation & tiger ecology",tag:"Field Notes",img:WIKI("YVJ tiger revival.jpg")}
     ],
     "🚀 Space":[
-      {author:"SpaceX",text:"Starship booster catch telemetry & launch tower update",tag:"Launch"},
-      {author:"SpaceX",text:"Orbital propellant transfer & heatshield tile test",tag:"Deep Space"},
-      {author:"Orbital Lab",text:"Junk circling overhead — tracking low-Earth debris",tag:"Orbit"},
-      {author:"Night Sky",text:"Night sky diary: Jupiter & moons through binoculars",tag:"Skywatch"},
-      {author:"Orbital Lab",text:"Reusable fairing descent profile over the ocean",tag:"Recovery"}
+      {author:"SpaceX",text:"Super Heavy booster flight & orbital Starship tests",tag:"Launch Giant",img:WIKI("Launch of SpaceX Starship 6 rocket seen from the International Space Station (iss072e220161, cropped).jpg")},
+      {author:"ISRO",text:"Lunar south-pole exploration & heavy launch vehicles",tag:"Space Agency",img:WIKI("Launch of SpaceX Starship 6 rocket seen from the International Space Station (iss072e220161, cropped).jpg")},
+      {author:"NASA",text:"Deep-space telemetry, Artemis & orbital research",tag:"Space Agency",img:WIKI("Launch of SpaceX Starship 6 rocket seen from the International Space Station (iss072e220161, cropped).jpg")},
+      {author:"Blue Origin",text:"Suborbital & orbital heavy-lift propulsion program",tag:"Aerospace",img:WIKI("Launch of SpaceX Starship 6 rocket seen from the International Space Station (iss072e220161, cropped).jpg")}
     ],
     "🤖 AI":[
-      {author:"Kabir",text:"The king is dumb today",tag:"Satire"},
-      {author:"Meera",text:"Show your AI short with real pacing",tag:"Cinema"},
-      {author:"Zoya",text:"One honest prompt — no buzzwords",tag:"Craft"},
-      {author:"Kabir",text:"Where local tools beat cloud latency",tag:"Systems"}
+      {author:"OpenAI",text:"Multimodal reasoning models & agentic tooling",tag:"AI Lab",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Demis Hassabis",text:"Scientific discovery, protein folding & general AI",tag:"AI Leader",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Anthropic",text:"Constitutional alignment & enterprise safety research",tag:"AI Lab",img:WIKI("Fashion show backstage.jpg")},
+      {author:"NVIDIA",text:"Accelerated GPU clusters & AI factory compute",tag:"Compute Giant",img:WIKI("Fashion show backstage.jpg")}
     ],
     "💡 Latest tech":[
-      {author:"Kabir",text:"Gadget that surprised you this week",tag:"Hardware"},
-      {author:"Meera",text:"Built on a phone from scratch",tag:"Mobile"},
-      {author:"Zoya",text:"Gestures without touch on near-field sensors",tag:"Interface"}
+      {author:"Apple",text:"Custom silicon efficiency & spatial device ecosystem",tag:"Tech Giant",img:WIKI("Fashion show backstage.jpg")},
+      {author:"TSMC",text:"Sub-nanometer wafer fabrication & advanced packaging",tag:"Semiconductors",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Samsung",text:"Foldable displays, memory chips & mobile hardware",tag:"Hardware Giant",img:WIKI("Fashion show backstage.jpg")},
+      {author:"ASML",text:"Extreme ultraviolet lithography systems for chipmakers",tag:"Deep Tech",img:WIKI("Fashion show backstage.jpg")}
     ],
     "📈 Economics":[
-      {author:"Meera",text:"The price of chai and how margins shift",tag:"Micro"},
-      {author:"Kabir",text:"Barter story from an old market lane",tag:"Trade"},
-      {author:"Zoya",text:"A small shop’s trick that keeps regulars coming",tag:"Retail"}
+      {author:"Reserve Bank of India",text:"Monetary policy, liquidity & inflation targeting",tag:"Central Bank",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Raghuram Rajan",text:"Macroeconomic stability, credit cycles & growth",tag:"Economist",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Berkshire Hathaway",text:"Long-horizon capital allocation & insurance float",tag:"Conglomerate",img:WIKI("Fashion show backstage.jpg")},
+      {author:"IMF",text:"Global trade outlook, sovereign debt & currency flows",tag:"Global Institution",img:WIKI("Fashion show backstage.jpg")}
     ],
     "🔬 Science":[
-      {author:"Zoya",text:"Why is the night dark? Olbers' paradox in plain words",tag:"Cosmology"},
-      {author:"Meera",text:"Kitchen experiment: surface tension & heat",tag:"Physics"},
-      {author:"Kabir",text:"Ask a silly question until the real law shows up",tag:"Inquiry"}
+      {author:"CERN",text:"High-energy particle collisions & detector physics",tag:"Physics Lab",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Katie Bouman",text:"Computational imaging & black-hole shadow reconstruction",tag:"Astrophysics",img:WIKI("Fashion show backstage.jpg")},
+      {author:"CRISPR Therapeutics",text:"Precision gene editing & molecular medicine",tag:"Biotech",img:WIKI("Fashion show backstage.jpg")},
+      {author:"Max Planck Institute",text:"Fundamental research across physics, biology & matter",tag:"Research Institute",img:WIKI("Fashion show backstage.jpg")}
     ],
     "🎲 Random":[]
   };
@@ -276,10 +283,46 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   ];
 
   const people={
-    meera:{role:"Visual Storyteller",bio:"Quiet mornings, first snow, and warm kahwa.",vault:"👗 Fashion",flyby:142,online:true,status:"In 👗 Fashion",moments:[["3 hours ago","First snow on my window"],["5 days ago","Tried a new kahwa"],["2 years ago","My first charcoal sketch"]]},
-    kabir:{role:"Stage & Sound",bio:"Street theatre, late rehearsals, and open corners.",vault:"🎬 Entertainment",flyby:98,online:true,status:"In 🎬 Entertainment",moments:[["1 day ago","Street play tonight at the corner"],["3 months ago","Rehearsal chaos before opening night"]]},
-    zoya:{role:"Field Explorer",bio:"Trail notes, mountain light, and high-altitude trails.",vault:"🧗 Adventure",flyby:184,online:true,status:"On 🧗 Adventure",moments:[["20 minutes ago","Spotted movement along the upper ridge"],["1 year ago","Trek photos from the pass"]]},
-    spacex:{role:"Aerospace Channel",bio:"Orbital rockets, rapid reusability, and deep-space missions.",vault:"🚀 Space",flyby:940,online:false,status:"Telemetry live",moments:[["Live window","Booster catch & orbital flight milestone"],["Telemetry","Super Heavy static fire & thermal check"],["Manifest","Next payload integration on the pad"]]}
+    "christopher nolan":{role:"Film Director",bio:"Feature cinema, IMAX format craft, and non-linear storytelling.",vault:"🎬 Entertainment",flyby:840,online:true,status:"On set · 🎬 Entertainment",moments:[["Archive","70mm IMAX camera rigs & practical set builds"],["Craft","Sound design & score dynamics in cinema"]]},
+    "a. r. rahman":{role:"Composer & Musician",bio:"Film scores, live concerts, and cross-cultural sound.",vault:"🎬 Entertainment",flyby:910,online:true,status:"Studio session · 🎬 Entertainment",moments:[["Live","Orchestral arrangements & electronic textures"],["Catalog","Soundtracks across cinema & stage"]]},
+    "a24":{role:"Film & TV Studio",bio:"Independent cinema, auteur directors, and cultural releases.",vault:"🎬 Entertainment",flyby:620,online:false,status:"Festival slate",moments:[["Slate","Festival premieres & director spotlights"]]},
+    "hayao miyazaki":{role:"Animation Director",bio:"Hand-drawn animation, flight motifs, and world-building.",vault:"🎬 Entertainment",flyby:780,online:false,status:"Studio archive",moments:[["Frames","Hand-painted cels & pastoral world-building"]]},
+    "lvmh":{role:"Luxury Maison Group",bio:"Global fashion houses, leather goods, champagne, and watches.",vault:"👗 Fashion",flyby:1120,online:true,status:"Runway season · 👗 Fashion",moments:[["Houses","Heritage craftsmanship across Paris & Milan"]]},
+    "sabyasachi":{role:"Fashion Designer",bio:"Indian textiles, heritage embroidery, and contemporary couture.",vault:"👗 Fashion",flyby:530,online:true,status:"Atelier · 👗 Fashion",moments:[["Craft","Handloom weaves & bespoke detailing"]]},
+    "zendaya":{role:"Actor & Style Icon",bio:"Screen performances and editorial fashion appearances.",vault:"👗 Fashion",flyby:1450,online:true,status:"Editorial · 👗 Fashion",moments:[["Lookbook","Architectural tailoring & press tours"]]},
+    "rick owens":{role:"Fashion Designer",bio:"Stark silhouettes, industrial materials, and runway staging.",vault:"👗 Fashion",flyby:490,online:false,status:"Paris showroom",moments:[["Silhouette","Monochrome proportions & outerwear"]]},
+    "cristiano ronaldo":{role:"Footballer",bio:"International goals, club football, and athletic longevity.",vault:"🤝 Social",flyby:2890,online:true,status:"Match prep · 🤝 Social",moments:[["Pitch","Set-piece precision & conditioning"]]},
+    "virat kohli":{role:"Cricketer",bio:"International batting milestones, fitness, and match intensity.",vault:"🤝 Social",flyby:2410,online:true,status:"Training · 🤝 Social",moments:[["Innings","Fourth-innings chases & cover drives"]]},
+    "narendra modi":{role:"Political Figure",bio:"Public policy, national infrastructure, and global diplomacy.",vault:"🤝 Social",flyby:1950,online:true,status:"Public address · 🤝 Social",moments:[["Briefing","Civic initiatives & summit dispatches"]]},
+    "malala yousafzai":{role:"Advocate & Author",bio:"Education access, youth leadership, and human rights.",vault:"🤝 Social",flyby:860,online:false,status:"Global forum",moments:[["Forum","Education policy & youth initiatives"]]},
+    "reinhold messner":{role:"Mountaineer",bio:"First ascents of all fourteen 8,000-meter peaks.",vault:"🧗 Adventure",flyby:410,online:false,status:"Alpine archive",moments:[["Ridge","High-altitude traverse & route history"]]},
+    "bachendri pal":{role:"Mountaineer",bio:"First Indian woman to summit Mount Everest and expedition mentor.",vault:"🧗 Adventure",flyby:470,online:true,status:"Expedition log · 🧗 Adventure",moments:[["Summit","Himalayan leadership & endurance"]]},
+    "alex honnold":{role:"Rock Climber",bio:"Big-wall climbing and high-consequence route ascents.",vault:"🧗 Adventure",flyby:680,online:true,status:"Granite wall · 🧗 Adventure",moments:[["Route","Pitch-by-pitch granite movement"]]},
+    "patagonia":{role:"Outdoor Company",bio:"Climbing, surfing, and alpine apparel built for longevity.",vault:"🧗 Adventure",flyby:590,online:false,status:"Field testing",moments:[["Gear","Storm shells & trail repair"]]},
+    "project tiger":{role:"Conservation Program",bio:"Tiger reserve management, prey base recovery, and forest corridors.",vault:"🐅 Wildlife",flyby:740,online:true,status:"Reserve patrol · 🐅 Wildlife",moments:[["Habitat","Camera-trap monitoring & forest corridors"]]},
+    "david attenborough":{role:"Broadcaster & Naturalist",bio:"Documenting Earth's ecosystems, oceans, and wildlife behavior.",vault:"🐅 Wildlife",flyby:1320,online:false,status:"Nature archive",moments:[["Biome","Species behavior & habitat shifts"]]},
+    "wwf":{role:"Conservation Organization",bio:"Protecting endangered species and sustainable ecosystems.",vault:"🐅 Wildlife",flyby:650,online:true,status:"Field report · 🐅 Wildlife",moments:[["Corridors","Habitat protection & community programs"]]},
+    "valmik thapar":{role:"Wildlife Writer & Naturalist",bio:"Decades of field observation on tigers in Ranthambhore.",vault:"🐅 Wildlife",flyby:320,online:false,status:"Field notes",moments:[["Spoor","Territory shifts & monsoon ecology"]]},
+    "spacex":{role:"Aerospace Company",bio:"Orbital rockets, Super Heavy booster recovery, and Starship flights.",vault:"🚀 Space",flyby:2640,online:true,status:"Starbase pad · 🚀 Space",moments:[["Flight Test","Booster catch & orbital trajectory"]]},
+    "isro":{role:"Space Agency",bio:"Indian space exploration, lunar/planetary missions, and launch vehicles.",vault:"🚀 Space",flyby:1780,online:true,status:"Mission control · 🚀 Space",moments:[["Missions","Orbital insertion & launch cadence"]]},
+    "nasa":{role:"Space Agency",bio:"Human spaceflight, astrophysics observatories, and planetary science.",vault:"🚀 Space",flyby:2310,online:true,status:"Deep space · 🚀 Space",moments:[["Observatory","Deep-field imagery & orbital telemetry"]]},
+    "blue origin":{role:"Aerospace Company",bio:"Reusable rocket propulsion and orbital space infrastructure.",vault:"🚀 Space",flyby:710,online:false,status:"Engine test stand",moments:[["Propulsion","Methalox engine & orbital vehicle tests"]]},
+    "openai":{role:"AI Research & Products",bio:"Frontier models, reasoning systems, and developer tools.",vault:"🤖 AI",flyby:1890,online:true,status:"Model release · 🤖 AI",moments:[["Systems","Reasoning benchmarks & multimodal tools"]]},
+    "demis hassabis":{role:"AI Researcher",bio:"Deep learning for science, simulation, and general intelligence.",vault:"🤖 AI",flyby:940,online:true,status:"Research lab · 🤖 AI",moments:[["Science","Protein structure & scientific discovery"]]},
+    "anthropic":{role:"AI Safety & Research",bio:"Interpretability, alignment, and reliable AI systems.",vault:"🤖 AI",flyby:880,online:false,status:"Alignment research",moments:[["Safety","Model evaluation & steerability"]]},
+    "nvidia":{role:"Compute & AI Company",bio:"Accelerated computing, data-center GPUs, and simulation platforms.",vault:"🤖 AI",flyby:1750,online:true,status:"Compute cluster · 🤖 AI",moments:[["Silicon","Data-center interconnects & AI training"]]},
+    "apple":{role:"Consumer Tech Company",bio:"Integrated hardware, custom silicon, and operating systems.",vault:"💡 Latest tech",flyby:2120,online:true,status:"Hardware keynote · 💡 Latest tech",moments:[["Silicon","System-on-chip power efficiency"]]},
+    "tsmc":{role:"Semiconductor Foundry",bio:"Leading-edge chip manufacturing for global tech leaders.",vault:"💡 Latest tech",flyby:960,online:true,status:"Fab line · 💡 Latest tech",moments:[["Wafers","Advanced node lithography & packaging"]]},
+    "samsung":{role:"Electronics & Tech Giant",bio:"Displays, memory chips, smartphones, and home electronics.",vault:"💡 Latest tech",flyby:1340,online:false,status:"Display & memory",moments:[["Hardware","OLED panels & high-bandwidth memory"]]},
+    "asml":{role:"Semiconductor Equipment",bio:"Lithography systems enabling advanced microchips.",vault:"💡 Latest tech",flyby:670,online:false,status:"Optical systems",moments:[["Optics","Precision mirrors & EUV light sources"]]},
+    "reserve bank of india":{role:"Central Bank",bio:"Currency management, interest rates, and financial stability.",vault:"📈 Economics",flyby:830,online:true,status:"Policy review · 📈 Economics",moments:[["Policy","Repo rate stance & digital payments"]]},
+    "raghuram rajan":{role:"Economist",bio:"Financial markets, banking regulation, and development policy.",vault:"📈 Economics",flyby:720,online:false,status:"Macro notes",moments:[["Markets","Credit cycles & global trade"]]},
+    "berkshire hathaway":{role:"Holding Company",bio:"Insurance, rail, energy, and long-term equity holdings.",vault:"📈 Economics",flyby:990,online:false,status:"Annual report",moments:[["Capital","Cash reserves & operating businesses"]]},
+    "imf":{role:"International Institution",bio:"Global economic projections, financial stability, and policy advice.",vault:"📈 Economics",flyby:640,online:false,status:"World outlook",moments:[["Outlook","Growth forecasts & trade balances"]]},
+    "cern":{role:"Particle Physics Lab",bio:"High-energy physics experiments and accelerator science.",vault:"🔬 Science",flyby:890,online:true,status:"Collider run · 🔬 Science",moments:[["Physics","Collision data & particle detectors"]]},
+    "katie bouman":{role:"Computer Scientist & Astrophysicist",bio:"Computational imaging algorithms for radio interferometry.",vault:"🔬 Science",flyby:540,online:false,status:"Imaging lab",moments:[["Imaging","Synthetic aperture array reconstruction"]]},
+    "crispr therapeutics":{role:"Biotechnology Company",bio:"Gene-editing therapies and genetic disease research.",vault:"🔬 Science",flyby:480,online:false,status:"Clinical trials",moments:[["Genetics","Targeted editing & cellular therapies"]]},
+    "max planck institute":{role:"Scientific Research Network",bio:"Basic research across physics, chemistry, and life sciences.",vault:"🔬 Science",flyby:610,online:false,status:"Lab dispatches",moments:[["Research","Cross-disciplinary scientific papers"]]}
   };
 
   const $=id=>document.getElementById(id);
@@ -288,13 +331,13 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     me:{name:"Alak",role:"Creator & Director",bio:"Building visual stories & spaces.",avatar:""},
     mePos:null,
     requests:[
-      {id:"r1",from:"Meera",note:"Wants to co-drop in 👗 Fashion"},
-      {id:"r2",from:"Kabir",note:"Sent a companion ping for 🎬 Entertainment"}
+      {id:"r1",from:"SpaceX",note:"Shared orbital telemetry stream in 🚀 Space"},
+      {id:"r2",from:"Christopher Nolan",note:"Invited you to 🎬 Entertainment vault"}
     ],
     notifications:[
-      {id:"n1",text:"Zoya flew by your space",time:"4m ago"},
-      {id:"n2",text:"Meera liked 'Pheran, styled new'",time:"19m ago"},
-      {id:"n3",text:"New drop in 🚀 Space",time:"1h ago"}
+      {id:"n1",text:"Cristiano Ronaldo surfaced in 🤝 Social",time:"3m ago"},
+      {id:"n2",text:"OpenAI & NVIDIA updated in 🤖 AI",time:"16m ago"},
+      {id:"n3",text:"Project Tiger surfaced in 🐅 Wildlife",time:"45m ago"}
     ],
     activity:[
       {text:"Entered Air Social",time:"Just now"}
@@ -331,8 +374,10 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
 
   function normalizeItem(raw,v){
-    if(raw&&typeof raw==="object"&&raw.text)return{author:raw.author||"Alak",text:raw.text,tag:raw.tag||v,vault:v};
-    return{author:store.me.name||"Alak",text:String(raw),tag:v,vault:v};
+    if(raw&&typeof raw==="object"&&raw.text){
+      return{author:raw.author||"Alak",text:raw.text,tag:raw.tag||v,vault:v,img:raw.img||""};
+    }
+    return{author:store.me.name||"Alak",text:String(raw),tag:v,vault:v,img:""};
   }
 
   function postsFor(v){
@@ -363,6 +408,37 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   function lookClassFor(key){
     const id=store.looks[key]||"original";
     return (looks.find(l=>l.id===id)||looks[0]).cls;
+  }
+
+  function makeFallbackPlate(post,hue){
+    const plate=document.createElement("div");
+    plate.className="pic-plate";
+    plate.style.background=`linear-gradient(135deg,hsl(${hue} 58% 32%),hsl(${(hue+64)%360} 54% 18%))`;
+    const em=document.createElement("div");
+    em.className="pic-em";
+    em.textContent=(post.vault||"✨").split(" ")[0];
+    const sub=document.createElement("div");
+    sub.className="pic-sub";
+    sub.textContent=post.tag||post.author;
+    plate.append(em,sub);
+    return plate;
+  }
+
+  function attachSurfacedImage(container,post,hue){
+    const customImg=typeof post.text==="string"&&post.text.startsWith("data:image/")?post.text:"";
+    const src=customImg||post.img||"";
+    if(!src){
+      container.append(makeFallbackPlate(post,hue));
+      return;
+    }
+    const img=new Image();
+    img.src=src;
+    img.alt=`${post.author} — ${post.tag||post.vault}`;
+    img.loading="eager";
+    img.onerror=()=>{
+      container.replaceChildren(makeFallbackPlate(post,hue));
+    };
+    container.append(img);
   }
 
   function recordSeen(p){
@@ -405,17 +481,22 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const topMeta=document.createElement("div");
     topMeta.className="v";
     const s1=document.createElement("span");s1.textContent=item.vault;
-    const s2=document.createElement("span");s2.textContent=`@${item.author}`;
+    const s2=document.createElement("span");s2.textContent=item.author;
     topMeta.append(s1,s2);
     el.append(topMeta);
 
-    if(typeof item.text==="string"&&item.text.startsWith("data:image/")){
-      const img=new Image();img.src=item.text;img.alt="Uploaded post";
+    const imgSrc=(typeof item.text==="string"&&item.text.startsWith("data:image/"))?item.text:(item.img||"");
+    if(imgSrc){
+      const img=new Image();
+      img.src=imgSrc;
+      img.alt=item.author;
+      img.onerror=()=>img.remove();
       el.append(img);
-    }else{
-      const t=document.createElement("div");t.className="t";t.textContent=item.text;
-      el.append(t);
     }
+    const t=document.createElement("div");
+    t.className="t";
+    t.textContent=(typeof item.text==="string"&&item.text.startsWith("data:image/"))?`${item.author} · ${item.tag}`:`${item.author}: ${item.text}`;
+    el.append(t);
 
     el.addEventListener("click",e=>{
       e.stopPropagation();
@@ -495,17 +576,20 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const grade=lookClassFor(postKey(post));
     const meta=document.createElement("div");
     meta.className="post-meta";
-    meta.innerHTML=`<span>@${post.author}</span><span class="post-dir">${dirLabels[dir]||""}</span>`;
+    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${dirLabels[dir]||""}</span>`;
 
-    if(typeof post.text==="string"&&post.text.startsWith("data:image/")){
-      const pic=document.createElement("span");pic.className="pic "+grade;
-      const m=new Image();m.src=post.text;m.alt="Photo";pic.append(m);
-      el.replaceChildren(meta,pic);return;
+    const pic=document.createElement("span");
+    pic.className="pic "+grade;
+    attachSurfacedImage(pic,post,h);
+
+    const isPhotoOnly=typeof post.text==="string"&&post.text.startsWith("data:image/");
+    if(isPhotoOnly){
+      el.replaceChildren(meta,pic);
+      return;
     }
-    const pic=document.createElement("span");pic.className="pic "+grade;
-    pic.style.background=`linear-gradient(135deg,hsl(${h} 58% 36%),hsl(${(h+60)%360} 54% 22%))`;
-    pic.textContent=(post.vault||"✨").split(" ")[0];
-    const cap=document.createElement("span");cap.className="post-cap";cap.textContent=post.text;
+    const cap=document.createElement("span");
+    cap.className="post-cap";
+    cap.textContent=post.text;
     el.replaceChildren(meta,pic,cap);
   }
 
@@ -553,7 +637,8 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const activeLookId=store.looks[key]||"original";
     const activeLook=looks.find(l=>l.id===activeLookId)||looks[0];
     const h=[...String(post.text+post.author)].reduce((a,c)=>a+c.charCodeAt(0),0)*13%360;
-    const isImg=typeof post.text==="string"&&post.text.startsWith("data:image/");
+    const isPhotoOnly=typeof post.text==="string"&&post.text.startsWith("data:image/");
+    const surfSrc=isPhotoOnly?post.text:(post.img||"");
 
     const stage=document.createElement("div");
     stage.className="reel-stage";
@@ -568,7 +653,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     meta.className="reel-meta";
     const authorBtn=document.createElement("button");
     authorBtn.type="button";authorBtn.className="reel-author";
-    authorBtn.textContent=`@${post.author}`;
+    authorBtn.textContent=post.author;
     authorBtn.onclick=(e)=>{e.stopPropagation();flyToPerson(post.author)};
     const tagSpan=document.createElement("span");
     tagSpan.textContent=`${post.vault} · ${post.tag}`;
@@ -576,9 +661,25 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
     const visual=document.createElement("div");
     visual.className="reel-visual "+activeLook.cls;
-    if(isImg){
-      const img=new Image();img.src=post.text;img.alt="Post media";
+    if(surfSrc){
+      const img=new Image();
+      img.src=surfSrc;
+      img.alt=post.author;
+      img.onerror=()=>{
+        img.remove();
+        if(!isPhotoOnly){
+          const ti=document.createElement("h2");ti.className="reel-title";ti.textContent=post.text;
+          visual.append(ti);
+        }
+      };
       visual.append(img);
+      if(!isPhotoOnly){
+        const capOverlay=document.createElement("div");
+        capOverlay.style.cssText="position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(6,7,11,.78);backdrop-filter:blur(6px);text-align:left";
+        const ti=document.createElement("h2");ti.className="reel-title";ti.style.fontSize="15px";ti.textContent=post.text;
+        capOverlay.append(ti);
+        visual.append(capOverlay);
+      }
     }else{
       visual.style.background=`linear-gradient(145deg,hsl(${h} 58% 26%),hsl(${(h+68)%360} 62% 14%))`;
       visual.style.border="1px solid rgba(255,255,255,.12)";
@@ -613,7 +714,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     likeBtn.onclick=(e)=>{
       e.stopPropagation();
       store.liked[key]=!store.liked[key];
-      if(store.liked[key])logActivity(`Liked post by @${post.author}`);
+      if(store.liked[key])logActivity(`Liked ${post.author}`);
       save();
       renderSinglePost(post);
     };
@@ -857,7 +958,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const close=document.createElement("button");close.type="button";close.className="btn";close.textContent="✕ Close";
     close.onclick=()=>{activeSec=null;sh.hidden=true};
     const c=document.createElement("div");c.className="sheet-card";
-    const h=document.createElement("h2");h.style.margin="0";h.textContent=`Comments · @${post.author}`;
+    const h=document.createElement("h2");h.style.margin="0";h.textContent=`Comments · ${post.author}`;
     const sub=document.createElement("div");sub.style.cssText="font-size:13px;color:var(--mut)";
     sub.textContent=typeof post.text==="string"&&post.text.startsWith("data:image/")?"Photo post":post.text;
     c.append(h,sub);
@@ -870,7 +971,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       list.forEach(item=>{
         const row=document.createElement("div");row.className="comment-item";
         const body=document.createElement("div");
-        const sm=document.createElement("small");sm.textContent=`@${item.user} · ${item.time}`;
+        const sm=document.createElement("small");sm.textContent=`${item.user} · ${item.time}`;
         const tx=document.createElement("div");tx.textContent=item.text;
         body.append(sm,tx);row.append(body);c.append(row);
       });
@@ -881,7 +982,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     send.onclick=()=>{
       const val=inp.value.trim();if(!val)return;
       store.comments[key]=[...(store.comments[key]||[]),{user:store.me.name||"Alak",text:val,time:"Just now"}];
-      logActivity(`Commented on @${post.author}`);
+      logActivity(`Commented on ${post.author}`);
       save();openCommentsSheet(post);
       if(mode==="single"&&selectedPost&&postKey(selectedPost)===key)renderSinglePost(selectedPost);
     };
@@ -892,10 +993,13 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   function findPersonProfile(query){
     const q=String(query||"").trim().toLowerCase();
     if(!q)return null;
-    const matchKey=Object.keys(people).find(k=>k===q||k.startsWith(q));
-    if(matchKey){
-      const p=people[matchKey];
-      return{name:matchKey[0].toUpperCase()+matchKey.slice(1),role:p.role||"Air Social",bio:p.bio,vault:p.vault,flyby:p.flyby||40,moments:p.moments,avatar:""};
+    const keys=Object.keys(people);
+    const exact=keys.find(k=>k===q);
+    const partial=exact||keys.find(k=>k.includes(q)||q.includes(k));
+    if(partial){
+      const p=people[partial];
+      const displayName=partial.split(" ").map(w=>w.length<=4?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(" ");
+      return{name:displayName,role:p.role||"Air Social",bio:p.bio,vault:p.vault,flyby:p.flyby||40,moments:p.moments,avatar:""};
     }
     return null;
   }
@@ -904,6 +1008,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     target.replaceChildren();
     if(src){
       const img=new Image();img.src=src;img.alt="Profile picture";
+      img.onerror=()=>target.textContent=fallbackLetter;
       target.append(img);
     }else{
       target.textContent=fallbackLetter;
@@ -1017,7 +1122,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       }else{
         keptPosts.forEach(p=>{
           const card=document.createElement("div");card.className="pv-card";
-          const sm=document.createElement("small");sm.textContent=`${p.vault} · @${p.author}`;
+          const sm=document.createElement("small");sm.textContent=`${p.vault} · ${p.author}`;
           const tx=document.createElement("div");tx.textContent=typeof p.text==="string"&&p.text.startsWith("data:image/")?"Photo post":p.text;
           card.append(sm,tx);
           card.onclick=()=>{$("person-view").hidden=true;isMeFullPage=false;enterSinglePost(p)};
@@ -1054,7 +1159,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     $("pv-tag").textContent=activePerson.role||"Profile";
     renderAvatarNode($("pv-avatar"),activePerson.avatar||"",activePerson.name.charAt(0).toUpperCase());
     $("pv-name").textContent=activePerson.name;
-    $("pv-handle").textContent=`@${slug||"member"}`;
+    $("pv-handle").textContent=`@${slug||"space"}`;
     $("pv-bio").textContent=activePerson.bio;
     $("pv-stat-moments").textContent=String(activePerson.moments.length);
     $("pv-stat-flyby").textContent=String(flyCount);
@@ -1066,7 +1171,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     flyBtn.textContent=isFlyingBy?"✓ Flying by":"Fly by";
     flyBtn.onclick=()=>{
       store.flyby[slug]=!store.flyby[slug];
-      logActivity(store.flyby[slug]?`Flew by @${slug}`:`Unmarked fly by @${slug}`);
+      logActivity(store.flyby[slug]?`Flew by ${activePerson.name}`:`Unmarked fly by ${activePerson.name}`);
       save();
       renderPersonProfile();
     };
@@ -1099,7 +1204,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
   function flyToPerson(query){
     const profile=findPersonProfile(query);
-    if(!profile){$("who").value="";$("who").placeholder="Try Meera, Kabir, Zoya, SpaceX";return}
+    if(!profile){$("who").value="";$("who").placeholder="Try SpaceX, Ronaldo, Nolan, LVMH, OpenAI";return}
     $("sheet").hidden=true;activeSec=null;isMeFullPage=false;
     logActivity(`Flew to ${profile.name}`);
     activePerson=profile;pvIndex=0;renderPersonProfile();
@@ -1196,7 +1301,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
         reqs.forEach(r=>{
           const row=document.createElement("div");row.className="comment-item";
           const info=document.createElement("div");
-          info.innerHTML=`<small>@${r.from}</small><div>${r.note}</div>`;
+          info.innerHTML=`<small>${r.from}</small><div>${r.note}</div>`;
           const acc=document.createElement("button");acc.type="button";acc.className="btn pri";acc.textContent="Accept";
           acc.onclick=()=>{
             store.requests=store.requests.filter(x=>x.id!==r.id);
@@ -1216,9 +1321,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
       });
     }else if(sec==="companions"){
       h.textContent="Active Companions";
-      Object.keys(people).forEach(k=>{
+      Object.keys(people).slice(0,12).forEach(k=>{
         const p=people[k];
-        const name=k[0].toUpperCase()+k.slice(1);
+        const name=k.split(" ").map(w=>w.length<=4?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(" ");
         const row=document.createElement("div");row.className="comment-item";
         const left=document.createElement("div");
         left.innerHTML=`<small>${p.status}</small><div><strong>${name}</strong> · ${p.role}</div>`;
