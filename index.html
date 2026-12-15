@@ -508,8 +508,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return chosen;
   }
 
-  // Starting home background: full-screen vertical feed scroll like Instagram
+  // Starting home background: full-screen vertical feed scroll with continuous auto-scroll + thumb scroll
   const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let bgTouching=false,bgPauseUntil=0,bgScrollDir=1;
 
   function seedDriftStream(){
     bg.replaceChildren();
@@ -547,10 +548,26 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     });
     bg.append(feed);
     bg.scrollTop=0;
+    bgScrollDir=1;
   }
   seedDriftStream();
 
-  bg.addEventListener("pointerdown",()=>closeMeHub());
+  bg.addEventListener("pointerdown",()=>{
+    closeMeHub();
+    bgTouching=true;
+    bgPauseUntil=performance.now()+900;
+  });
+  bg.addEventListener("pointerup",()=>{
+    bgTouching=false;
+    bgPauseUntil=performance.now()+900;
+  });
+  bg.addEventListener("pointercancel",()=>{
+    bgTouching=false;
+    bgPauseUntil=performance.now()+900;
+  });
+  bg.addEventListener("wheel",()=>{
+    bgPauseUntil=performance.now()+900;
+  },{passive:true});
 
   // Free-gliding vault stream: push or glide in any direction (up, down, left, right, diagonal)
   const dirLabels={glide:"↕↔ Free Glide"};
@@ -850,6 +867,20 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   (function tick(ts){
     const dt=prevTs?Math.min(50,ts-prevTs):16;
     prevTs=ts;
+
+    if(mode==="home"&&!bg.hidden&&!calm&&!bgTouching&&ts>=bgPauseUntil){
+      const maxScroll=bg.scrollHeight-bg.clientHeight;
+      if(maxScroll>4){
+        bg.scrollTop+=bgScrollDir*dt*0.028;
+        if(bg.scrollTop>=maxScroll-1){
+          bg.scrollTop=maxScroll-1;
+          bgScrollDir=-1;
+        }else if(bg.scrollTop<=1){
+          bg.scrollTop=1;
+          bgScrollDir=1;
+        }
+      }
+    }
 
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth||390,h=river.clientHeight||844;
