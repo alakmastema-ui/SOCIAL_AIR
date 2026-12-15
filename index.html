@@ -30,9 +30,22 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #find input{position:relative;z-index:60;flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(18,21,31,.94);touch-action:manipulation}
 #find button{border:0;border-radius:14px;padding:10px 14px;background:var(--ac);color:#11131d;font-weight:600;cursor:pointer;touch-action:manipulation}
 
-/* Movable/tappable Me pill */
-#me-pill{position:fixed;right:12px;top:calc(62px + env(safe-area-inset-top,0px));z-index:85;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(27,30,38,.92);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:grab;touch-action:none;font-size:12px;font-weight:600}
-#me-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+/* Movable Me pill + radial fan-out icons when touched */
+#me-hub{position:fixed;right:14px;top:calc(108px + env(safe-area-inset-top,0px));z-index:95;width:54px;height:54px}
+#me-pill{position:relative;z-index:3;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(27,30,38,.96);color:#fff;border:1.5px solid rgba(184,167,255,.55);box-shadow:0 10px 26px rgba(0,0,0,.6);cursor:grab;touch-action:none;font-size:13px;font-weight:700}
+#me-pill .badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--ac);color:#11131d;font-size:10px;font-weight:800;display:grid;place-items:center}
+.me-orb{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 11px;background:rgba(20,24,35,.96);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.65);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .24s cubic-bezier(.22,.9,.32,1.15),opacity .18s ease}
+#me-hub.open .me-orb{opacity:1;pointer-events:auto}
+#me-hub.open .me-orb[data-orb="notifications"]{transform:translate(calc(-50% - 88px),calc(-50% - 46px)) scale(1)}
+#me-hub.open .me-orb[data-orb="requests"]{transform:translate(calc(-50% - 108px),calc(-50% + 2px)) scale(1)}
+#me-hub.open .me-orb[data-orb="activity"]{transform:translate(calc(-50% - 92px),calc(-50% + 50px)) scale(1)}
+#me-hub.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% - 44px),calc(-50% + 92px)) scale(1)}
+#me-hub.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% + 14px),calc(-50% + 86px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="notifications"]{transform:translate(calc(-50% + 88px),calc(-50% - 46px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="requests"]{transform:translate(calc(-50% + 108px),calc(-50% + 2px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="activity"]{transform:translate(calc(-50% + 92px),calc(-50% + 50px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 44px),calc(-50% + 92px)) scale(1)}
+#me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 14px),calc(-50% + 86px)) scale(1)}
 
 /* Bigger, spaced-out, unhurried directional vault stream */
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
@@ -45,7 +58,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
 /* Single screen moving to another single */
 #reel{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;background:var(--bg)}
-.reel-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(108px + env(safe-area-inset-top,0px)) 16px calc(174px + env(safe-area-inset-bottom,0px));transition:transform .24s cubic-bezier(.22,.8,.36,1),opacity .2s ease;will-change:transform,opacity}
+.reel-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(108px + env(safe-area-inset-top,0px)) 16px calc(128px + env(safe-area-inset-bottom,0px));transition:transform .24s cubic-bezier(.22,.8,.36,1),opacity .2s ease;will-change:transform,opacity}
 .reel-card{width:100%;max-width:440px;height:100%;max-height:600px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
 .reel-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
 .reel-author{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;touch-action:manipulation}
@@ -72,27 +85,23 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 .reel-act.on{border-color:var(--ac);background:rgba(184,167,255,.16);color:#fff}
 .reel-hint{font-size:11px;color:var(--mut);text-align:center}
 
-/* Vaults first, then bottom quick-action icons right below vaults */
-#vault-bar{position:fixed;left:12px;right:12px;bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0;-webkit-overflow-scrolling:touch}
-#vault-bar::-webkit-scrollbar{display:none}
-.v-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(27,30,38,.92);color:#f3f5fb;font-size:12px;cursor:pointer;touch-action:manipulation}
-.v-chip.active{border-color:var(--ac);background:rgba(184,167,255,.2)}
-
-#bottom-strip{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:18px;background:rgba(18,21,31,.94);border:1px solid var(--line);backdrop-filter:blur(8px)}
-.strip-btn{flex:1;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:7px 6px;background:rgba(255,255,255,.05);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
-.strip-btn.pri{border-color:rgba(184,167,255,.45);background:rgba(184,167,255,.16);color:#fff}
-
-/* Compact dock */
-#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:75;display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:999px;background:rgba(28,31,42,.94);border:1px solid rgba(255,255,255,.14)}
+/* Full lower dock + Vaults bar */
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:75;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(28,31,42,.95);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 28px rgba(0,0,0,.55)}
 #dock button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:16px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 #dock #dot-toggle{background:var(--ac);color:#11131d;font-weight:700}
 #dock.away button:not(#dot-toggle){display:none}
 
-#sheet{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.85);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(130px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#vault-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 0;-webkit-overflow-scrolling:touch}
+#vault-bar::-webkit-scrollbar{display:none}
+.v-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:rgba(27,30,38,.92);color:#f3f5fb;font-size:12px;cursor:pointer;touch-action:manipulation}
+.v-chip.active{border-color:var(--ac);background:rgba(184,167,255,.2)}
+
+#sheet{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.85);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(120px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sheet-card{width:100%;max-width:440px;margin:12px auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .sheet-card input,.sheet-card textarea,.sheet-card select{width:100%;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.comment-item{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:13px;cursor:pointer}
+.comment-item{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .comment-item small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
+.online-dot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex:none}
 
 /* Full-page website-style Profile & Me views */
 #person-view{position:fixed;inset:0;z-index:130;background:var(--bg);color:var(--fg);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(36px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:18px}
@@ -137,25 +146,29 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   </form>
 </div>
 
-<button id="me-pill" type="button" aria-label="Me profile"><span class="dot"></span><span>Me</span></button>
+<!-- Touching Me fans out Notification, Request, Activity, Active Companions, and Profile -->
+<div id="me-hub">
+  <button id="me-pill" type="button" aria-label="Me menu">Me<span id="me-badge" class="badge">3</span></button>
+  <button type="button" class="me-orb" data-orb="notifications">🔔 Notifications</button>
+  <button type="button" class="me-orb" data-orb="requests">📩 Requests</button>
+  <button type="button" class="me-orb" data-orb="activity">⚡ Activity</button>
+  <button type="button" class="me-orb" data-orb="companions">🟢 Active Companions</button>
+  <button type="button" class="me-orb" data-orb="profile">👤 Profile</button>
+</div>
 
 <div id="river" hidden aria-label="Directional floating posts"></div>
 <div id="reel" hidden aria-label="Full screen single post"></div>
-<div id="vault-bar" aria-label="Vaults"></div>
-
-<div id="bottom-strip" aria-label="Quick navigation icons">
-  <button type="button" class="strip-btn" data-nav="home"><span>🏠</span><span>Home</span></button>
-  <button type="button" class="strip-btn" data-nav="random"><span>🎲</span><span>Random</span></button>
-  <button type="button" class="strip-btn pri" data-sec="post"><span>＋</span><span>Drop</span></button>
-  <button type="button" class="strip-btn" data-sec="me"><span>👤</span><span>Me</span></button>
-  <button type="button" class="strip-btn" data-nav="find"><span>🔎</span><span>Fly</span></button>
-</div>
 
 <nav id="dock" aria-label="Quick actions">
   <button type="button" data-sec="post" aria-label="New post">＋</button>
+  <button type="button" data-sec="companions" aria-label="Active Companions">👥</button>
+  <button type="button" data-sec="notifications" aria-label="Notifications">🔔</button>
+  <button type="button" data-sec="activity" aria-label="Activity">⚡</button>
   <button type="button" data-sec="me" aria-label="Profile">👤</button>
   <button id="dot-toggle" type="button" aria-label="Toggle dock">●</button>
 </nav>
+
+<div id="vault-bar" aria-label="Vaults"></div>
 
 <section id="sheet" hidden></section>
 
@@ -263,16 +276,29 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   ];
 
   const people={
-    meera:{role:"Visual Storyteller",bio:"Quiet mornings, first snow, and warm kahwa.",vault:"👗 Fashion",flyby:142,moments:[["3 hours ago","First snow on my window"],["5 days ago","Tried a new kahwa"],["2 years ago","My first charcoal sketch"]]},
-    kabir:{role:"Stage & Sound",bio:"Street theatre, late rehearsals, and open corners.",vault:"🎬 Entertainment",flyby:98,moments:[["1 day ago","Street play tonight at the corner"],["3 months ago","Rehearsal chaos before opening night"]]},
-    zoya:{role:"Field Explorer",bio:"Trail notes, mountain light, and high-altitude trails.",vault:"🧗 Adventure",flyby:184,moments:[["20 minutes ago","Spotted movement along the upper ridge"],["1 year ago","Trek photos from the pass"]]},
-    spacex:{role:"Aerospace Channel",bio:"Orbital rockets, rapid reusability, and deep-space missions.",vault:"🚀 Space",flyby:940,moments:[["Live window","Booster catch & orbital flight milestone"],["Telemetry","Super Heavy static fire & thermal check"],["Manifest","Next payload integration on the pad"]]}
+    meera:{role:"Visual Storyteller",bio:"Quiet mornings, first snow, and warm kahwa.",vault:"👗 Fashion",flyby:142,online:true,status:"In 👗 Fashion",moments:[["3 hours ago","First snow on my window"],["5 days ago","Tried a new kahwa"],["2 years ago","My first charcoal sketch"]]},
+    kabir:{role:"Stage & Sound",bio:"Street theatre, late rehearsals, and open corners.",vault:"🎬 Entertainment",flyby:98,online:true,status:"In 🎬 Entertainment",moments:[["1 day ago","Street play tonight at the corner"],["3 months ago","Rehearsal chaos before opening night"]]},
+    zoya:{role:"Field Explorer",bio:"Trail notes, mountain light, and high-altitude trails.",vault:"🧗 Adventure",flyby:184,online:true,status:"On 🧗 Adventure",moments:[["20 minutes ago","Spotted movement along the upper ridge"],["1 year ago","Trek photos from the pass"]]},
+    spacex:{role:"Aerospace Channel",bio:"Orbital rockets, rapid reusability, and deep-space missions.",vault:"🚀 Space",flyby:940,online:false,status:"Telemetry live",moments:[["Live window","Booster catch & orbital flight milestone"],["Telemetry","Super Heavy static fire & thermal check"],["Manifest","Next payload integration on the pad"]]}
   };
 
   const $=id=>document.getElementById(id);
   let store={
     mine:{},liked:{},comments:{},looks:{},flyby:{},
-    me:{name:"Alak",role:"Creator & Director",bio:"Building visual stories & spaces.",avatar:""},mePos:null
+    me:{name:"Alak",role:"Creator & Director",bio:"Building visual stories & spaces.",avatar:""},
+    mePos:null,
+    requests:[
+      {id:"r1",from:"Meera",note:"Wants to co-drop in 👗 Fashion"},
+      {id:"r2",from:"Kabir",note:"Sent a companion ping for 🎬 Entertainment"}
+    ],
+    notifications:[
+      {id:"n1",text:"Zoya flew by your space",time:"4m ago"},
+      {id:"n2",text:"Meera liked 'Pheran, styled new'",time:"19m ago"},
+      {id:"n3",text:"New drop in 🚀 Space",time:"1h ago"}
+    ],
+    activity:[
+      {text:"Entered Air Social",time:"Just now"}
+    ]
   };
 
   try{
@@ -289,7 +315,20 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     }
   }catch(_){}
 
-  const save=()=>{try{localStorage.setItem("vaults",JSON.stringify(store))}catch(_){}};
+  const save=()=>{try{localStorage.setItem("vaults",JSON.stringify(store))}catch(_){};updateBadge()};
+
+  function updateBadge(){
+    const count=(store.requests||[]).length+(store.notifications||[]).length;
+    const b=$("me-badge");
+    b.textContent=String(count);
+    b.hidden=count<=0;
+  }
+  updateBadge();
+
+  function logActivity(text){
+    store.activity=[{text,time:"Just now"},...(store.activity||[])].slice(0,20);
+    save();
+  }
 
   function normalizeItem(raw,v){
     if(raw&&typeof raw==="object"&&raw.text)return{author:raw.author||"Alak",text:raw.text,tag:raw.tag||v,vault:v};
@@ -419,6 +458,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
   bg.addEventListener("pointerdown",e=>{
     if(mode!=="home")return;
+    closeMeHub();
     bgDrag={y:e.clientY};bgMoved=false;bgVelocity=0;
   });
   bg.addEventListener("pointermove",e=>{
@@ -570,7 +610,13 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const likeBtn=document.createElement("button");
     likeBtn.type="button";likeBtn.className="reel-act"+(liked?" on":"");
     likeBtn.innerHTML=`<span>${liked?"❤️":"🤍"}</span><span>${liked?"Liked":"Like"}</span>`;
-    likeBtn.onclick=(e)=>{e.stopPropagation();store.liked[key]=!store.liked[key];save();renderSinglePost(post)};
+    likeBtn.onclick=(e)=>{
+      e.stopPropagation();
+      store.liked[key]=!store.liked[key];
+      if(store.liked[key])logActivity(`Liked post by @${post.author}`);
+      save();
+      renderSinglePost(post);
+    };
 
     const cmtBtn=document.createElement("button");
     cmtBtn.type="button";cmtBtn.className="reel-act";
@@ -621,14 +667,17 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
   function enterVault(v,seedPost){
     vault=v||null;recentKeys=[];streamCursor=0;
+    closeMeHub();
     if(!vault){
       mode="home";selectedPost=null;$("river").replaceChildren();syncMode();seedDriftStream();return;
     }
+    logActivity(`Entered ${vault}`);
     mode="floating";syncMode();floatPosts(seedPost);
   }
 
   function enterSinglePost(post){
     if(!post)return;
+    closeMeHub();
     if(!vault)vault=post.vault||"🎲 Random";
     $("river").replaceChildren();
     mode="single";syncMode();renderSinglePost(post);
@@ -650,15 +699,6 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     b.onclick=()=>enterVault(v);
     return b;
   }));
-
-  document.querySelectorAll("[data-nav]").forEach(btn=>{
-    btn.onclick=()=>{
-      const act=btn.dataset.nav;
-      if(act==="home")enterVault(null);
-      else if(act==="random")enterVault("🎲 Random");
-      else if(act==="find"){$("who").focus();$("who").scrollIntoView({block:"nearest"})}
-    };
-  });
 
   // Omni-directional + fast-scroll vault stream with spaced-out non-overlapping passes
   const river=$("river");
@@ -700,6 +740,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
   river.addEventListener("pointerdown",e=>{
     if(mode!=="floating")return;
+    closeMeHub();
     riverDrag={x:e.clientX,y:e.clientY};
     lastPointerTs=performance.now();
     riverVelX=0;riverVelY=0;
@@ -828,9 +869,10 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     }else{
       list.forEach(item=>{
         const row=document.createElement("div");row.className="comment-item";
+        const body=document.createElement("div");
         const sm=document.createElement("small");sm.textContent=`@${item.user} · ${item.time}`;
         const tx=document.createElement("div");tx.textContent=item.text;
-        row.append(sm,tx);c.append(row);
+        body.append(sm,tx);row.append(body);c.append(row);
       });
     }
 
@@ -839,6 +881,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     send.onclick=()=>{
       const val=inp.value.trim();if(!val)return;
       store.comments[key]=[...(store.comments[key]||[]),{user:store.me.name||"Alak",text:val,time:"Just now"}];
+      logActivity(`Commented on @${post.author}`);
       save();openCommentsSheet(post);
       if(mode==="single"&&selectedPost&&postKey(selectedPost)===key)renderSinglePost(selectedPost);
     };
@@ -868,6 +911,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
   }
 
   function openFullMePage(){
+    closeMeHub();
     const myDrops=Object.keys(catalog)
       .filter(k=>k!=="🎲 Random")
       .flatMap(k=>(store.mine[k]||[]).map(x=>normalizeItem(x,k)));
@@ -878,7 +922,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     activePerson={
       name:store.me.name||"Alak",
       role:store.me.role||"Personal Space",
-      bio:store.me.bio||"Your Air Social page — tap Edit to customize your profile picture, bio, and drops.",
+      bio:store.me.bio||"Your Air Social page — customize your profile picture, bio, and drops.",
       vault:"👗 Fashion",
       flyby:store.flyby.__me||24,
       avatar:store.me.avatar||"",
@@ -900,9 +944,11 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     actions.replaceChildren();
     const dropBtn=document.createElement("button");dropBtn.type="button";dropBtn.className="btn pri";dropBtn.textContent="＋ New Drop";
     dropBtn.onclick=()=>{$("person-view").hidden=true;isMeFullPage=false;openSec("post")};
-    const resetPillBtn=document.createElement("button");resetPillBtn.type="button";resetPillBtn.className="btn";resetPillBtn.textContent="Reset Pill";
+    const compBtn=document.createElement("button");compBtn.type="button";compBtn.className="btn";compBtn.textContent="🟢 Active Companions";
+    compBtn.onclick=()=>{$("person-view").hidden=true;isMeFullPage=false;openSec("companions")};
+    const resetPillBtn=document.createElement("button");resetPillBtn.type="button";resetPillBtn.className="btn";resetPillBtn.textContent="Reset Me Pill";
     resetPillBtn.onclick=()=>{store.mePos=null;save();applyMePos()};
-    actions.append(dropBtn,resetPillBtn);
+    actions.append(dropBtn,compBtn,resetPillBtn);
 
     const meCtrls=$("pv-me-controls");
     meCtrls.hidden=false;
@@ -945,6 +991,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
         store.me.role=roleInp.value.trim()||"Personal Space";
         store.me.bio=bioInp.value.trim();
         store.me.avatar=pendingAvatar;
+        logActivity("Updated profile");
         save();
         openFullMePage();
       };
@@ -1017,7 +1064,12 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     actions.replaceChildren();
     const flyBtn=document.createElement("button");flyBtn.type="button";flyBtn.className="btn "+(isFlyingBy?"pri":"");
     flyBtn.textContent=isFlyingBy?"✓ Flying by":"Fly by";
-    flyBtn.onclick=()=>{store.flyby[slug]=!store.flyby[slug];save();renderPersonProfile()};
+    flyBtn.onclick=()=>{
+      store.flyby[slug]=!store.flyby[slug];
+      logActivity(store.flyby[slug]?`Flew by @${slug}`:`Unmarked fly by @${slug}`);
+      save();
+      renderPersonProfile();
+    };
 
     const prevBtn=document.createElement("button");prevBtn.type="button";prevBtn.className="btn";prevBtn.textContent="← Earlier";
     prevBtn.disabled=pvIndex<=0;
@@ -1049,32 +1101,66 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const profile=findPersonProfile(query);
     if(!profile){$("who").value="";$("who").placeholder="Try Meera, Kabir, Zoya, SpaceX";return}
     $("sheet").hidden=true;activeSec=null;isMeFullPage=false;
+    logActivity(`Flew to ${profile.name}`);
     activePerson=profile;pvIndex=0;renderPersonProfile();
   }
 
   $("find").onsubmit=e=>{e.preventDefault();flyToPerson($("who").value)};
   $("pv-back").onclick=()=>{$("person-view").hidden=true;activePerson=null;isMeFullPage=false};
 
-  // Movable & tappable Me pill
-  const mePill=$("me-pill");
+  // Movable Me hub: touching Me fans out Notifications, Requests, Activity, Active Companions, and Profile
+  const meHub=$("me-hub"),mePill=$("me-pill");
+  function closeMeHub(){meHub.classList.remove("open")}
   function applyMePos(){
     if(!store.mePos){
-      mePill.style.left="";mePill.style.right="12px";mePill.style.top="";
+      meHub.style.left="";meHub.style.right="14px";meHub.style.top="";
+      meHub.classList.remove("flip-right");
       return;
     }
-    const x=Math.max(8,Math.min(window.innerWidth-mePill.offsetWidth-8,store.mePos.x));
-    const y=Math.max(8,Math.min(window.innerHeight-mePill.offsetHeight-8,store.mePos.y));
-    mePill.style.left=x+"px";mePill.style.right="auto";mePill.style.top=y+"px";
+    const x=Math.max(8,Math.min(window.innerWidth-meHub.offsetWidth-8,store.mePos.x));
+    const y=Math.max(8,Math.min(window.innerHeight-meHub.offsetHeight-8,store.mePos.y));
+    meHub.style.left=x+"px";meHub.style.right="auto";meHub.style.top=y+"px";
+    meHub.classList.toggle("flip-right",x<window.innerWidth*0.42);
   }
   applyMePos();
   let mDrag=null,mMoved=false;
-  mePill.onpointerdown=e=>{const r=mePill.getBoundingClientRect();mDrag={x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};mMoved=false;try{mePill.setPointerCapture(e.pointerId)}catch(_){}};
-  mePill.onpointermove=e=>{if(!mDrag)return;const a=e.clientX-mDrag.x,b=e.clientY-mDrag.y;if(Math.hypot(a,b)>6)mMoved=true;if(!mMoved)return;store.mePos={x:mDrag.ox+a,y:mDrag.oy+b};applyMePos()};
-  mePill.onpointerup=()=>{if(!mDrag)return;mDrag=null;if(mMoved){save();return}openFullMePage()};
+  mePill.onpointerdown=e=>{
+    e.stopPropagation();
+    const r=meHub.getBoundingClientRect();
+    mDrag={x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};
+    mMoved=false;
+    try{mePill.setPointerCapture(e.pointerId)}catch(_){}
+  };
+  mePill.onpointermove=e=>{
+    if(!mDrag)return;
+    const a=e.clientX-mDrag.x,b=e.clientY-mDrag.y;
+    if(Math.hypot(a,b)>6)mMoved=true;
+    if(!mMoved)return;
+    store.mePos={x:mDrag.ox+a,y:mDrag.oy+b};
+    applyMePos();
+  };
+  mePill.onpointerup=e=>{
+    e.stopPropagation();
+    if(!mDrag)return;
+    mDrag=null;
+    if(mMoved){save();return}
+    meHub.classList.toggle("open");
+  };
   addEventListener("resize",applyMePos);
+
+  document.querySelectorAll(".me-orb").forEach(btn=>{
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const target=btn.dataset.orb;
+      closeMeHub();
+      if(target==="profile")openFullMePage();
+      else openSec(target);
+    };
+  });
 
   let activeSec=null;
   function openSec(sec){
+    closeMeHub();
     if(sec==="me"){openFullMePage();return}
     const sh=$("sheet");
     if(activeSec===sec&&!sh.hidden){activeSec=null;sh.hidden=true;return}
@@ -1084,7 +1170,65 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const c=document.createElement("div");c.className="sheet-card";
     const h=document.createElement("h2");h.style.margin="0";c.append(h);
 
-    if(sec==="post"){
+    if(sec==="notifications"){
+      h.textContent="Notifications";
+      const list=store.notifications||[];
+      if(!list.length){
+        const empty=document.createElement("div");empty.className="comment-item";empty.textContent="All caught up — no new notifications.";
+        c.append(empty);
+      }else{
+        list.forEach(n=>{
+          const row=document.createElement("div");row.className="comment-item";
+          row.innerHTML=`<div><small>${n.time}</small><div>${n.text}</div></div>`;
+          c.append(row);
+        });
+        const clearBtn=document.createElement("button");clearBtn.type="button";clearBtn.className="btn";clearBtn.textContent="Clear Notifications";
+        clearBtn.onclick=()=>{store.notifications=[];save();activeSec=null;openSec("notifications")};
+        c.append(clearBtn);
+      }
+    }else if(sec==="requests"){
+      h.textContent="Requests";
+      const reqs=store.requests||[];
+      if(!reqs.length){
+        const empty=document.createElement("div");empty.className="comment-item";empty.textContent="No pending fly-by requests.";
+        c.append(empty);
+      }else{
+        reqs.forEach(r=>{
+          const row=document.createElement("div");row.className="comment-item";
+          const info=document.createElement("div");
+          info.innerHTML=`<small>@${r.from}</small><div>${r.note}</div>`;
+          const acc=document.createElement("button");acc.type="button";acc.className="btn pri";acc.textContent="Accept";
+          acc.onclick=()=>{
+            store.requests=store.requests.filter(x=>x.id!==r.id);
+            logActivity(`Accepted request from ${r.from}`);
+            save();activeSec=null;openSec("requests");
+          };
+          row.append(info,acc);c.append(row);
+        });
+      }
+    }else if(sec==="activity"){
+      h.textContent="Activity";
+      const acts=store.activity||[];
+      acts.forEach(a=>{
+        const row=document.createElement("div");row.className="comment-item";
+        row.innerHTML=`<div><small>${a.time}</small><div>${a.text}</div></div>`;
+        c.append(row);
+      });
+    }else if(sec==="companions"){
+      h.textContent="Active Companions";
+      Object.keys(people).forEach(k=>{
+        const p=people[k];
+        const name=k[0].toUpperCase()+k.slice(1);
+        const row=document.createElement("div");row.className="comment-item";
+        const left=document.createElement("div");
+        left.innerHTML=`<small>${p.status}</small><div><strong>${name}</strong> · ${p.role}</div>`;
+        const right=document.createElement("span");
+        if(p.online){right.className="online-dot"}else{right.style.cssText="font-size:11px;color:var(--mut)";right.textContent="Idle"}
+        row.append(left,right);
+        row.onclick=()=>{close.click();flyToPerson(name)};
+        c.append(row);
+      });
+    }else if(sec==="post"){
       h.textContent="New Post";
       const sel=document.createElement("select");
       Object.keys(catalog).filter(k=>k!=="🎲 Random").forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;if(k===vault)o.selected=true;sel.append(o)});
@@ -1101,14 +1245,18 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
             cv.width=img.width*k;cv.height=img.height*k;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
             const u=cv.toDataURL("image/jpeg",.8);
             const entry={author,text:u,tag:"Photo"};
-            (store.mine[tv]=store.mine[tv]||[]).unshift(entry);save();URL.revokeObjectURL(img.src);
+            (store.mine[tv]=store.mine[tv]||[]).unshift(entry);
+            logActivity(`Dropped photo in ${tv}`);
+            save();URL.revokeObjectURL(img.src);
             close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv));
           };
           img.src=URL.createObjectURL(file);return;
         }
         if(!tx)return;
         const entry={author,text:tx,tag:"Note"};
-        (store.mine[tv]=store.mine[tv]||[]).unshift(entry);save();
+        (store.mine[tv]=store.mine[tv]||[]).unshift(entry);
+        logActivity(`Dropped note in ${tv}`);
+        save();
         close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv));
       };
       c.append(sel,tIn,fIn,b);
