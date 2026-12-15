@@ -12,12 +12,17 @@ input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-sel
 button,input,textarea,select{font:inherit;color:var(--fg)}
 [hidden]{display:none!important}
 
-/* Quiet home ambient layer — auto-drifts AND responds to drag/scroll */
-#bg{position:fixed;inset:0;z-index:25;overflow:hidden;background:var(--bg);cursor:pointer;touch-action:none}
-.bg-drift{position:absolute;left:50%;transform:translate3d(-50%,110vh,0);width:min(86vw,350px);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:12px 14px;background:rgba(15,18,27,.62);box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation;will-change:transform,opacity;display:flex;flex-direction:column;gap:8px;text-align:left;z-index:26}
-.bg-drift .t{font-size:15px;font-weight:600;line-height:1.25;color:rgba(244,246,252,.84);overflow-wrap:anywhere}
-.bg-drift .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(184,167,255,.78);display:flex;justify-content:space-between;gap:8px}
-.bg-drift img{width:100%;height:132px;object-fit:cover;border-radius:12px;display:block;opacity:.82}
+/* Starting home background: full-screen vertical feed scroll like Instagram */
+#bg{position:fixed;inset:0;z-index:25;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--bg);padding:calc(108px + env(safe-area-inset-top,0px)) 0 calc(134px + env(safe-area-inset-bottom,0px))}
+#bg::-webkit-scrollbar{display:none}
+.ig-feed{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:0 12px}
+.ig-post{width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.55);cursor:pointer;text-align:left}
+.ig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;font-size:13px}
+.ig-author{font-weight:700;color:var(--fg)}
+.ig-vault{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);background:rgba(184,167,255,.12);border:1px solid rgba(184,167,255,.28);padding:3px 8px;border-radius:999px}
+.ig-media{width:100%;aspect-ratio:4/3;max-height:62vh;overflow:hidden;background:#0a0c12}
+.ig-media img{width:100%;height:100%;object-fit:cover;display:block}
+.ig-cap{padding:11px 14px 13px;font-size:14px;font-weight:600;line-height:1.35;color:var(--fg);overflow-wrap:anywhere}
 
 #chrome{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(to bottom,rgba(6,7,11,.94),rgba(6,7,11,0));pointer-events:none}
 #chrome>*{pointer-events:auto}
@@ -47,15 +52,12 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #me-hub.flip-right.open .me-orb[data-orb="companions"]{transform:translate(calc(-50% + 44px),calc(-50% + 92px)) scale(1)}
 #me-hub.flip-right.open .me-orb[data-orb="profile"]{transform:translate(calc(-50% - 14px),calc(-50% + 86px)) scale(1)}
 
-/* Bigger, spaced-out, unhurried directional vault stream */
+/* Free-gliding omni-directional vault stream */
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
-.post{position:absolute;left:0;top:0;width:min(82vw,284px);padding:13px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:8px;will-change:transform,opacity;touch-action:manipulation}
-.pic{position:relative;display:grid;place-items:center;height:134px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
+.post{position:absolute;left:0;top:0;width:min(74vw,248px);padding:11px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);font-size:14px;text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:7px;will-change:transform,opacity;touch-action:manipulation}
+.pic{position:relative;display:grid;place-items:center;height:104px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
 .pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.pic-plate{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center}
-.pic-em{font-size:32px;line-height:1}
-.pic-sub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.82)}
-.post-cap{font-size:14px;font-weight:700;line-height:1.28;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
+.post-cap{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
 .post-meta{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 .post-dir{font-size:11px;color:var(--ac);opacity:.9;flex:none}
 
@@ -65,10 +67,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 .reel-card{width:100%;max-width:440px;height:100%;max-height:600px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.7)}
 .reel-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
 .reel-author{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;touch-action:manipulation}
-.reel-visual{flex:1;min-height:120px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:14px;overflow:hidden;position:relative}
+.reel-visual{flex:1;min-height:120px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:10px;overflow:hidden;position:relative}
 .reel-visual img{width:100%;height:100%;object-fit:cover;border-radius:14px}
-.reel-emoji{font-size:44px;line-height:1;margin-bottom:8px}
-.reel-title{margin:0;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.reel-title{margin:0;font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 
 .look-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-overflow-scrolling:touch}
 .look-strip::-webkit-scrollbar{display:none}
@@ -136,7 +137,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 </style>
 </head>
 <body>
-<div id="bg" aria-label="Drifting background posts"></div>
+<div id="bg" aria-label="Full screen vertical feed"></div>
 
 <div id="chrome">
   <header>
@@ -206,68 +207,147 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
 <script>
 (function(){
-  const WIKI=(file)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=640`;
+  const artCache={};
+  function makeGenreArtwork(author,tag,vault,idx){
+    const key=`${vault}::${author}::${idx}`;
+    if(artCache[key])return artCache[key];
+
+    const palettes={
+      "🎬 Entertainment":[["#2a1042","#7c2d94","#f59e0b"],["#1b1438","#4f46e5","#ec4899"],["#331222","#9d174d","#fbbf24"],["#132238","#0284c7","#a855f7"]],
+      "👗 Fashion":[["#2e1624","#9d174d","#f9a8d4"],["#261c14","#92400e","#fcd34d"],["#171b2e","#3730a3","#e879f9"],["#2b141a","#881337","#fda4af"]],
+      "🤝 Social":[["#0c2a1e","#059669","#a3e635"],["#10243e","#2563eb","#38bdf8"],["#2c1b0e","#d97706","#fde047"],["#1b1838","#7c3aed","#34d399"]],
+      "🧗 Adventure":[["#0d262b","#0f766e","#5eead4"],["#1a2234","#1d4ed8","#93c5fd"],["#291d14","#b45309","#fdba74"],["#11271e","#15803d","#86efac"]],
+      "🐅 Wildlife":[["#29190b","#c2410c","#fbbf24"],["#122617","#166534","#a3e635"],["#2c140e","#9a3412","#fb923c"],["#15241b","#047857","#6ee7b7"]],
+      "🚀 Space":[["#080d24","#1e3a8a","#38bdf8"],["#120926","#4c1d95","#c084fc"],["#091b29","#0369a1","#22d3ee"],["#1d1128","#6b21a8","#f472b6"]],
+      "🤖 AI":[["#091f26","#0891b2","#2dd4bf"],["#161033","#5b21b6","#a78bfa"],["#0a241d","#059669","#34d399"],["#1d1333","#7e22ce","#e879f9"]],
+      "💡 Latest tech":[["#0c1e36","#0284c7","#7dd3fc"],["#1b1436","#4338ca","#818cf8"],["#082524","#0d9488","#5eead4"],["#24132b","#9333ea","#d8b4fe"]],
+      "📈 Economics":[["#0b2419","#15803d","#4ade80"],["#1f1b0a","#a16207","#facc15"],["#0c1f33","#1d4ed8","#60a5fa"],["#11261c","#047857","#86efac"]],
+      "🔬 Science":[["#0b1d36","#1d4ed8","#22d3ee"],["#1d1033","#6d28d9","#2dd4bf"],["#09242b","#0e7490","#a5f3fc"],["#171336","#4f46e5","#67e8f9"]]
+    };
+
+    const pList=palettes[vault]||[["#121829","#3b82f6","#a855f7"]];
+    const [c1,c2,c3]=pList[idx%pList.length];
+    const cv=document.createElement("canvas");
+    cv.width=640;cv.height=360;
+    const ctx=cv.getContext("2d");
+
+    const grad=ctx.createLinearGradient(0,0,640,360);
+    grad.addColorStop(0,c1);
+    grad.addColorStop(0.55,c2);
+    grad.addColorStop(1,"#080a10");
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,0,640,360);
+
+    ctx.save();
+    ctx.strokeStyle=c3;
+    ctx.globalAlpha=0.28;
+    ctx.lineWidth=2.5;
+    if(idx%4===0){
+      for(let r=40;r<=260;r+=55){
+        ctx.beginPath();ctx.arc(510,115,r,0,Math.PI*2);ctx.stroke();
+      }
+    }else if(idx%4===1){
+      for(let x=-120;x<760;x+=48){
+        ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+180,360);ctx.stroke();
+      }
+    }else if(idx%4===2){
+      for(let g=36;g<620;g+=56){
+        ctx.strokeRect(g,36,42,42);
+      }
+    }else{
+      ctx.beginPath();
+      ctx.moveTo(0,320);ctx.lineTo(220,130);ctx.lineTo(410,240);ctx.lineTo(640,70);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const orb=ctx.createRadialGradient(515,105,8,515,105,150);
+    orb.addColorStop(0,c3);
+    orb.addColorStop(1,"transparent");
+    ctx.globalAlpha=0.35;
+    ctx.fillStyle=orb;
+    ctx.fillRect(0,0,640,360);
+    ctx.globalAlpha=1;
+
+    ctx.fillStyle="rgba(6,7,11,0.58)";
+    ctx.fillRect(28,28,310,36);
+    ctx.fillStyle=c3;
+    ctx.font="700 16px system-ui,-apple-system,sans-serif";
+    ctx.fillText(`${vault} · ${(tag||"").toUpperCase()}`,40,52);
+
+    ctx.fillStyle="#ffffff";
+    ctx.font="800 38px system-ui,-apple-system,sans-serif";
+    ctx.fillText(author,28,225);
+
+    ctx.fillStyle="rgba(255,255,255,0.68)";
+    ctx.font="600 18px system-ui,-apple-system,sans-serif";
+    ctx.fillText(`#0${idx+1} · Live Stream`,28,265);
+
+    const url=cv.toDataURL("image/jpeg",0.84);
+    artCache[key]=url;
+    return url;
+  }
 
   const catalog={
     "🎬 Entertainment":[
-      {author:"Christopher Nolan",text:"70mm IMAX theatrical framing & practical set craft",tag:"Cinema",img:WIKI("IMAX camera.jpg")},
-      {author:"A. R. Rahman",text:"Orchestral score & live stage sound arrangements",tag:"Music",img:WIKI("Concert hall stage lights.jpg")},
-      {author:"A24",text:"Independent festival cinema & auteur distribution",tag:"Studio",img:WIKI("Movie theater screen.jpg")},
-      {author:"Hayao Miyazaki",text:"Hand-painted animation cels & pastoral flight worlds",tag:"Animation",img:WIKI("Animation storyboard sketches.jpg")}
+      {author:"Christopher Nolan",text:"70mm IMAX theatrical framing & practical set craft",tag:"Cinema",img:makeGenreArtwork("Christopher Nolan","Cinema","🎬 Entertainment",0)},
+      {author:"A. R. Rahman",text:"Orchestral score & live stage sound arrangements",tag:"Music",img:makeGenreArtwork("A. R. Rahman","Music","🎬 Entertainment",1)},
+      {author:"A24",text:"Independent festival cinema & auteur distribution",tag:"Studio",img:makeGenreArtwork("A24","Studio","🎬 Entertainment",2)},
+      {author:"Hayao Miyazaki",text:"Hand-painted animation cels & pastoral flight worlds",tag:"Animation",img:makeGenreArtwork("Hayao Miyazaki","Animation","🎬 Entertainment",3)}
     ],
     "👗 Fashion":[
-      {author:"LVMH",text:"Global luxury maisons, leather atelier & runway heritage",tag:"Luxury House",img:WIKI("Fashion show backstage.jpg")},
-      {author:"Sabyasachi",text:"Handloom textiles, zardozi embroidery & bridal craft",tag:"Couture",img:WIKI("Silk fabric weaving loom.jpg")},
-      {author:"Zendaya",text:"Architectural red-carpet tailoring & archive styling",tag:"Style Icon",img:WIKI("Runway model catwalk.jpg")},
-      {author:"Rick Owens",text:"Stark monochrome silhouettes & sculptural outerwear",tag:"Avant-Garde",img:WIKI("Tailor mannequin studio.jpg")}
+      {author:"LVMH",text:"Global luxury maisons, leather atelier & runway heritage",tag:"Luxury House",img:makeGenreArtwork("LVMH","Luxury House","👗 Fashion",0)},
+      {author:"Sabyasachi",text:"Handloom textiles, zardozi embroidery & bridal craft",tag:"Couture",img:makeGenreArtwork("Sabyasachi","Couture","👗 Fashion",1)},
+      {author:"Zendaya",text:"Architectural red-carpet tailoring & archive styling",tag:"Style Icon",img:makeGenreArtwork("Zendaya","Style Icon","👗 Fashion",2)},
+      {author:"Rick Owens",text:"Stark monochrome silhouettes & sculptural outerwear",tag:"Avant-Garde",img:makeGenreArtwork("Rick Owens","Avant-Garde","👗 Fashion",3)}
     ],
     "🤝 Social":[
-      {author:"Cristiano Ronaldo",text:"Global stadium intensity, set-piece focus & match form",tag:"Top Sports",img:WIKI("Soccer stadium pitch night.jpg")},
-      {author:"Virat Kohli",text:"High-pressure chase innings & cricket stadium atmosphere",tag:"Top Sports",img:WIKI("Cricket stadium match.jpg")},
-      {author:"LeBron James",text:"Hardwood court vision, longevity & championship runs",tag:"Top Sports",img:WIKI("Basketball court arena.jpg")},
-      {author:"Narendra Modi",text:"Civic summits, public outreach & national policy",tag:"Political Figure",img:WIKI("Parliament building facade.jpg")}
+      {author:"Cristiano Ronaldo",text:"Global stadium intensity, set-piece focus & match form",tag:"Top Sports",img:makeGenreArtwork("Cristiano Ronaldo","Top Sports","🤝 Social",0)},
+      {author:"Virat Kohli",text:"High-pressure chase innings & cricket stadium atmosphere",tag:"Top Sports",img:makeGenreArtwork("Virat Kohli","Top Sports","🤝 Social",1)},
+      {author:"LeBron James",text:"Hardwood court vision, longevity & championship runs",tag:"Top Sports",img:makeGenreArtwork("LeBron James","Top Sports","🤝 Social",2)},
+      {author:"Narendra Modi",text:"Civic summits, public outreach & national policy",tag:"Political Figure",img:makeGenreArtwork("Narendra Modi","Political Figure","🤝 Social",3)}
     ],
     "🧗 Adventure":[
-      {author:"Reinhold Messner",text:"8,000m high-altitude ridge traverses & alpine routes",tag:"Mountaineer",img:WIKI("Himalayas mountain peak snow.jpg")},
-      {author:"Bachendri Pal",text:"Himalayan expedition leadership & summit endurance",tag:"Expedition",img:WIKI("Mountain base camp tents.jpg")},
-      {author:"Alex Honnold",text:"Steep granite rock faces & vertical climbing lines",tag:"Climbing",img:WIKI("Granite cliff rock climbing.jpg")},
-      {author:"Patagonia",text:"Alpine weather shells, trail gear & wildland care",tag:"Outdoor Giant",img:WIKI("Alpine ridge trail hike.jpg")}
+      {author:"Reinhold Messner",text:"8,000m high-altitude ridge traverses & alpine routes",tag:"Mountaineer",img:makeGenreArtwork("Reinhold Messner","Mountaineer","🧗 Adventure",0)},
+      {author:"Bachendri Pal",text:"Himalayan expedition leadership & summit endurance",tag:"Expedition",img:makeGenreArtwork("Bachendri Pal","Expedition","🧗 Adventure",1)},
+      {author:"Alex Honnold",text:"Steep granite rock faces & vertical climbing lines",tag:"Climbing",img:makeGenreArtwork("Alex Honnold","Climbing","🧗 Adventure",2)},
+      {author:"Patagonia",text:"Alpine weather shells, trail gear & wildland care",tag:"Outdoor Giant",img:makeGenreArtwork("Patagonia","Outdoor Giant","🧗 Adventure",3)}
     ],
     "🐅 Wildlife":[
-      {author:"Project Tiger",text:"Big-cat forest corridors, habitat reserves & tracking",tag:"Conservation",img:WIKI("YVJ tiger 2.jpg")},
-      {author:"David Attenborough",text:"Natural history field chronicles across wild habitats",tag:"Naturalist",img:WIKI("YVJ tiger revival.jpg")},
-      {author:"WWF",text:"Cross-border wildlife habitats & biodiversity protection",tag:"Global Body",img:WIKI("Savanna wildlife herd.jpg")},
-      {author:"Valmik Thapar",text:"Ranthambhore tiger territory & monsoon forest notes",tag:"Field Notes",img:WIKI("Bengal tiger walking forest.jpg")}
+      {author:"Project Tiger",text:"Big-cat forest corridors, habitat reserves & tracking",tag:"Conservation",img:makeGenreArtwork("Project Tiger","Conservation","🐅 Wildlife",0)},
+      {author:"David Attenborough",text:"Natural history field chronicles across wild habitats",tag:"Naturalist",img:makeGenreArtwork("David Attenborough","Naturalist","🐅 Wildlife",1)},
+      {author:"WWF",text:"Cross-border wildlife habitats & biodiversity protection",tag:"Global Body",img:makeGenreArtwork("WWF","Global Body","🐅 Wildlife",2)},
+      {author:"Valmik Thapar",text:"Ranthambhore tiger territory & monsoon forest notes",tag:"Field Notes",img:makeGenreArtwork("Valmik Thapar","Field Notes","🐅 Wildlife",3)}
     ],
     "🚀 Space":[
-      {author:"SpaceX",text:"Super Heavy booster flights & orbital Starship tests",tag:"Launch Giant",img:WIKI("Launch of SpaceX Starship 6 rocket seen from the International Space Station (iss072e220161, cropped).jpg")},
-      {author:"ISRO",text:"Lunar exploration, orbital payloads & launch vehicles",tag:"Space Agency",img:WIKI("Rocket launch pad liftoff smoke.jpg")},
-      {author:"NASA",text:"Deep-space observatories, Artemis & orbital science",tag:"Space Agency",img:WIKI("Earth from space orbit horizon.jpg")},
-      {author:"Blue Origin",text:"Reusable propulsion engines & orbital spaceflight",tag:"Aerospace",img:WIKI("Rocket engine test firing.jpg")}
+      {author:"SpaceX",text:"Super Heavy booster flights & orbital Starship tests",tag:"Launch Giant",img:makeGenreArtwork("SpaceX","Launch Giant","🚀 Space",0)},
+      {author:"ISRO",text:"Lunar exploration, orbital payloads & launch vehicles",tag:"Space Agency",img:makeGenreArtwork("ISRO","Space Agency","🚀 Space",1)},
+      {author:"NASA",text:"Deep-space observatories, Artemis & orbital science",tag:"Space Agency",img:makeGenreArtwork("NASA","Space Agency","🚀 Space",2)},
+      {author:"Blue Origin",text:"Reusable propulsion engines & orbital spaceflight",tag:"Aerospace",img:makeGenreArtwork("Blue Origin","Aerospace","🚀 Space",3)}
     ],
     "🤖 AI":[
-      {author:"Sam Altman",text:"Frontier reasoning models, agentic tools & AI scale",tag:"OpenAI",img:WIKI("Neural network server rack lights.jpg")},
-      {author:"Google DeepMind",text:"Scientific discovery, multimodal models & search AI",tag:"Google",img:WIKI("Supercomputer data center aisle.jpg")},
-      {author:"Meta AI",text:"Open-weights models, social graph scale & smart glasses",tag:"Meta",img:WIKI("Fiber optic cables glowing.jpg")},
-      {author:"NVIDIA",text:"Accelerated GPU clusters & AI factory compute architecture",tag:"Compute Giant",img:WIKI("Silicon microchip circuit board.jpg")}
+      {author:"Sam Altman",text:"Frontier reasoning models, agentic tools & AI scale",tag:"OpenAI",img:makeGenreArtwork("Sam Altman","OpenAI","🤖 AI",0)},
+      {author:"Google DeepMind",text:"Scientific discovery, multimodal models & search AI",tag:"Google",img:makeGenreArtwork("Google DeepMind","Google","🤖 AI",1)},
+      {author:"Meta AI",text:"Open-weights models, social graph scale & smart glasses",tag:"Meta",img:makeGenreArtwork("Meta AI","Meta","🤖 AI",2)},
+      {author:"NVIDIA",text:"Accelerated GPU clusters & AI factory compute architecture",tag:"Compute Giant",img:makeGenreArtwork("NVIDIA","Compute Giant","🤖 AI",3)}
     ],
     "💡 Latest tech":[
-      {author:"Apple",text:"Custom silicon efficiency & unified hardware-OS design",tag:"Tech Giant",img:WIKI("Smartphone circuit board macro.jpg")},
-      {author:"TSMC",text:"Sub-nanometer wafer fabrication & precision foundries",tag:"Semiconductors",img:WIKI("Silicon wafer cleanroom.jpg")},
-      {author:"Samsung",text:"OLED displays, memory chips & flagship mobile tech",tag:"Hardware Giant",img:WIKI("LED display matrix closeup.jpg")},
-      {author:"ASML",text:"Extreme ultraviolet lithography optics for chipmaking",tag:"Deep Tech",img:WIKI("Laser optics laboratory beam.jpg")}
+      {author:"Apple",text:"Custom silicon efficiency & unified hardware-OS design",tag:"Tech Giant",img:makeGenreArtwork("Apple","Tech Giant","💡 Latest tech",0)},
+      {author:"TSMC",text:"Sub-nanometer wafer fabrication & precision foundries",tag:"Semiconductors",img:makeGenreArtwork("TSMC","Semiconductors","💡 Latest tech",1)},
+      {author:"Samsung",text:"OLED displays, memory chips & flagship mobile tech",tag:"Hardware Giant",img:makeGenreArtwork("Samsung","Hardware Giant","💡 Latest tech",2)},
+      {author:"ASML",text:"Extreme ultraviolet lithography optics for chipmaking",tag:"Deep Tech",img:makeGenreArtwork("ASML","Deep Tech","💡 Latest tech",3)}
     ],
     "📈 Economics":[
-      {author:"Elon Musk",text:"Industrial manufacturing, EV scale, energy & space capital",tag:"Business Giant",img:WIKI("Electric car factory assembly line.jpg")},
-      {author:"Jeff Bezos",text:"Cloud infrastructure (AWS), logistics scale & long-term capital",tag:"Business Giant",img:WIKI("Container port cargo cranes.jpg")},
-      {author:"Google",text:"Global search, digital ad markets & cloud enterprise",tag:"Tech & Econ Giant",img:WIKI("Financial district skyscrapers.jpg")},
-      {author:"Meta",text:"Global social platforms, ad auction scale & hardware bets",tag:"Tech & Econ Giant",img:WIKI("Stock exchange trading floor screen.jpg")}
+      {author:"Elon Musk",text:"Industrial manufacturing, EV scale, energy & space capital",tag:"Business Giant",img:makeGenreArtwork("Elon Musk","Business Giant","📈 Economics",0)},
+      {author:"Jeff Bezos",text:"Cloud infrastructure (AWS), logistics scale & long-term capital",tag:"Business Giant",img:makeGenreArtwork("Jeff Bezos","Business Giant","📈 Economics",1)},
+      {author:"Google",text:"Global search, digital ad markets & cloud enterprise",tag:"Tech & Econ Giant",img:makeGenreArtwork("Google","Tech & Econ Giant","📈 Economics",2)},
+      {author:"Meta",text:"Global social platforms, ad auction scale & hardware bets",tag:"Tech & Econ Giant",img:makeGenreArtwork("Meta","Tech & Econ Giant","📈 Economics",3)}
     ],
     "🔬 Science":[
-      {author:"CERN",text:"High-energy particle collisions & collider detectors",tag:"Physics Lab",img:WIKI("Particle accelerator tunnel ring.jpg")},
-      {author:"Katie Bouman",text:"Computational imaging & black-hole shadow reconstruction",tag:"Astrophysics",img:WIKI("Radio telescope dish array.jpg")},
-      {author:"CRISPR Therapeutics",text:"Precision gene editing & molecular medicine research",tag:"Biotech",img:WIKI("Laboratory pipette science research.jpg")},
-      {author:"Max Planck Institute",text:"Fundamental research across physics, matter & life",tag:"Research Institute",img:WIKI("Optical microscope lab research.jpg")}
+      {author:"CERN",text:"High-energy particle collisions & collider detectors",tag:"Physics Lab",img:makeGenreArtwork("CERN","Physics Lab","🔬 Science",0)},
+      {author:"Katie Bouman",text:"Computational imaging & black-hole shadow reconstruction",tag:"Astrophysics",img:makeGenreArtwork("Katie Bouman","Astrophysics","🔬 Science",1)},
+      {author:"CRISPR Therapeutics",text:"Precision gene editing & molecular medicine research",tag:"Biotech",img:makeGenreArtwork("CRISPR Therapeutics","Biotech","🔬 Science",2)},
+      {author:"Max Planck Institute",text:"Fundamental research across physics, matter & life",tag:"Research Institute",img:makeGenreArtwork("Max Planck Institute","Research Institute","🔬 Science",3)}
     ],
     "🎲 Random":[]
   };
@@ -287,7 +367,9 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     "jeff bezos":{role:"Business & Cloud Leader",bio:"Cloud computing infrastructure, global logistics, and space ventures.",vault:"📈 Economics",flyby:2480,online:true,status:"Cloud & Orbit · 📈 Economics",moments:[["Infrastructure","Global cloud regions & fulfillment networks"],["Space","Heavy-lift propulsion & orbital habitats"]]},
     "sam altman":{role:"AI Executive",bio:"Frontier AI research, reasoning systems, and compute infrastructure.",vault:"🤖 AI",flyby:1960,online:true,status:"Model lab · 🤖 AI",moments:[["Reasoning","Multi-step planning & developer tooling"],["Compute","Large-scale training clusters"]]},
     "google":{role:"Tech & AI Giant",bio:"Search, Android, YouTube, cloud infrastructure, and DeepMind research.",vault:"🤖 AI",flyby:2840,online:true,status:"Campus · 🤖 AI",moments:[["Search & AI","Multimodal models & web-scale indexing"],["Cloud","TPU pods & enterprise cloud"]]},
+    "google deepmind":{role:"AI Research Lab",bio:"Scientific discovery, multimodal models, and frontier AI systems.",vault:"🤖 AI",flyby:2140,online:true,status:"Research · 🤖 AI",moments:[["Science AI","Simulation, protein folding & reasoning"]]},
     "meta":{role:"Social & AI Giant",bio:"Global social apps, open AI models, and wearable computing.",vault:"🤖 AI",flyby:2590,online:true,status:"Connect & AI · 🤖 AI",moments:[["Social Scale","Billions-scale messaging & discovery feeds"],["Open Models","Open-weight AI & smart eyewear"]]},
+    "meta ai":{role:"Open AI & Compute",bio:"Open-weight foundation models, social scale, and smart wearables.",vault:"🤖 AI",flyby:1820,online:true,status:"AI Lab · 🤖 AI",moments:[["Models","Open-weight releases & multimodal tools"]]},
     "cristiano ronaldo":{role:"Footballer",bio:"International goals, club football, and stadium performance.",vault:"🤝 Social",flyby:2890,online:true,status:"Matchday · 🤝 Social",moments:[["Pitch","Set-piece accuracy & match conditioning"]]},
     "virat kohli":{role:"Cricketer",bio:"International batting milestones, chase craft, and cricket intensity.",vault:"🤝 Social",flyby:2410,online:true,status:"Crease prep · 🤝 Social",moments:[["Innings","High-pressure chases & strokeplay"]]},
     "lebron james":{role:"Basketball Player",bio:"Court vision, scoring longevity, and championship basketball.",vault:"🤝 Social",flyby:2290,online:false,status:"Arena archive",moments:[["Court","Playmaking & playoff runs"]]},
@@ -354,11 +436,14 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     save();
   }
 
-  function normalizeItem(raw,v){
+  function normalizeItem(raw,v,idx=0){
     if(raw&&typeof raw==="object"&&raw.text){
-      return{author:raw.author||"Alak",text:raw.text,tag:raw.tag||v,vault:v,img:raw.img||""};
+      const img=raw.img||makeGenreArtwork(raw.author||"Alak",raw.tag||v,v,idx);
+      return{author:raw.author||"Alak",text:raw.text,tag:raw.tag||v,vault:v,img};
     }
-    return{author:store.me.name||"Alak",text:String(raw),tag:v,vault:v,img:""};
+    const txt=String(raw);
+    const author=store.me.name||"Alak";
+    return{author,text:txt,tag:v,vault:v,img:makeGenreArtwork(author,v,v,idx)};
   }
 
   function shuffleArray(arr){
@@ -374,33 +459,17 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     if(!v||v==="🎲 Random"){
       const all=Object.keys(catalog)
         .filter(k=>k!=="🎲 Random")
-        .flatMap(k=>[...(store.mine[k]||[]),...(catalog[k]||[])].map(x=>normalizeItem(x,k)));
+        .flatMap(k=>[...(store.mine[k]||[]),...(catalog[k]||[])].map((x,idx)=>normalizeItem(x,k,idx)));
       return shuffleArray(all);
     }
-    const items=[...(store.mine[v]||[]),...(catalog[v]||[])].map(x=>normalizeItem(x,v));
+    const items=[...(store.mine[v]||[]),...(catalog[v]||[])].map((x,idx)=>normalizeItem(x,v,idx));
     return shuffleArray(items);
   }
 
   function allFeedPosts(){
     return Object.keys(catalog)
       .filter(k=>k!=="🎲 Random")
-      .flatMap(k=>[...(store.mine[k]||[]),...(catalog[k]||[])].map(x=>normalizeItem(x,k)));
-  }
-
-  function uploadedOrFeedPosts(){
-    const mineAll=Object.keys(catalog)
-      .filter(k=>k!=="🎲 Random")
-      .flatMap(k=>(store.mine[k]||[]).map(x=>normalizeItem(x,k)));
-    if(mineAll.length)return shuffleArray(mineAll);
-    // Pick 1 distinct post from each vault so start screen & Random feel varied across genres
-    const perVault=Object.keys(catalog)
-      .filter(k=>k!=="🎲 Random")
-      .map(k=>{
-        const list=(catalog[k]||[]).map(x=>normalizeItem(x,k));
-        return list[Math.floor(Math.random()*list.length)];
-      })
-      .filter(Boolean);
-    return shuffleArray(perVault);
+      .flatMap(k=>[...(store.mine[k]||[]),...(catalog[k]||[])].map((x,idx)=>normalizeItem(x,k,idx)));
   }
 
   let mode="home",vault=null,selectedPost=null,activePerson=null,isMeFullPage=false,meSectionTab="profile",pvIndex=0,recentKeys=[],streamCursor=0,activePool=[];
@@ -411,33 +480,15 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return (looks.find(l=>l.id===id)||looks[0]).cls;
   }
 
-  function makeFallbackPlate(post,hue){
-    const plate=document.createElement("div");
-    plate.className="pic-plate";
-    plate.style.background=`linear-gradient(135deg,hsl(${hue} 58% 32%),hsl(${(hue+64)%360} 54% 18%))`;
-    const em=document.createElement("div");
-    em.className="pic-em";
-    em.textContent=(post.vault||"✨").split(" ")[0];
-    const sub=document.createElement("div");
-    sub.className="pic-sub";
-    sub.textContent=post.author||post.tag||"";
-    plate.append(em,sub);
-    return plate;
-  }
-
-  function attachSurfacedImage(container,post,hue){
+  function attachSurfacedImage(container,post,idx=0){
     const customImg=typeof post.text==="string"&&post.text.startsWith("data:image/")?post.text:"";
-    const src=customImg||post.img||"";
-    if(!src){
-      container.append(makeFallbackPlate(post,hue));
-      return;
-    }
+    const src=customImg||post.img||makeGenreArtwork(post.author||"Alak",post.tag||post.vault,post.vault||"🎲 Random",idx);
     const img=new Image();
     img.src=src;
     img.alt=`${post.author} — ${post.tag||post.vault}`;
     img.loading="eager";
     img.onerror=()=>{
-      container.replaceChildren(makeFallbackPlate(post,hue));
+      img.src=makeGenreArtwork(post.author||"Alak",post.tag||post.vault,post.vault||"🎲 Random",idx);
     };
     container.append(img);
   }
@@ -457,133 +508,92 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return chosen;
   }
 
-  function wrapProgress(p){
-    return ((p%1)+1)%1;
-  }
-
-  // Opening home background: quiet upward ambient drift + scrollable
+  // Starting home background: full-screen vertical feed scroll with continuous auto-scroll + thumb scroll
   const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const driftSlots=[];
-  let driftDeck=[],driftCursor=0,bgDrag=null,bgMoved=false,bgVelocity=0;
-
-  function nextDriftItem(){
-    if(!driftDeck.length)driftDeck=uploadedOrFeedPosts();
-    if(!driftDeck.length)return null;
-    const item=driftDeck[driftCursor%driftDeck.length];
-    driftCursor=(driftCursor+1)%driftDeck.length;
-    return item;
-  }
-
-  function buildDriftCard(item,progress){
-    const el=document.createElement("button");
-    el.type="button";
-    el.className="bg-drift "+lookClassFor(postKey(item));
-    el.postData=item;
-    const topMeta=document.createElement("div");
-    topMeta.className="v";
-    const s1=document.createElement("span");s1.textContent=item.vault;
-    const s2=document.createElement("span");s2.textContent=item.author;
-    topMeta.append(s1,s2);
-    el.append(topMeta);
-
-    const imgSrc=(typeof item.text==="string"&&item.text.startsWith("data:image/"))?item.text:(item.img||"");
-    if(imgSrc){
-      const img=new Image();
-      img.src=imgSrc;
-      img.alt=item.author;
-      img.onerror=()=>img.remove();
-      el.append(img);
-    }
-    const t=document.createElement("div");
-    t.className="t";
-    t.textContent=(typeof item.text==="string"&&item.text.startsWith("data:image/"))?`${item.author} · ${item.tag}`:`${item.author}: ${item.text}`;
-    el.append(t);
-
-    el.addEventListener("click",e=>{
-      e.stopPropagation();
-      if(bgMoved){bgMoved=false;return}
-      if(mode==="home")enterSinglePost(el.postData);
-    });
-    return{el,progress};
-  }
+  let bgTouching=false,bgPauseUntil=0,bgScrollDir=1;
 
   function seedDriftStream(){
     bg.replaceChildren();
-    driftSlots.length=0;
-    driftDeck=uploadedOrFeedPosts();
-    driftCursor=0;
-    const count=3;
-    for(let i=0;i<count;i++){
-      const item=nextDriftItem();
-      if(!item)break;
-      const slot=buildDriftCard(item,i/count);
-      driftSlots.push(slot);
-      bg.append(slot.el);
-    }
+    const feed=document.createElement("div");
+    feed.className="ig-feed";
+    const items=allFeedPosts();
+    items.forEach((item,idx)=>{
+      const card=document.createElement("article");
+      card.className="ig-post "+lookClassFor(postKey(item));
+
+      const head=document.createElement("div");
+      head.className="ig-head";
+      const au=document.createElement("span");au.className="ig-author";au.textContent=item.author;
+      const vl=document.createElement("span");vl.className="ig-vault";vl.textContent=item.vault;
+      head.append(au,vl);
+
+      const media=document.createElement("div");
+      media.className="ig-media";
+      attachSurfacedImage(media,item,idx);
+
+      const isPhotoOnly=typeof item.text==="string"&&item.text.startsWith("data:image/");
+      card.append(head,media);
+      if(!isPhotoOnly){
+        const cap=document.createElement("div");
+        cap.className="ig-cap";
+        cap.textContent=item.text;
+        card.append(cap);
+      }
+
+      card.addEventListener("click",e=>{
+        e.stopPropagation();
+        if(mode==="home")enterSinglePost(item);
+      });
+      feed.append(card);
+    });
+    bg.append(feed);
+    bg.scrollTop=0;
+    bgScrollDir=1;
   }
   seedDriftStream();
 
-  function nudgeDrift(deltaProgress){
-    for(const s of driftSlots){
-      const nextP=s.progress+deltaProgress;
-      if(nextP>=1||nextP<0){
-        s.progress=wrapProgress(nextP);
-        const item=nextDriftItem();
-        if(item){
-          const fresh=buildDriftCard(item,s.progress);
-          s.el.replaceWith(fresh.el);
-          s.el=fresh.el;
-        }
-      }else{
-        s.progress=nextP;
-      }
+  bg.addEventListener("pointerdown",()=>{
+    closeMeHub();
+    bgTouching=true;
+    bgPauseUntil=performance.now()+900;
+  });
+  bg.addEventListener("pointerup",()=>{
+    bgTouching=false;
+    bgPauseUntil=performance.now()+900;
+  });
+  bg.addEventListener("pointercancel",()=>{
+    bgTouching=false;
+    bgPauseUntil=performance.now()+900;
+  });
+  bg.addEventListener("wheel",()=>{
+    bgPauseUntil=performance.now()+900;
+  },{passive:true});
+
+  // Free-gliding vault stream: push or glide in any direction (up, down, left, right, diagonal)
+  const dirLabels={glide:"↕↔ Free Glide"};
+
+  function pickDistinctPost(pool,avoidBtn){
+    if(!pool.length)return null;
+    const activeKeys=Array.from(river.children)
+      .filter(el=>el!==avoidBtn&&el.postData)
+      .map(el=>postKey(el.postData));
+    for(let attempt=0;attempt<pool.length;attempt++){
+      streamCursor=(streamCursor+1)%pool.length;
+      const cand=pool[streamCursor];
+      if(!activeKeys.includes(postKey(cand)))return cand;
     }
+    return pool[streamCursor];
   }
 
-  bg.addEventListener("pointerdown",e=>{
-    if(mode!=="home")return;
-    closeMeHub();
-    bgDrag={y:e.clientY};bgMoved=false;bgVelocity=0;
-  });
-  bg.addEventListener("pointermove",e=>{
-    if(!bgDrag||mode!=="home")return;
-    const dy=e.clientY-bgDrag.y;
-    if(Math.abs(dy)>6)bgMoved=true;
-    bgDrag.y=e.clientY;
-    const step=-dy/(window.innerHeight||800)*0.85;
-    bgVelocity=step*0.4;
-    nudgeDrift(step);
-  });
-  bg.addEventListener("pointerup",e=>{
-    const wasDrag=bgMoved;
-    bgDrag=null;
-    if(wasDrag){
-      setTimeout(()=>{bgMoved=false},0);
-      return;
-    }
-    if(!e.target.closest(".bg-drift")&&mode==="home")enterVault("🎲 Random");
-  });
-  bg.addEventListener("pointercancel",()=>{bgDrag=null;bgMoved=false});
-  bg.addEventListener("wheel",e=>{
-    if(mode!=="home")return;
-    e.preventDefault();
-    nudgeDrift(e.deltaY*0.0008);
-  },{passive:false});
-
-  // Bigger, spaced-out, unhurried directional stream (left, right, down, up)
-  const dirLabels={right:"→ L to R",left:"← R to L",down:"↓ Top to Bot",up:"↑ Bot to Top"};
-  const sequenceDirs=["left","down","right","up"];
-
-  function paintFloatingCard(el,post,dir){
-    const h=[...String(post.text+post.author)].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
+  function paintFloatingCard(el,post,idx=0){
     const grade=lookClassFor(postKey(post));
     const meta=document.createElement("div");
     meta.className="post-meta";
-    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${dirLabels[dir]||""}</span>`;
+    meta.innerHTML=`<span><strong>${post.author}</strong> · ${post.tag||""}</span><span class="post-dir">${dirLabels.glide}</span>`;
 
     const pic=document.createElement("span");
     pic.className="pic "+grade;
-    attachSurfacedImage(pic,post,h);
+    attachSurfacedImage(pic,post,idx);
 
     const isPhotoOnly=typeof post.text==="string"&&post.text.startsWith("data:image/");
     if(isPhotoOnly){
@@ -600,21 +610,28 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const pool=activePool.length?activePool:postsFor(vault);
     activePool=pool;
     if(!pool.length){$("river").replaceChildren();return}
-    const count=Math.min(2,pool.length);
+    const w=river.clientWidth||390,h=river.clientHeight||844;
+    const count=Math.min(3,pool.length);
     const chosen=[];
-    for(let i=0;i<count;i++){
-      const item=i===0&&seedPost?seedPost:pool[(streamCursor+i*2)%pool.length];
-      chosen.push(item);
+    if(seedPost)chosen.push(seedPost);
+    for(const item of pool){
+      if(chosen.length>=count)break;
+      if(!chosen.some(c=>postKey(c)===postKey(item)))chosen.push(item);
     }
+    streamCursor=chosen.length%pool.length;
+
+    const starts=[
+      {x:Math.max(14,w*0.08),y:Math.max(122,h*0.16),vx:-0.045,vy:-0.015},
+      {x:Math.max(14,w*0.30),y:Math.max(122,h*0.42),vx:-0.045,vy:0.012},
+      {x:Math.max(14,w*0.12),y:Math.max(122,h*0.66),vx:-0.045,vy:-0.012}
+    ];
+
     $("river").replaceChildren(...chosen.map((post,i)=>{
-      const dir=sequenceDirs[(streamCursor+i*2)%sequenceDirs.length];
       const b=document.createElement("button");
       b.type="button";b.className="post";b.postData=post;
-      paintFloatingCard(b,post,dir);
-      b.dir=dir;
-      b.slotIndex=i;
-      b.t=i===0?0.12:0.58;
-      b.ox=0;b.oy=0;
+      paintFloatingCard(b,post,i);
+      const st=starts[i%starts.length];
+      b.x=st.x;b.y=st.y;b.vx=st.vx;b.vy=st.vy;
       let startX=0,startY=0,dragged=false;
       b.addEventListener("pointerdown",e=>{startX=e.clientX;startY=e.clientY;dragged=false});
       b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)dragged=true});
@@ -640,9 +657,8 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const cmts=store.comments[key]||[];
     const activeLookId=store.looks[key]||"original";
     const activeLook=looks.find(l=>l.id===activeLookId)||looks[0];
-    const h=[...String(post.text+post.author)].reduce((a,c)=>a+c.charCodeAt(0),0)*13%360;
     const isPhotoOnly=typeof post.text==="string"&&post.text.startsWith("data:image/");
-    const surfSrc=isPhotoOnly?post.text:(post.img||"");
+    const surfSrc=isPhotoOnly?post.text:(post.img||makeGenreArtwork(post.author,post.tag,post.vault,streamCursor));
 
     const stage=document.createElement("div");
     stage.className="reel-stage";
@@ -665,32 +681,17 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
 
     const visual=document.createElement("div");
     visual.className="reel-visual "+activeLook.cls;
-    if(surfSrc){
-      const img=new Image();
-      img.src=surfSrc;
-      img.alt=post.author;
-      img.onerror=()=>{
-        img.remove();
-        if(!isPhotoOnly){
-          const ti=document.createElement("h2");ti.className="reel-title";ti.textContent=post.text;
-          visual.append(ti);
-        }
-      };
-      visual.append(img);
-      if(!isPhotoOnly){
-        const capOverlay=document.createElement("div");
-        capOverlay.style.cssText="position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(6,7,11,.78);backdrop-filter:blur(6px);text-align:left";
-        const ti=document.createElement("h2");ti.className="reel-title";ti.style.fontSize="15px";ti.textContent=post.text;
-        capOverlay.append(ti);
-        visual.append(capOverlay);
-      }
-    }else{
-      visual.style.background=`linear-gradient(145deg,hsl(${h} 58% 26%),hsl(${(h+68)%360} 62% 14%))`;
-      visual.style.border="1px solid rgba(255,255,255,.12)";
-      const box=document.createElement("div");
-      const em=document.createElement("div");em.className="reel-emoji";em.textContent=(post.vault||"✨").split(" ")[0];
+    const img=new Image();
+    img.src=surfSrc;
+    img.alt=post.author;
+    img.onerror=()=>{img.src=makeGenreArtwork(post.author,post.tag,post.vault,streamCursor)};
+    visual.append(img);
+    if(!isPhotoOnly){
+      const capOverlay=document.createElement("div");
+      capOverlay.style.cssText="position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(6,7,11,.8);backdrop-filter:blur(6px);text-align:left";
       const ti=document.createElement("h2");ti.className="reel-title";ti.textContent=post.text;
-      box.append(em,ti);visual.append(box);
+      capOverlay.append(ti);
+      visual.append(capOverlay);
     }
 
     const strip=document.createElement("div");
@@ -808,41 +809,33 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     return b;
   }));
 
-  // Omni-directional + fast-scroll vault stream with spaced-out non-overlapping passes
+  // Omni-directional glide + drag in open vaults with gentle anti-overlap separation
   const river=$("river");
-  let riverDrag=null,riverVelX=0,riverVelY=0,lastPointerTs=0;
+  let riverDrag=null,lastRiverTs=0;
 
-  function cycleRiverCard(b,delta){
+  function cycleRiverCard(b){
     const pool=activePool.length?activePool:postsFor(vault);
     if(!pool.length)return;
-    const len=pool.length;
-    streamCursor=((streamCursor+delta)%len+len)%len;
-    const p=pool[streamCursor];
-    const nextDir=sequenceDirs[(streamCursor+(b.slotIndex||0))%sequenceDirs.length];
-    b.dir=nextDir;
+    const p=pickDistinctPost(pool,b);
+    if(!p)return;
     b.postData=p;
-    b.ox=0;b.oy=0;
-    paintFloatingCard(b,p,nextDir);
+    paintFloatingCard(b,p,streamCursor);
   }
 
-  function applyRiverStep(dxPx,dyPx){
+  function pushRiverDelta(dx,dy,vxInst,vyInst){
     const w=river.clientWidth||390,h=river.clientHeight||844;
     for(const b of river.children){
-      b.ox+=dxPx*1.35;
-      b.oy+=dyPx*1.35;
-      if(Math.abs(b.ox)>w*0.62||Math.abs(b.oy)>h*0.52){
-        const shift=(dxPx+dyPx)<0?1:-1;
-        cycleRiverCard(b,shift);
-        continue;
+      b.x+=dx;
+      b.y+=dy;
+      if(typeof vxInst==="number"){
+        b.vx=b.vx*0.55+vxInst*0.45;
+        b.vy=b.vy*0.55+vyInst*0.45;
       }
-      const along=(b.dir==="down"?dyPx:b.dir==="up"?-dyPx:b.dir==="left"?-dxPx:dxPx)*0.0018;
-      const nextT=b.t+along;
-      if(nextT>=1||nextT<0){
-        b.t=wrapProgress(nextT);
-        cycleRiverCard(b,nextT>=1?1:-1);
-      }else{
-        b.t=nextT;
-      }
+      const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
+      if(b.x<-cw-36){b.x=w+28;cycleRiverCard(b)}
+      else if(b.x>w+36){b.x=-cw-28;cycleRiverCard(b)}
+      if(b.y<108-ch){b.y=Math.max(122,h-ch-130);cycleRiverCard(b)}
+      else if(b.y>h-96){b.y=120;cycleRiverCard(b)}
     }
   }
 
@@ -850,31 +843,24 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     if(mode!=="floating")return;
     closeMeHub();
     riverDrag={x:e.clientX,y:e.clientY};
-    lastPointerTs=performance.now();
-    riverVelX=0;riverVelY=0;
+    lastRiverTs=performance.now();
   });
   river.addEventListener("pointermove",e=>{
     if(!riverDrag||mode!=="floating")return;
     const now=performance.now();
-    const dt=Math.max(8,now-lastPointerTs);
-    lastPointerTs=now;
+    const dt=Math.max(8,now-lastRiverTs);
+    lastRiverTs=now;
     const dx=e.clientX-riverDrag.x,dy=e.clientY-riverDrag.y;
     riverDrag={x:e.clientX,y:e.clientY};
-    const boost=Math.min(3.2,1+Math.hypot(dx,dy)/28);
-    const sx=dx*boost,sy=dy*boost;
-    riverVelX=(sx/dt)*16;
-    riverVelY=(sy/dt)*16;
-    applyRiverStep(sx,sy);
+    pushRiverDelta(dx*1.1,dy*1.1,dx/dt,dy/dt);
   });
   river.addEventListener("pointerup",()=>{riverDrag=null});
   river.addEventListener("pointercancel",()=>{riverDrag=null});
   river.addEventListener("wheel",e=>{
     if(mode!=="floating")return;
     e.preventDefault();
-    const sx=-e.deltaX*1.5,sy=-e.deltaY*1.5;
-    riverVelX=sx*0.4;
-    riverVelY=sy*0.4;
-    applyRiverStep(sx,sy);
+    const dx=-e.deltaX*0.9,dy=-e.deltaY*0.9;
+    pushRiverDelta(dx,dy,dx*0.035,dy*0.035);
   },{passive:false});
 
   let prevTs=0;
@@ -882,62 +868,65 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     const dt=prevTs?Math.min(50,ts-prevTs):16;
     prevTs=ts;
 
-    if(mode==="home"&&!bg.hidden&&!calm){
-      const vh=window.innerHeight||800;
-      const step=dt*0.000035+(bgDrag?0:bgVelocity);
-      if(!bgDrag)bgVelocity*=0.9;
-      nudgeDrift(step);
-      for(let i=0;i<driftSlots.length;i++){
-        const s=driftSlots[i];
-        const y=(1.04 - s.progress*1.32)*vh;
-        const fadeIn=Math.min(1,s.progress*7);
-        const fadeOut=Math.min(1,(1-s.progress)*6);
-        s.el.style.transform=`translate3d(-50%,${y.toFixed(1)}px,0)`;
-        s.el.style.opacity=String(Math.max(0,Math.min(1,fadeIn*fadeOut*0.82)));
+    if(mode==="home"&&!bg.hidden&&!calm&&!bgTouching&&ts>=bgPauseUntil){
+      const maxScroll=bg.scrollHeight-bg.clientHeight;
+      if(maxScroll>4){
+        bg.scrollTop+=bgScrollDir*dt*0.028;
+        if(bg.scrollTop>=maxScroll-1){
+          bg.scrollTop=maxScroll-1;
+          bgScrollDir=-1;
+        }else if(bg.scrollTop<=1){
+          bg.scrollTop=1;
+          bgScrollDir=1;
+        }
       }
     }
 
     if(mode==="floating"&&!river.hidden){
       const w=river.clientWidth||390,h=river.clientHeight||844;
-      const autoDelta=calm?0:dt*0.000034;
-      if(!riverDrag&&(Math.abs(riverVelX)>0.2||Math.abs(riverVelY)>0.2)){
-        applyRiverStep(riverVelX,riverVelY);
-        riverVelX*=0.9;
-        riverVelY*=0.9;
-      }
-      for(const b of river.children){
-        if(autoDelta){
-          const nextT=b.t+autoDelta;
-          if(nextT>=1){
-            b.t=0;
-            cycleRiverCard(b,1);
-          }else{
-            b.t=nextT;
+      const cards=Array.from(river.children);
+      for(const b of cards){
+        if(!riverDrag&&!calm){
+          b.x+=b.vx*dt;
+          b.y+=b.vy*dt;
+          b.vx*=0.96;
+          b.vy*=0.96;
+          if(Math.hypot(b.vx,b.vy)<0.03){
+            b.vx+=(b.vx>=0?0.004:-0.004);
           }
         }
-        const cw=b.offsetWidth||276,ch=b.offsetHeight||210;
-        const zoneY=b.slotIndex===0?Math.max(122,h*0.18):Math.min(h-ch-172,h*0.56);
-        const laneX=b.slotIndex===0?Math.max(cw/2+14,w*0.4):Math.min(w-cw/2-14,w*0.6);
+        const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
+        if(b.x<-cw-36){b.x=w+28;cycleRiverCard(b)}
+        else if(b.x>w+36){b.x=-cw-28;cycleRiverCard(b)}
+        if(b.y<108-ch){b.y=Math.max(122,h-ch-130);cycleRiverCard(b)}
+        else if(b.y>h-96){b.y=120;cycleRiverCard(b)}
+      }
 
-        let baseX=0,baseY=0;
-        if(b.dir==="left"){
-          baseX=(w+24) - b.t*(w+cw+48);
-          baseY=zoneY;
-        }else if(b.dir==="right"){
-          baseX=-cw - 24 + b.t*(w+cw+48);
-          baseY=zoneY;
-        }else if(b.dir==="down"){
-          baseX=laneX - cw/2;
-          baseY=106 + b.t*(Math.max(220,h-ch-286));
-        }else{
-          baseX=laneX - cw/2;
-          baseY=(h-ch-166) - b.t*(Math.max(220,h-ch-286));
+      for(let i=0;i<cards.length;i++){
+        for(let j=i+1;j<cards.length;j++){
+          const a=cards[i],b=cards[j];
+          const aw=a.offsetWidth||248,ah=a.offsetHeight||176;
+          const bw=b.offsetWidth||248,bh=b.offsetHeight||176;
+          const ax=a.x+aw*0.5,ay=a.y+ah*0.5;
+          const bx=b.x+bw*0.5,by=b.y+bh*0.5;
+          const dx=bx-ax,dy=by-ay;
+          const minX=(aw+bw)*0.54,minY=(ah+bh)*0.54;
+          if(Math.abs(dx)<minX&&Math.abs(dy)<minY){
+            const pushY=(dy>=0?1:-1)*0.65;
+            const pushX=(dx>=0?1:-1)*0.45;
+            a.x-=pushX;a.y-=pushY;
+            b.x+=pushX;b.y+=pushY;
+          }
         }
-        const x=baseX+b.ox;
-        const y=baseY+b.oy;
-        const edgeFade=Math.min(1,b.t*9,(1-b.t)*9);
-        b.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-        b.style.opacity=String(Math.max(0,Math.min(1,edgeFade)));
+      }
+
+      for(const b of cards){
+        const cw=b.offsetWidth||248,ch=b.offsetHeight||176;
+        const fx=Math.min(1,(b.x+cw*0.5)/75,(w-(b.x+cw*0.5))/75);
+        const fy=Math.min(1,(b.y+ch*0.5-104)/75,(h-112-(b.y+ch*0.5))/75);
+        const op=Math.max(0.2,Math.min(1,Math.min(fx,fy)));
+        b.style.transform=`translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
+        b.style.opacity=op.toFixed(2);
       }
     }
     requestAnimationFrame(tick);
@@ -1026,7 +1015,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
     closeMeHub();
     const myDrops=Object.keys(catalog)
       .filter(k=>k!=="🎲 Random")
-      .flatMap(k=>(store.mine[k]||[]).map(x=>normalizeItem(x,k)));
+      .flatMap(k=>(store.mine[k]||[]).map((x,idx)=>normalizeItem(x,k,idx)));
     const likedKeys=Object.keys(store.liked||{}).filter(k=>store.liked[k]);
     const keptPosts=allFeedPosts().filter(p=>likedKeys.includes(postKey(p)));
 
@@ -1354,13 +1343,14 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
           const img=new Image();
           img.onload=()=>{
             const k=Math.min(1,700/Math.max(img.width,img.height)),cv=document.createElement("canvas");
-            cv.width=img.width*k;cv.height=img.height*k;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+            cv.width=img.width*k;cv.height=img.height*k;
+            cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
             const u=cv.toDataURL("image/jpeg",.8);
             const entry={author,text:u,tag:"Photo"};
             (store.mine[tv]=store.mine[tv]||[]).unshift(entry);
             logActivity(`Dropped photo in ${tv}`);
             save();URL.revokeObjectURL(img.src);
-            close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv));
+            close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv,0));
           };
           img.src=URL.createObjectURL(file);return;
         }
@@ -1369,7 +1359,7 @@ h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;te
         (store.mine[tv]=store.mine[tv]||[]).unshift(entry);
         logActivity(`Dropped note in ${tv}`);
         save();
-        close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv));
+        close.click();seedDriftStream();enterVault(tv,normalizeItem(entry,tv,0));
       };
       c.append(sel,tIn,fIn,b);
     }
