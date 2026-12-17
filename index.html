@@ -43,7 +43,7 @@ h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #find input{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(18,21,31,.94)}
 #find button{border:0;border-radius:14px;padding:10px 14px;background:var(--ac);color:#11131d;font-weight:600}
 #river{position:fixed;inset:0;z-index:20;overflow:hidden;touch-action:none;background:var(--bg)}
-.post{position:absolute;left:0;top:0;width:min(74vw,248px);padding:11px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:7px;will-change:transform,opacity;touch-action:manipulation}
+.post{position:absolute;left:0;top:0;width:min(74vw,248px);padding:11px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.65);text-align:left;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:7px;will-change:transform,opacity;touch-action:none;height:196px}
 .pic{display:block;height:104px;border-radius:14px;overflow:hidden;pointer-events:none;border:1px solid rgba(255,255,255,.1)}
 .post-cap{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none}
 .post-meta{font-size:12px;color:var(--mut);pointer-events:none}
@@ -158,7 +158,7 @@ h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;te
   </header>
   <div id="topbar"><button id="vaults-btn" class="btn" type="button" aria-label="Vaults" aria-expanded="false">🗂</button><div id="strip" aria-label="Highlights"><div id="strip-track"></div></div></div>
   <div id="vault-panel" hidden></div>
-  <form id="find"><input id="who" list="names" placeholder="Fly to a person or company" autocomplete="off" aria-label="Find a person"><button type="submit">Fly</button></form>
+  <form id="find"><input id="who" list="names" placeholder="Search people, topics or keywords" autocomplete="off" aria-label="Find a person"><button type="submit">Fly</button></form>
 </div>
 <datalist id="names"></datalist>
 <div id="me-hub">
@@ -204,26 +204,60 @@ $("splash-img").src=LOGO;$("logo").src=LOGO;
 $("logo").onerror=()=>{$("logo").hidden=true;$("brand").hidden=false};
 $("splash-img").onerror=()=>{$("splash-img").hidden=true};
 
-const C={
-"🎬 Entertainment":[["Christopher Nolan","Cinema","70mm IMAX theatrical framing & practical set craft"],["A. R. Rahman","Music","Orchestral score & live stage sound arrangements"],["A24","Studio","Independent festival cinema & auteur distribution"],["Hayao Miyazaki","Animation","Hand-painted animation cels & pastoral flight worlds"]],
-"👗 Fashion":[["LVMH","Luxury House","Global luxury maisons, leather atelier & runway heritage"],["Sabyasachi","Couture","Handloom textiles, zardozi embroidery & bridal craft"],["Zendaya","Style Icon","Architectural red-carpet tailoring & archive styling"],["Rick Owens","Avant-Garde","Stark monochrome silhouettes & sculptural outerwear"]],
-"🤝 Social":[["Cristiano Ronaldo","Top Sports","Global stadium intensity, set-piece focus & match form"],["Virat Kohli","Top Sports","High-pressure chase innings & cricket stadium atmosphere"],["LeBron James","Top Sports","Hardwood court vision, longevity & championship runs"],["Narendra Modi","Political Figure","Civic summits, public outreach & national policy"]],
-"🧗 Adventure":[["Reinhold Messner","Mountaineer","8,000m high-altitude ridge traverses & alpine routes"],["Bachendri Pal","Expedition","Himalayan expedition leadership & summit endurance"],["Alex Honnold","Climbing","Steep granite rock faces & vertical climbing lines"],["Patagonia","Outdoor Giant","Alpine weather shells, trail gear & wildland care"]],
-"🐅 Wildlife":[["Project Tiger","Conservation","Big-cat forest corridors, habitat reserves & tracking"],["David Attenborough","Naturalist","Natural history field chronicles across wild habitats"],["WWF","Global Body","Cross-border wildlife habitats & biodiversity protection"],["Valmik Thapar","Field Notes","Ranthambhore tiger territory & monsoon forest notes"]],
-"🚀 Space":[["SpaceX","Launch Giant","Super Heavy booster flights & orbital Starship tests"],["ISRO","Space Agency","Lunar exploration, orbital payloads & launch vehicles"],["NASA","Space Agency","Deep-space observatories, Artemis & orbital science"],["Blue Origin","Aerospace","Reusable propulsion engines & orbital spaceflight"]],
-"🤖 AI":[["Sam Altman","OpenAI","Frontier reasoning models, agentic tools & AI scale"],["Google DeepMind","Google","Scientific discovery, multimodal models & search AI"],["Meta AI","Meta","Open-weights models, social graph scale & smart glasses"],["NVIDIA","Compute Giant","Accelerated GPU clusters & AI factory compute architecture"]],
-"💡 Latest tech":[["Apple","Tech Giant","Custom silicon efficiency & unified hardware-OS design"],["TSMC","Semiconductors","Sub-nanometer wafer fabrication & precision foundries"],["Samsung","Hardware Giant","OLED displays, memory chips & flagship mobile tech"],["ASML","Deep Tech","Extreme ultraviolet lithography optics for chipmaking"]],
-"📈 Economics":[["Elon Musk","Business Giant","Industrial manufacturing, EV scale, energy & space capital"],["Jeff Bezos","Business Giant","Cloud infrastructure (AWS), logistics scale & long-term capital"],["Google","Tech & Econ Giant","Global search, digital ad markets & cloud enterprise"],["Meta","Tech & Econ Giant","Global social platforms, ad auction scale & hardware bets"]],
-"🔬 Science":[["CERN","Physics Lab","High-energy particle collisions & collider detectors"],["Katie Bouman","Astrophysics","Computational imaging & black-hole shadow reconstruction"],["CRISPR Therapeutics","Biotech","Precision gene editing & molecular medicine research"],["Max Planck Institute","Research Institute","Fundamental research across physics, matter & life"]],
-"🎲 Random":[]
-};
-const REAL=Object.keys(C).filter(k=>k!=="🎲 Random");
-const H={"🎬 Entertainment":290,"👗 Fashion":330,"🤝 Social":160,"🧗 Adventure":180,"🐅 Wildlife":30,"🚀 Space":220,"🤖 AI":260,"💡 Latest tech":200,"📈 Economics":130,"🔬 Science":210};
+/* The seven main Vaults. Each post carries its Vaults, so it can appear in more than one without copies. */
+const V=["🌟 Showbiz","💼 Work Mode","🎓 Education","🤖 AI World","🚀 Space Now","💡 New Tech","🎭 MAG"];
+const C={};V.forEach(v=>C[v]=[]);
+const P=[
+["Zendaya","Style Icon","Architectural red-carpet tailoring & archive styling",["🌟 Showbiz","🎭 MAG"]],
+["LVMH","Luxury House","Global luxury maisons, leather atelier & runway heritage",["🌟 Showbiz"]],
+["Sabyasachi","Couture","Handloom textiles, zardozi embroidery & bridal craft",["🌟 Showbiz","🎭 MAG"]],
+["Rick Owens","Avant-Garde","Stark monochrome silhouettes & sculptural outerwear",["🌟 Showbiz","🎭 MAG"]],
+["Cristiano Ronaldo","Top Sports","Global stadium intensity, set-piece focus & match form",["🌟 Showbiz"]],
+["Virat Kohli","Top Sports","High-pressure chase innings & cricket stadium atmosphere",["🌟 Showbiz"]],
+["LeBron James","Top Sports","Hardwood court vision, longevity & championship runs",["🌟 Showbiz"]],
+["Elon Musk","Business Giant","Industrial manufacturing, EV scale, energy & space capital",["💼 Work Mode","💡 New Tech"]],
+["Jeff Bezos","Business Giant","Cloud infrastructure (AWS), logistics scale & long-term capital",["💼 Work Mode"]],
+["Google","Tech & Econ Giant","Global search, digital ad markets & cloud enterprise",["💼 Work Mode","🤖 AI World"]],
+["Meta","Tech & Econ Giant","Global social platforms, ad auction scale & hardware bets",["💼 Work Mode"]],
+["Sample Careers Board","Sample","Remote video editor wanted. Demo listing, not a real job.",["💼 Work Mode"]],
+["Sample Startup Desk","Sample","Funding round open for hardware founders. Demo listing.",["💼 Work Mode"]],
+["Project Tiger","Conservation","Big-cat forest corridors, habitat reserves & tracking",["🎓 Education"]],
+["David Attenborough","Naturalist","Natural history field chronicles across wild habitats",["🎓 Education","🎭 MAG"]],
+["WWF","Global Body","Cross-border wildlife habitats & biodiversity protection",["🎓 Education"]],
+["Valmik Thapar","Field Notes","Ranthambhore tiger territory & monsoon forest notes",["🎓 Education"]],
+["CERN","Physics Lab","High-energy particle collisions & collider detectors",["🎓 Education"]],
+["Katie Bouman","Astrophysics","Computational imaging & black-hole shadow reconstruction",["🎓 Education","🚀 Space Now"]],
+["CRISPR Therapeutics","Biotech","Precision gene editing & molecular medicine research",["🎓 Education","💡 New Tech"]],
+["Max Planck Institute","Research Institute","Fundamental research across physics, matter & life",["🎓 Education"]],
+["Sample Study Desk","Sample","Free course on how rockets fly. Demo listing.",["🎓 Education","🚀 Space Now"]],
+["Sam Altman","OpenAI","Frontier reasoning models, agentic tools & AI scale",["🤖 AI World","💼 Work Mode"]],
+["Google DeepMind","Google","Scientific discovery, multimodal models & search AI",["🤖 AI World","💡 New Tech"]],
+["Meta AI","Meta","Open-weights models, social graph scale & smart glasses",["🤖 AI World"]],
+["NVIDIA","Compute Giant","Accelerated GPU clusters & AI factory compute architecture",["🤖 AI World","💡 New Tech"]],
+["SpaceX","Launch Giant","Super Heavy booster flights & orbital Starship tests",["🚀 Space Now","💡 New Tech"]],
+["ISRO","Space Agency","Lunar exploration, orbital payloads & launch vehicles",["🚀 Space Now"]],
+["NASA","Space Agency","Deep-space observatories, Artemis & orbital science",["🚀 Space Now","🎓 Education"]],
+["Blue Origin","Aerospace","Reusable propulsion engines & orbital spaceflight",["🚀 Space Now"]],
+["Apple","Tech Giant","Custom silicon efficiency & unified hardware-OS design",["💡 New Tech"]],
+["TSMC","Semiconductors","Sub-nanometer wafer fabrication & precision foundries",["💡 New Tech"]],
+["Samsung","Hardware Giant","OLED displays, memory chips & flagship mobile tech",["💡 New Tech"]],
+["ASML","Deep Tech","Extreme ultraviolet lithography optics for chipmaking",["💡 New Tech"]],
+["Christopher Nolan","Cinema","70mm IMAX theatrical framing & practical set craft",["🎭 MAG","🌟 Showbiz"]],
+["A. R. Rahman","Music","Orchestral score & live stage sound arrangements",["🎭 MAG","🌟 Showbiz"]],
+["A24","Studio","Independent festival cinema & auteur distribution",["🎭 MAG","🌟 Showbiz"]],
+["Hayao Miyazaki","Animation","Hand-painted animation cels & pastoral flight worlds",["🎭 MAG"]],
+["Reinhold Messner","Mountaineer","8,000m high-altitude ridge traverses & alpine routes",["🎭 MAG"]],
+["Bachendri Pal","Expedition","Himalayan expedition leadership & summit endurance",["🎭 MAG"]],
+["Alex Honnold","Climbing","Steep granite rock faces & vertical climbing lines",["🎭 MAG"]],
+["Patagonia","Outdoor Giant","Alpine weather shells, trail gear & wildland care",["🎭 MAG"]]
+];
+const REAL=V;
+const H={"🌟 Showbiz":330,"💼 Work Mode":130,"🎓 Education":210,"🤖 AI World":260,"🚀 Space Now":220,"💡 New Tech":190,"🎭 MAG":290};
 const looks=[["original","Original"],["cine-warm","Cine Warm"],["noir-bw","Noir B&W"],["kodachrome","Kodachrome"],["nordic-cool","Nordic Cool"],["matte-fade","Matte Fade"],["punchy","Punchy"]];
 
 /* People are built from the demo catalog. They are demo spotlights, not the real accounts. */
 const people={};
-REAL.forEach(v=>C[v].forEach(([a,tag,t])=>{const k=a.toLowerCase();(people[k]=people[k]||{name:a,role:tag,bio:t,vault:v,moments:[]}).moments.push([v,t])}));
+P.forEach(([a,tag,t,vs])=>{if(tag==="Sample")return;const k=a.toLowerCase();(people[k]=people[k]||{name:a,role:tag,bio:t,vault:vs[0],moments:[]}).moments.push([vs[0],t])});
 $("names").replaceChildren(...Object.values(people).map(p=>el("option",{value:p.name})));
 
 let accounts={cur:"main",list:[{id:"main",name:"Main"}]};
@@ -233,6 +267,13 @@ const KEY=accounts.cur==="main"?"air_v3":"air_v3_"+accounts.cur;
 function saveAcc(){try{localStorage.setItem("air_accounts",JSON.stringify(accounts))}catch(e){}}
 let store={me:{name:"",role:"",bio:"",avatar:""},mine:{},liked:{},comments:{},looks:{},flyby:{},mePos:null,requests:[],connections:[],notifications:[{id:"n0",text:"Welcome to Air Social. Drop your first post.",time:"Now"}],activity:[],lastVault:null};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")store=Object.assign(store,s)}catch(e){}
+const OLD={"🎬 Entertainment":"🎭 MAG","👗 Fashion":"🌟 Showbiz","🤝 Social":"🌟 Showbiz","🧗 Adventure":"🎭 MAG","🐅 Wildlife":"🎓 Education","🚀 Space":"🚀 Space Now","🤖 AI":"🤖 AI World","💡 Latest tech":"💡 New Tech","📈 Economics":"💼 Work Mode","🔬 Science":"🎓 Education","🎲 Random":"🎭 MAG"};
+if(!store.v4){
+  const mv=o=>{const n={};for(const k in o){const i=k.indexOf("::");const a=i<0?k:k.slice(0,i);n[(OLD[a]||a)+(i<0?"":k.slice(i))]=o[k]}return n};
+  const nm={};for(const k in store.mine){const nk=OLD[k]||k;nm[nk]=[...(nm[nk]||[]),...store.mine[k]]}
+  store.mine=nm;store.liked=mv(store.liked);store.comments=mv(store.comments);store.looks=mv(store.looks);
+  if(OLD[store.lastVault])store.lastVault=OLD[store.lastVault];store.v4=1;
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast("Storage is full. Try a smaller photo.")}badge()}
 function badge(){const n=store.requests.length+store.notifications.length;["me-badge","menu-badge"].forEach(i=>{const b=$(i);b.textContent=n;b.hidden=n<1})}
 function logAct(t){store.activity=[{text:t,time:"Just now"},...store.activity].slice(0,20);save()}
@@ -257,16 +298,17 @@ function art(a,tag,v,i){
 }
 const isPhoto=p=>typeof p.text==="string"&&p.text.startsWith("data:image/");
 const src=p=>isPhoto(p)?p.text:art(p.author,p.tag,p.vault,p.idx||0);
-const key=p=>p.vault+"::"+p.author+"::"+(isPhoto(p)?p.text.length+p.text.slice(-20):p.text);
+const key=p=>(p.pv||p.vault)+"::"+p.author+"::"+(isPhoto(p)?p.text.length+p.text.slice(-20):p.text);
 const lookCls=p=>"grade-"+(store.looks[key(p)]||"original");
 function attach(box,p){const im=new Image();im.alt=p.author+" - "+p.tag;im.src=src(p);box.append(im)}
 
+const mineItem=(m,pv,i,v)=>({author:m.author||store.me.name||"Me",tag:m.tag||"Note",text:m.text,vault:v,pv,idx:i,date:m.date,kw:m.kw});
 function itemsOf(v){
-  const mine=(store.mine[v]||[]).map((m,i)=>({author:m.author||store.me.name||"Me",tag:m.tag||"Note",text:m.text,vault:v,idx:i}));
-  const demo=(C[v]||[]).map(([a,t,x],i)=>({author:a,tag:t,text:x,vault:v,idx:i}));
+  const mine=REAL.flatMap(pv=>(store.mine[pv]||[]).map((m,i)=>({m,pv,i}))).filter(x=>x.pv===v||(x.m.also||[]).includes(v)).map(x=>mineItem(x.m,x.pv,x.i,v));
+  const demo=P.map((e,i)=>({e,i})).filter(x=>x.e[3].includes(v)).map(x=>({author:x.e[0],tag:x.e[1],text:x.e[2],vault:v,pv:x.e[3][0],idx:x.i}));
   return [...mine,...demo];
 }
-const allItems=()=>REAL.flatMap(itemsOf);
+const allItems=()=>[...REAL.flatMap(pv=>(store.mine[pv]||[]).map((m,i)=>mineItem(m,pv,i,pv))),...P.map((e,i)=>({author:e[0],tag:e[1],text:e[2],vault:e[3][0],pv:e[3][0],idx:i}))];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 const poolFor=v=>(!v||v==="🎲 Random")?shuffle(allItems()):shuffle(itemsOf(v));
 function kept(){const a={},v={};for(const k in store.liked)if(store.liked[k]){const[vv,au]=k.split("::");a[au]=(a[au]||0)+1;v[vv]=(v[vv]||0)+1}return{a,v}}
@@ -296,61 +338,66 @@ bg.addEventListener("pointerup",()=>{touching=false;pauseUntil=performance.now()
 bg.addEventListener("pointercancel",()=>{touching=false;pauseUntil=performance.now()+3500});
 bg.addEventListener("wheel",()=>{pauseUntil=performance.now()+3500},{passive:true});
 
-/* FLOATING vault: glide or drag in any direction */
-const river=$("river");let drag=null,lastTs=0;
-function measure(b){b.w=b.offsetWidth||240;b.h=b.offsetHeight||170}
+/* FLOATING vault: an endless field you can push in any direction. It always settles with a post in the centre. */
+const river=$("river");
+const CHV=212,cardW=()=>Math.min((river.clientWidth||390)*.74,248),CWV=()=>cardW()+18;
+const field={ox:0,oy:0,vx:0,vy:0,tx:0,ty:0,base:0,drag:null,moving:false,settle:false,moved:0,node:new Map(),wheelT:0};
 function paintFloat(b,p){
   const pic=el("span",{className:"pic "+lookCls(p)});attach(pic,p);
   const meta=el("div",{className:"post-meta"},el("b",{textContent:p.author}),document.createTextNode(" · "+p.tag));
   b.replaceChildren(meta,pic);
   if(!isPhoto(p))b.append(el("span",{className:"post-cap",textContent:p.text}));
-  b.p=p;measure(b);
+  b.p=p;
 }
-function nextDistinct(skip){
-  const open=[...river.children].filter(c=>c!==skip&&c.p).map(c=>key(c.p));
-  for(let n=0;n<pool.length;n++){cursor=(cursor+1)%pool.length;if(!open.includes(key(pool[cursor])))return pool[cursor]}
-  return pool[cursor];
+const slotItem=(i,j)=>{const n=pool.length;return pool[(((i*2+j*3+field.base)%n)+n)%n]};
+function makeNode(p){
+  const b=el("button",{type:"button",className:"post"});
+  b.addEventListener("click",e=>{e.stopPropagation();if(field.moved>8)return;enterSingle(b.p)});
+  paintFloat(b,p);return b;
 }
-function cycle(b){if(pool.length){paintFloat(b,nextDistinct(b))}}
 function floatPosts(seed){
-  if(!pool.length){river.replaceChildren();return}
-  const w=river.clientWidth||390,h=river.clientHeight||844,chosen=[];
-  if(seed)chosen.push(seed);
-  for(const p of pool){if(chosen.length>=Math.min(3,pool.length))break;if(!chosen.some(c=>key(c)===key(p)))chosen.push(p)}
-  cursor=chosen.length%pool.length;
-  const st=[[.08,.2,-.045,-.015],[.3,.45,-.045,.012],[.12,.68,-.045,-.012]];
-  river.replaceChildren(...chosen.map((p,i)=>{
-    const b=el("button",{type:"button",className:"post"});
-    let sx=0,sy=0,moved=false;
-    b.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;moved=false});
-    b.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=true});
-    b.addEventListener("click",e=>{e.stopPropagation();if(moved){moved=false;return}enterSingle(b.p)});
-    const s=st[i%3];b.x=Math.max(14,w*s[0]);b.y=Math.max(180,h*s[1]);b.vx=s[2];b.vy=s[3];
-    paintFloat(b,p);return b;
-  }));
+  river.replaceChildren();field.node=new Map();
+  if(!pool.length)return;
+  const si=seed?pool.findIndex(x=>key(x)===key(seed)):-1;
+  field.base=si>=0?si:0;
+  field.ox=(river.clientWidth||390)*.9;field.oy=0;field.vx=field.vy=0;field.tx=0;field.ty=0;
+  field.drag=null;field.moving=false;field.settle=true;
 }
-function push(dx,dy,vx,vy){
-  const w=river.clientWidth||390,h=river.clientHeight||844;
-  for(const b of river.children){
-    b.x+=dx;b.y+=dy;
-    if(vx!==undefined){b.vx=b.vx*.55+vx*.45;b.vy=b.vy*.55+vy*.45}
-    wrap(b,w,h);
+function snapField(){field.tx=Math.round(field.ox/CWV())*CWV();field.ty=Math.round(field.oy/CHV)*CHV;field.settle=true}
+function renderField(){
+  const f=field,w=river.clientWidth||390,h=river.clientHeight||780,cw=CWV(),cx0=w/2,cy0=(176+h-24)/2,need=new Set(),W=cardW();
+  const ci=Math.round(-f.ox/cw),cj=Math.round(-f.oy/CHV);
+  for(let i=ci-2;i<=ci+2;i++)for(let j=cj-2;j<=cj+2;j++){
+    const x=cx0+f.ox+i*cw,y=cy0+f.oy+j*CHV;
+    if(x<-cw||x>w+cw||y<150-CHV||y>h+CHV)continue;
+    const k=i+","+j;need.add(k);
+    let b=f.node.get(k);
+    if(!b){b=makeNode(slotItem(i,j));f.node.set(k,b);river.append(b)}
+    const d=Math.hypot(x-cx0,y-cy0),sc=1-Math.min(.22,d/1500);
+    b.style.transform="translate3d("+(x-W/2).toFixed(1)+"px,"+(y-98).toFixed(1)+"px,0) scale("+sc.toFixed(3)+")";
+    b.style.opacity=String(1-Math.min(.5,d/1000));
+    b.style.zIndex=String(100-Math.round(d/10));
   }
+  for(const [k,b] of f.node)if(!need.has(k)){b.remove();f.node.delete(k)}
 }
-function wrap(b,w,h){
-  if(b.x<-b.w-36){b.x=w+28;cycle(b)}else if(b.x>w+36){b.x=-b.w-28;cycle(b)}
-  if(b.y<170-b.h){b.y=Math.max(180,h-b.h-60);cycle(b)}else if(b.y>h-50){b.y=180;cycle(b)}
-}
-river.addEventListener("pointerdown",e=>{if(mode!=="floating")return;closeHub();drag={x:e.clientX,y:e.clientY};lastTs=performance.now()});
+river.addEventListener("pointerdown",e=>{if(mode!=="floating")return;closeHub();field.drag={x:e.clientX,y:e.clientY,t:performance.now()};field.moved=0;field.moving=false;field.settle=false;field.vx=field.vy=0});
 river.addEventListener("pointermove",e=>{
-  if(!drag||mode!=="floating")return;
-  const now=performance.now(),dt=Math.max(8,now-lastTs);lastTs=now;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};
-  push(dx*1.1,dy*1.1,dx/dt,dy/dt);
+  const d=field.drag;if(!d||mode!=="floating")return;
+  const now=performance.now(),dt=Math.max(6,now-d.t),dx=e.clientX-d.x,dy=e.clientY-d.y;
+  d.x=e.clientX;d.y=e.clientY;d.t=now;field.moved+=Math.abs(dx)+Math.abs(dy);
+  field.ox+=dx;field.oy+=dy;field.vx=field.vx*.6+(dx/dt)*.4;field.vy=field.vy*.6+(dy/dt)*.4;
 });
-river.addEventListener("pointerup",()=>drag=null);
-river.addEventListener("pointercancel",()=>drag=null);
-river.addEventListener("wheel",e=>{if(mode!=="floating")return;e.preventDefault();push(-e.deltaX*.9,-e.deltaY*.9,-e.deltaX*.035,-e.deltaY*.035)},{passive:false});
+function release(){
+  if(!field.drag)return;field.drag=null;
+  if(Math.hypot(field.vx,field.vy)>.12)field.moving=true;else snapField();
+}
+river.addEventListener("pointerup",release);
+river.addEventListener("pointercancel",release);
+river.addEventListener("wheel",e=>{
+  if(mode!=="floating")return;e.preventDefault();
+  field.moving=false;field.settle=false;field.ox-=e.deltaX*.9;field.oy-=e.deltaY*.9;
+  clearTimeout(field.wheelT);field.wheelT=setTimeout(snapField,140);
+},{passive:false});
 
 let prev=0;
 (function tick(ts){
@@ -359,21 +406,18 @@ let prev=0;
     const max=bg.scrollHeight-bg.clientHeight;
     if(max>4){bg.scrollTop+=dirY*dt*.028;if(bg.scrollTop>=max-1){bg.scrollTop=max-1;dirY=-1}else if(bg.scrollTop<=1){bg.scrollTop=1;dirY=1}}
   }
-  if(mode==="floating"){
-    const w=river.clientWidth||390,h=river.clientHeight||844,cs=[...river.children];
-    for(const b of cs){
-      if(!drag&&!calm){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.96;b.vy*=.96;if(Math.hypot(b.vx,b.vy)<.03)b.vx+=b.vx>=0?.004:-.004}
-      wrap(b,w,h);
+  if(mode==="floating"&&pool.length){
+    const f=field;
+    if(!f.drag){
+      if(f.moving){
+        f.ox+=f.vx*dt;f.oy+=f.vy*dt;const fr=Math.pow(.94,dt/16);f.vx*=fr;f.vy*=fr;
+        if(Math.hypot(f.vx,f.vy)<.05){f.moving=false;f.vx=f.vy=0;snapField()}
+      }else if(f.settle){
+        const k=1-Math.pow(.86,dt/16);f.ox+=(f.tx-f.ox)*k;f.oy+=(f.ty-f.oy)*k;
+        if(Math.abs(f.tx-f.ox)<.3&&Math.abs(f.ty-f.oy)<.3){f.ox=f.tx;f.oy=f.ty;f.settle=false}
+      }
     }
-    for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){
-      const a=cs[i],b=cs[j],dx=b.x+b.w/2-a.x-a.w/2,dy=b.y+b.h/2-a.y-a.h/2;
-      if(Math.abs(dx)<(a.w+b.w)*.54&&Math.abs(dy)<(a.h+b.h)*.54){const px=(dx>=0?1:-1)*.45,py=(dy>=0?1:-1)*.65;a.x-=px;a.y-=py;b.x+=px;b.y+=py}
-    }
-    for(const b of cs){
-      const fx=Math.min(1,(b.x+b.w/2)/75,(w-b.x-b.w/2)/75),fy=Math.min(1,(b.y+b.h/2-160)/75,(h-70-b.y-b.h/2)/75);
-      b.style.transform=`translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
-      b.style.opacity=Math.max(.2,Math.min(1,fx,fy)).toFixed(2);
-    }
+    renderField();
   }
   requestAnimationFrame(tick);
 })(0);
@@ -397,7 +441,7 @@ function renderSingle(p,ex,ey){
     act("👤","Profile",false,()=>flyTo(p.author)));
   const card=el("article",{className:"reel-card"},
     el("div",{className:"reel-meta"},el("button",{type:"button",className:"reel-author",textContent:p.author,onclick:e=>{e.stopPropagation();flyTo(p.author)}}),el("span",{textContent:p.vault+" · "+p.tag})),
-    visual,strip,bar,el("div",{className:"reel-hint",textContent:"Swipe for the next post"}));
+    visual,strip,bar,el("div",{className:"reel-hint",textContent:(p.kw?p.kw+" · ":"")+(p.date||"Demo")+" · swipe for next"}));
   stage.append(card);$("reel").replaceChildren(stage);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{stage.style.transition="transform .24s cubic-bezier(.22,.8,.36,1),opacity .2s";stage.style.opacity="1";stage.style.transform="translate(0,0)"}));
 }
@@ -495,9 +539,10 @@ function openSec(sec){
     c=shell("New post");
     const sel=el("select",{});REAL.forEach(v=>sel.append(el("option",{value:v,textContent:v,selected:v===vault})));
     const t=el("textarea",{rows:3,maxLength:140,placeholder:"Drop a post"}),f=el("input",{type:"file",accept:"image/*"});
-    c.append(sel,t,f,el("button",{type:"button",className:"btn pri",textContent:"Drop",onclick:()=>{
+    const sel2=el("select",{},el("option",{value:"",textContent:"Also show in: nothing else"}),...REAL.map(v=>el("option",{value:v,textContent:"Also show in: "+v}))),kw=el("input",{placeholder:"Keywords, separated by commas (optional)",maxLength:80});
+    c.append(sel,sel2,t,f,kw,el("button",{type:"button",className:"btn pri",textContent:"Drop",onclick:()=>{
       const v=sel.value,tx=t.value.trim(),file=f.files&&f.files[0],au=store.me.name||"Me";
-      const done=e=>{(store.mine[v]=store.mine[v]||[]).unshift(e);logAct("Dropped a post in "+v);save();closeSheet();seedHome();enterVault(v,itemsOf(v)[0])};
+      const done=e=>{e.also=sel2.value&&sel2.value!==v?[sel2.value]:[];e.kw=kw.value.trim();e.date=new Date().toISOString().slice(0,10);(store.mine[v]=store.mine[v]||[]).unshift(e);logAct("Dropped a post in "+v);save();closeSheet();seedHome();enterVault(v,itemsOf(v)[0])};
       if(file){const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(im.src);done({author:au,text:cv.toDataURL("image/jpeg",.8),tag:"Photo"})};im.onerror=()=>toast("Could not read that photo");im.src=URL.createObjectURL(file);return}
       if(!tx){toast("Write something or add a photo");return}
       done({author:au,text:tx,tag:"Note"});
@@ -515,7 +560,11 @@ function findPerson(q){
 }
 function flyTo(q){
   const p=findPerson(q);
-  if(!p){$("who").value="";$("who").placeholder="Not found. Try Elon Musk, NASA, Google";return}
+  if(!p){
+    const q2=String(q||"").trim().toLowerCase();
+    const hit=q2.length>1&&allItems().find(x=>!isPhoto(x)&&(x.text+" "+(x.kw||"")+" "+x.author).toLowerCase().includes(q2));
+    if(hit){closeSheet();$("who").value="";enterVault(hit.vault,hit);return}
+    $("who").value="";$("who").placeholder="Nothing found. Try NASA, rockets, careers";return}
   closeSheet();meFull=false;logAct("Flew to "+p.name);active=p;pvI=0;showPerson();
 }
 $("find").onsubmit=e=>{e.preventDefault();flyTo($("who").value)};
