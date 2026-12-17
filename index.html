@@ -86,6 +86,7 @@ h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;te
 #me-hub.dn.open [data-orb=activity]{transform:translate(calc(-50% + var(--sx)*84px),calc(-50% + 138px))}
 #me-hub.dn.open [data-orb=companions]{transform:translate(calc(-50% + var(--sx)*72px),calc(-50% + 182px))}
 #me-hub.dn.open [data-orb=profile]{transform:translate(calc(-50% + var(--sx)*56px),calc(-50% + 226px))}
+#fly-chip{position:absolute;left:12px;top:calc(100% - 4px);z-index:58;padding:6px 12px;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
 #topbar{display:flex;align-items:center;gap:8px}
 #vaults-btn{flex:none;width:46px;height:46px;border-radius:50%;padding:0;font-size:21px}
 #strip{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
@@ -158,6 +159,7 @@ h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;te
   </header>
   <div id="topbar"><button id="vaults-btn" class="btn" type="button" aria-label="Vaults" aria-expanded="false">🗂</button><div id="strip" aria-label="Highlights"><div id="strip-track"></div></div></div>
   <div id="vault-panel" hidden></div>
+  <button id="fly-chip" class="btn pri" type="button" hidden></button>
   <form id="find"><input id="who" list="names" placeholder="Search people, topics or keywords" autocomplete="off" aria-label="Find a person"><button type="submit">Fly</button></form>
 </div>
 <datalist id="names"></datalist>
@@ -313,7 +315,7 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()
 const poolFor=v=>(!v||v==="🎲 Random")?shuffle(allItems()):shuffle(itemsOf(v));
 function kept(){const a={},v={};for(const k in store.liked)if(store.liked[k]){const[vv,au]=k.split("::");a[au]=(a[au]||0)+1;v[vv]=(v[vv]||0)+1}return{a,v}}
 
-let mode="home",vault=null,selected=null,pool=[],cursor=0,active=null,meFull=false,meTab="profile",pvI=0,activeSec=null;
+let searchQ=null,mode="home",vault=null,selected=null,pool=[],cursor=0,active=null,meFull=false,meTab="profile",pvI=0,activeSec=null;
 
 /* HOME: your own vertical feed, with your kept authors and vaults first */
 const bg=$("bg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -341,7 +343,7 @@ bg.addEventListener("wheel",()=>{pauseUntil=performance.now()+3500},{passive:tru
 /* FLOATING vault: an endless field you can push in any direction. It always settles with a post in the centre. */
 const river=$("river");
 const CHV=212,cardW=()=>Math.min((river.clientWidth||390)*.74,248),CWV=()=>cardW()+18;
-const field={ox:0,oy:0,vx:0,vy:0,tx:0,ty:0,base:0,drag:null,moving:false,settle:false,moved:0,node:new Map(),wheelT:0};
+const field={ox:0,oy:0,anim:null,base:0,drag:null,lock:null,vx:0,vy:0,lastMove:0,moved:0,node:new Map(),wheelT:0};
 function paintFloat(b,p){
   const pic=el("span",{className:"pic "+lookCls(p)});attach(pic,p);
   const meta=el("div",{className:"post-meta"},el("b",{textContent:p.author}),document.createTextNode(" · "+p.tag));
@@ -355,17 +357,26 @@ function makeNode(p){
   b.addEventListener("click",e=>{e.stopPropagation();if(field.moved>8)return;enterSingle(b.p)});
   paintFloat(b,p);return b;
 }
-function floatPosts(seed){
+function tween(x1,y1,dur){
+  const f=field,d=Math.hypot(x1-f.ox,y1-f.oy);
+  f.anim={x0:f.ox,y0:f.oy,x1,y1,t0:performance.now(),dur:dur||Math.min(560,240+d*.22)};
+}
+function snapTo(px,py){
+  const cw=CWV(),ci=Math.round(field.ox/cw),cj=Math.round(field.oy/CHV);
+  const ti=Math.max(ci-3,Math.min(ci+3,Math.round(px/cw))),tj=Math.max(cj-3,Math.min(cj+3,Math.round(py/CHV)));
+  tween(ti*cw,tj*CHV);
+}
+function floatPosts(seed,instant){
   river.replaceChildren();field.node=new Map();
   if(!pool.length)return;
   const si=seed?pool.findIndex(x=>key(x)===key(seed)):-1;
   field.base=si>=0?si:0;
-  field.ox=(river.clientWidth||390)*.9;field.oy=0;field.vx=field.vy=0;field.tx=0;field.ty=0;
-  field.drag=null;field.moving=false;field.settle=true;
+  field.vx=field.vy=0;field.drag=null;
+  if(instant){field.ox=0;field.oy=0;field.anim=null;return}
+  field.ox=(river.clientWidth||390)*.9;field.oy=0;tween(0,0,620);
 }
-function snapField(){field.tx=Math.round(field.ox/CWV())*CWV();field.ty=Math.round(field.oy/CHV)*CHV;field.settle=true}
 function renderField(){
-  const f=field,w=river.clientWidth||390,h=river.clientHeight||780,cw=CWV(),cx0=w/2,cy0=(176+h-24)/2,need=new Set(),W=cardW();
+  const f=field,w=river.clientWidth||390,h=river.clientHeight||780,cw=CWV(),cx0=w/2,vv=window.visualViewport,vh=vv?Math.min(h,vv.height):h,cy0=(176+vh-24)/2,need=new Set(),W=cardW();
   const ci=Math.round(-f.ox/cw),cj=Math.round(-f.oy/CHV);
   for(let i=ci-2;i<=ci+2;i++)for(let j=cj-2;j<=cj+2;j++){
     const x=cx0+f.ox+i*cw,y=cy0+f.oy+j*CHV;
@@ -373,30 +384,46 @@ function renderField(){
     const k=i+","+j;need.add(k);
     let b=f.node.get(k);
     if(!b){b=makeNode(slotItem(i,j));f.node.set(k,b);river.append(b)}
-    const d=Math.hypot(x-cx0,y-cy0),sc=1-Math.min(.22,d/1500);
-    b.style.transform="translate3d("+(x-W/2).toFixed(1)+"px,"+(y-98).toFixed(1)+"px,0) scale("+sc.toFixed(3)+")";
-    b.style.opacity=String(1-Math.min(.5,d/1000));
+    const d=Math.hypot(x-cx0,y-cy0);
+    b.style.transform="translate3d("+Math.round(x-W/2)+"px,"+Math.round(y-98)+"px,0)";
+    b.style.opacity=String(1-Math.min(.3,d/1600));
     b.style.zIndex=String(100-Math.round(d/10));
   }
   for(const [k,b] of f.node)if(!need.has(k)){b.remove();f.node.delete(k)}
 }
-river.addEventListener("pointerdown",e=>{if(mode!=="floating")return;closeHub();field.drag={x:e.clientX,y:e.clientY,t:performance.now()};field.moved=0;field.moving=false;field.settle=false;field.vx=field.vy=0});
+river.addEventListener("pointerdown",e=>{
+  if(mode!=="floating")return;closeHub();
+  field.drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};
+  field.anim=null;field.lock=null;field.moved=0;field.vx=field.vy=0;field.lastMove=0;
+});
 river.addEventListener("pointermove",e=>{
   const d=field.drag;if(!d||mode!=="floating")return;
-  const now=performance.now(),dt=Math.max(6,now-d.t),dx=e.clientX-d.x,dy=e.clientY-d.y;
-  d.x=e.clientX;d.y=e.clientY;d.t=now;field.moved+=Math.abs(dx)+Math.abs(dy);
-  field.ox+=dx;field.oy+=dy;field.vx=field.vx*.6+(dx/dt)*.4;field.vy=field.vy*.6+(dy/dt)*.4;
+  const now=performance.now(),dt=Math.max(6,now-d.t);let dx=e.clientX-d.x,dy=e.clientY-d.y;
+  d.x=e.clientX;d.y=e.clientY;d.t=now;
+  if(!field.lock){
+    const tx=e.clientX-d.sx,ty=e.clientY-d.sy;
+    if(Math.hypot(tx,ty)<12)return;
+    field.lock=Math.abs(tx)>Math.abs(ty)*2?"x":Math.abs(ty)>Math.abs(tx)*2?"y":"xy";
+    dx=field.lock==="y"?0:tx;dy=field.lock==="x"?0:ty;
+  }else{
+    if(field.lock==="x")dy=0;if(field.lock==="y")dx=0;
+  }
+  field.moved+=Math.abs(dx)+Math.abs(dy);
+  field.ox+=dx;field.oy+=dy;
+  field.vx=field.vx*.6+(dx/dt)*.4;field.vy=field.vy*.6+(dy/dt)*.4;field.lastMove=now;
 });
 function release(){
-  if(!field.drag)return;field.drag=null;
-  if(Math.hypot(field.vx,field.vy)>.12)field.moving=true;else snapField();
+  const f=field;if(!f.drag)return;f.drag=null;
+  if(performance.now()-f.lastMove>90){f.vx=0;f.vy=0}
+  snapTo(f.ox+f.vx*240,f.oy+f.vy*240);
+  f.vx=f.vy=0;
 }
 river.addEventListener("pointerup",release);
 river.addEventListener("pointercancel",release);
 river.addEventListener("wheel",e=>{
   if(mode!=="floating")return;e.preventDefault();
-  field.moving=false;field.settle=false;field.ox-=e.deltaX*.9;field.oy-=e.deltaY*.9;
-  clearTimeout(field.wheelT);field.wheelT=setTimeout(snapField,140);
+  field.anim=null;field.ox-=e.deltaX*.9;field.oy-=e.deltaY*.9;
+  clearTimeout(field.wheelT);field.wheelT=setTimeout(()=>snapTo(field.ox,field.oy),140);
 },{passive:false});
 
 let prev=0;
@@ -408,14 +435,10 @@ let prev=0;
   }
   if(mode==="floating"&&pool.length){
     const f=field;
-    if(!f.drag){
-      if(f.moving){
-        f.ox+=f.vx*dt;f.oy+=f.vy*dt;const fr=Math.pow(.94,dt/16);f.vx*=fr;f.vy*=fr;
-        if(Math.hypot(f.vx,f.vy)<.05){f.moving=false;f.vx=f.vy=0;snapField()}
-      }else if(f.settle){
-        const k=1-Math.pow(.86,dt/16);f.ox+=(f.tx-f.ox)*k;f.oy+=(f.ty-f.oy)*k;
-        if(Math.abs(f.tx-f.ox)<.3&&Math.abs(f.ty-f.oy)<.3){f.ox=f.tx;f.oy=f.ty;f.settle=false}
-      }
+    if(f.anim&&!f.drag){
+      const a=f.anim,t=Math.min(1,(performance.now()-a.t0)/a.dur),e=1-Math.pow(1-t,3);
+      f.ox=a.x0+(a.x1-a.x0)*e;f.oy=a.y0+(a.y1-a.y0)*e;
+      if(t>=1){f.ox=a.x1;f.oy=a.y1;f.anim=null}
     }
     renderField();
   }
@@ -463,10 +486,10 @@ function sync(){
   $("title").hidden=home;$("title").textContent=vault||"";
   document.querySelectorAll(".vp").forEach(c=>c.classList.toggle("active",(c.dataset.v||null)===vault));
   if(typeof placeHub==="function"&&!store.mePos)placeHub();
-  $("vaults-btn").textContent=vault?vault.split(" ")[0]:"🗂";$("vault-panel").hidden=true;buildStrip();
+  $("vaults-btn").textContent=vault?vault.split(" ")[0]:"🗂";$("vault-panel").hidden=true;buildStrip();updateChip();
 }
 function enterVault(v,seed){
-  closeHub();vault=v||null;cursor=0;
+  closeHub();if(searchQ)$("who").value="";searchQ=null;vault=v||null;cursor=0;
   if(!vault){pool=[];mode="home";selected=null;river.replaceChildren();sync();seedHome();return}
   pool=poolFor(vault);store.lastVault=vault;logAct("Entered "+vault);
   mode="floating";sync();floatPosts(seed);
@@ -487,7 +510,7 @@ $("vaults-btn").onclick=()=>{vp.hidden=!vp.hidden;$("vaults-btn").setAttribute("
 let stripFor=undefined;
 function buildStrip(){
   if(stripFor===vault)return;stripFor=vault;
-  const base=vault&&vault!=="🎲 Random"?itemsOf(vault):allItems();
+  const base=searchQ?pool:(vault&&vault!=="🎲 Random"?itemsOf(vault):allItems());
   const list=shuffle(base).slice(0,10);
   const mk=p=>{const i=el("i",{textContent:p.vault.split(" ")[0]});i.style.background="hsl("+(H[p.vault]!==undefined?H[p.vault]:250)+" 55% 32%)";return el("button",{type:"button",className:"oval",onclick:()=>enterSingle(p)},i,el("span",{textContent:isPhoto(p)?p.author+" · photo":p.author}))};
   $("strip-track").replaceChildren(...list.map(mk),...list.map(mk));
@@ -567,7 +590,52 @@ function flyTo(q){
     $("who").value="";$("who").placeholder="Nothing found. Try NASA, rockets, careers";return}
   closeSheet();meFull=false;logAct("Flew to "+p.name);active=p;pvI=0;showPerson();
 }
-$("find").onsubmit=e=>{e.preventDefault();flyTo($("who").value)};
+/* Search opens the same floating field as a Vault, filled with a mix from all Vaults. The search bar stays on top. */
+function searchField(q,opt){
+  opt=opt||{};q=String(q||"").trim();if(!q)return;
+  const lq=q.toLowerCase(),seen=new Set(),hits=[];
+  const wre=lq.length<=3?new RegExp("\\b"+lq.replace(/[^a-z0-9]/g,"")+"\\b"):null,has=t=>{t=String(t||"").toLowerCase();return wre?wre.test(t):t.includes(lq)};
+  const score=p=>(has(p.author)?3:0)+(has(p.tag)?2:0)+(has(p.kw)?2:0)+(!isPhoto(p)&&has(p.text)?1:0)+(has(p.vault)?1:0);
+  const vaultHits=V.filter(v=>v.toLowerCase().includes(lq)).flatMap(itemsOf);
+  [...allItems(),...vaultHits].forEach(p=>{const k=key(p);if(!seen.has(k)&&score(p)>0){seen.add(k);hits.push(p)}});
+  hits.sort((a,b)=>score(b)-score(a));
+  const rest=shuffle(allItems().filter(p=>!seen.has(key(p))));
+  if(!hits.length&&!opt.live)toast("Nothing found for \u201c"+q+"\u201d. Showing a mix of everything.");
+  pool=hits.length&&hits.length<6?[...hits,...rest]:(hits.length?hits:rest);
+  closeHub();closeSheet();$("person-view").hidden=true;meFull=false;active=null;
+  searchQ=q;vault="🔎 "+q;cursor=0;if(!opt.live)logAct("Searched "+q);
+  mode="floating";sync();floatPosts(pool[0],!!opt.live);
+}
+/* A clear person match still flies straight to that person's latest post */
+function personFor(q,loose){
+  const lq=String(q||"").trim().toLowerCase();if(lq.length<2)return null;
+  const ps=Object.values(people),ex=ps.find(p=>p.name.toLowerCase()===lq);
+  if(ex)return ex;
+  const c=ps.filter(p=>p.name.toLowerCase().includes(lq));
+  if(c.length!==1)return null;
+  if(loose)return c[0];
+  const nm=c[0].name;
+  const others=allItems().some(x=>x.author!==nm&&(x.text.startsWith("data:image/")?"":x.text+" "+x.tag+" "+x.author).toLowerCase().includes(lq));
+  return others?null:c[0];
+}
+function flyToPerson(p){
+  const mine=allItems().filter(x=>x.author===p.name),rest=shuffle(allItems().filter(x=>x.author!==p.name));
+  closeHub();closeSheet();$("person-view").hidden=true;meFull=false;active=null;
+  pool=[...mine,...rest];searchQ=p.name;vault="🔎 "+p.name;cursor=0;logAct("Flew to "+p.name);
+  mode="floating";sync();floatPosts(pool[0],true);
+  enterSingle(pool[0]);
+}
+function updateChip(){
+  const p=personFor($("who").value,true),c=$("fly-chip");
+  if(p){c.hidden=false;c.textContent="✈ Fly to "+p.name;c.onclick=()=>{$("who").blur();flyToPerson(p)}}else c.hidden=true;
+}
+$("find").onsubmit=e=>{e.preventDefault();const q=$("who").value,p=personFor(q,false);if(p)flyToPerson(p);else searchField(q);$("who").blur()};
+/* live search: the mixed field opens and updates while you type */
+let typing;
+$("who").addEventListener("input",()=>{
+  updateChip();clearTimeout(typing);
+  typing=setTimeout(()=>{const q=$("who").value.trim();if(q)searchField(q,{live:true});else if(searchQ)enterVault(null)},180);
+});
 $("pv-back").onclick=()=>{$("person-view").hidden=true;active=null;meFull=false};
 function momentList(list,fn){$("pv-moments").replaceChildren(...list.map(([a,t],i)=>el("div",{className:"pv-card"+(i===pvI?" active":""),onclick:()=>fn(i)},el("small",{textContent:a}),el("div",{textContent:t}))))}
 function showPerson(){
